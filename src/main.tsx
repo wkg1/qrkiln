@@ -1,6 +1,6 @@
 import {render} from 'preact'
 import {useState,useEffect,useMemo,useRef} from 'preact/hooks'
-import {QrCode,Layers,BookOpen,Heart,Download,RotateCcw,ShieldCheck,Code2,Globe2,Check,ExternalLink,ChevronDown,Wifi,ScanLine,Printer,FileSpreadsheet} from 'lucide-preact'
+import {QrCode,Layers,BookOpen,Heart,Download,RotateCcw,ShieldCheck,Code2,Globe2,Check,ExternalLink,ChevronDown,Wifi,ScanLine,Printer,FileSpreadsheet,Grid3X3} from 'lucide-preact'
 import {Locale,useCopy,explain,repo} from './locale'
 import type {Language} from './locale'
 import {makePlan,defaults} from './plan'
@@ -20,13 +20,16 @@ import {EstimateDemo} from './estimateDemo'
 import {newOrder,changeRun,type Order} from './order'
 import {template} from './templates'
 import './style.css'
+import {JigDialog,JigDemo} from './jigDialog'
+import type {Jig} from './jig'
 
-function Guide({demo}:{demo:()=>void}){
+function Guide({demo,jig}:{demo:()=>void,jig:()=>void}){
   const t=useCopy()
   const canVisit=location.hostname==='wkg1.github.io'||(location.pathname.endsWith('/studio.html')&&new URLSearchParams(location.search).get('from')==='workshop')
   return <div class="guide">
     <div class="intro">{t('选好牌型，填入内容。下载前会用独立扫码器检查每件的平面图。','Choose a shape and enter your content. A separate decoder checks each flat design before export.')}</div>
     <button class="text-btn" onClick={demo}><FileSpreadsheet/>{t('试算一份 12 桌样单','Try a sample quote for 12 tags')}</button>
+    <button class="text-btn jig-try" onClick={jig}><Grid3X3/>{t('试排 20 件库存牌的九宫格夹具','Try 20 tags on a nine-slot laser jig')}</button>
     {canVisit&&<a class="text-btn" href={t('./workshop/zh.html','./workshop/index.html')} target="_blank" rel="noopener noreferrer"><Layers/>{t('打开桌牌、库存标签和 Wi-Fi 样品册','Browse table, inventory and Wi-Fi templates')}<ExternalLink/></a>}
     <section><h3><ScanLine/>{t('先核对扫码结果','Scan before production')}</h3>
       <p>{t('切换到平面图，用手机核对实际内容。保留二维码四周的留白，使用浅色底和深色图案。预检只验证图案能否还原内容，不会访问链接。','Switch to 2D and scan with your phone. Keep the clear border, a light base and a dark pattern. The check compares the encoded data locally. It never opens the link.')}</p></section>
@@ -35,6 +38,9 @@ function Guide({demo}:{demo:()=>void}){
       <p>{t('激光用 SVG 的黑色区域用于雕刻，红线用于切割。纸样选 PDF，关闭自动缩放，核对底部 20 mm 标尺。','In Cut SVG, engrave black and cut red. For a paper proof, print the PDF at 100% and measure its 20 mm scale.')}</p></section>
     <section><h3><FileSpreadsheet/>{t('从一件做到一百件','From one to a hundred')}</h3>
       <p>{t('导入 UTF-8 CSV、粘贴表格或按 {n} 连续编号。每行一件，可使用「链接,标签」表头。批量 3MF 和激光 SVG 自动分版，附带位置表。PNG、彩色 SVG 和 STL 以原始行序编号。','Import UTF-8 CSV, paste columns, or use {n} for a sequence. Use one tag per row with the header url,label. Batch 3MF and Cut SVG include a plate map. PNG, color SVG and STL files use row numbers.')}</p></section>
+    <section><h3><Grid3X3/>{t('固定激光夹具','Fixed laser jig')}</h3>
+      <p>{t('预切好的成品可选「导出 → 激光夹具」。设置首槽中心、中心距和行列数，必要时跳过首版的空位。件号不含表头或空行。下载前逐槽核对，得到只含黑色雕刻图案的 SVG、夹具参数及核对单。导入后须复核实际位置。','For pre-cut blanks choose Export → Laser jig. Set the first center, pitch and grid size. Skip slots on the first load if needed. Item numbers ignore headers and blank lines. Each slot is checked before download. Use the black-only SVGs and verify placement after import with the checklist.')}</p>
+    </section>
     <section><h3><ScanLine/>{t('切片后再回读','Check the sliced paths')}</h3>
       <p>{t('在 PrusaSlicer 中保持原位，导出文本 G-code。回到本页，选「切片回读」，核对平台、版号和摆放方式。若只有叠加图可读，可以尝试 0° 填充角度。切片中应保留多层深色凸起。','Keep the original layout in PrusaSlicer and export text G-code. Choose G-code here and match the bed, plate and position. If only the combined layers read back, try a fill angle of 0°. Leave several layers for the dark relief.')}</p></section>
     <section><h3><FileSpreadsheet/>{t('核算成本并报价','Estimate and quote')}</h3>
@@ -46,19 +52,20 @@ function Guide({demo}:{demo:()=>void}){
   </div>
 }
 
-type Panel='guide'|'support'|'export'|'proof'|'cost'|'example'|'plates'|'slice'|'reset'|null
+type Panel='guide'|'support'|'export'|'proof'|'cost'|'example'|'jig'|'jigDemo'|'plates'|'slice'|'reset'|null
 const singleStart=()=>({...example})
 const batchStart=()=>({...groupExample})
 const settingsStart=()=>({...defaults})
 function Studio({lang,toggle}:{lang:Language,toggle:()=>void}){
   const t=useCopy()
   const [preset]=useState(()=>new URLSearchParams(location.search).get('template'))
-  const [start]=useState(()=>template(preset==='estimate'?'tables':preset))
+  const [start]=useState(()=>template(preset==='estimate'?'tables':preset==='jig'?'inventory':preset))
   const [many,batch]=useState(start.many)
   const [single,one]=useState<Single>(start.single)
   const [multi,multiple]=useState<Multiple>(start.multi)
   const [settings,set]=useState<Settings>(start.settings)
-  const [position,select]=useState(0),[dialog,show]=useState<Panel>(preset==='estimate'?'example':null)
+  const [position,select]=useState(0),[dialog,show]=useState<Panel>(preset==='estimate'?'example':preset==='jig'?'jig':null)
+  const fixture=useRef<{jobs:Job[],jig:Jig}|null>(null)
   const [scan,verify]=useState<{plan:Plan,ok:boolean}|null>(null)
   const [plate,setBed]=useState(220)
   const [ticket,saveTicket]=useState<{jobs:Job[],settings:Settings,value:Order}|null>(null)
@@ -101,6 +108,7 @@ function Studio({lang,toggle}:{lang:Language,toggle:()=>void}){
   },[lang])
   function patch(diff:Partial<Settings>){set(v=>({...v,...diff}))}
   function reset(){
+    fixture.current=null
     set(settingsStart())
     if(many)multiple(batchStart());else one(singleStart())
     select(0);show(null)
@@ -161,9 +169,13 @@ function Studio({lang,toggle}:{lang:Language,toggle:()=>void}){
       }}/>}
     {dialog==='plates'&&p&&<PlateDialog inspect={openSlice} plate={plate} setPlate={setPlate} settings={settings} jobs={jobs} close={close} select={select} resize={width=>patch({width})} send={()=>show('export')}/>}
     {dialog==='example'&&<EstimateDemo lang={lang} close={close}/>}
+    {dialog==='jig'&&p&&<JigDialog jobs={jobs} settings={settings} close={close} support={()=>show('support')}
+      saved={fixture.current?(fixture.current.jobs===jobs?fixture.current.jig:{...fixture.current.jig,skip:0}):undefined}
+      remember={jig=>{fixture.current={jobs,jig}}}/>}
+    {dialog==='jigDemo'&&<JigDemo close={close} support={()=>show('support')}/>}
     {dialog==='cost'&&p&&<CostDialog count={jobs.length} order={order} apply={v=>{update(v);show('proof')}} close={()=>show('proof')}/>}
-    {(dialog==='export'||dialog==='proof')&&p&&<ExportDialog proof={dialog==='proof'} calculate={()=>show('cost')} order={order} update={update} inspect={openSlice} plan={p} index={index} plate={plate} setPlate={setPlate} jobs={jobs} settings={settings} close={close} support={()=>show('support')}/>}
-    {dialog==='guide'&&<Modal title={t('使用指南','Maker guide')} size="wide" close={close}><Guide demo={()=>show('example')}/></Modal>}
+    {(dialog==='export'||dialog==='proof')&&p&&<ExportDialog jig={()=>show('jig')} proof={dialog==='proof'} calculate={()=>show('cost')} order={order} update={update} inspect={openSlice} plan={p} index={index} plate={plate} setPlate={setPlate} jobs={jobs} settings={settings} close={close} support={()=>show('support')}/>}
+    {dialog==='guide'&&<Modal title={t('使用指南','Maker guide')} size="wide" close={close}><Guide jig={()=>show('jigDemo')} demo={()=>show('example')}/></Modal>}
     {dialog==='support'&&<Modal title={t('支持 QRKiln','Support QRKiln')} close={close}><SupportBox/></Modal>}
     {dialog==='reset'&&<Modal title={t('恢复示例','Restore example')} close={close}><p class="format-tip">{t('当前模式的内容和设计参数会替换成示例。','This replaces the current mode’s content and design settings with the example.')}</p>
       <div class="reset-actions"><button class="text-btn" onClick={close}>{t('取消','Cancel')}</button>

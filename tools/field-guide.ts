@@ -17,6 +17,7 @@ import { stl } from '../src/print'
 import { studioPhoto } from '../src/merchant'
 import { parseList } from '../src/batch'
 import { guide } from './guide-page'
+import { laserGuide } from './jig-guide'
 
 const version = JSON.parse(readFileSync('package.json','utf8')).version
 const dir = 'dist/workshop/'
@@ -103,20 +104,40 @@ from('mono.woff2','node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-la
 from('notices.txt','dist/notices.txt')
 for(const lang of ['en','zh'] as const)file(lang==='en'?'index.html':'zh.html',guide(lang,version))
 
+// The fixed-slots example is a curated folder. Never walk a working directory
+// when packaging a release, even under examples.
+const jigKit:Record<string,Uint8Array>={}
+mkdirSync(dir+'jig/tray',{recursive:true})
+for(const f of ['README.md','items.csv','jig.json','slots.csv','loads.csv','checklist-en.pdf','checklist-zh.pdf',
+  'load-001.svg','load-002.svg','load-003.svg','load-001.png','load-002.png','load-003.png',
+  'tray/tray.scad','tray/tray.stl','tray/tray.png','tray/README.md']){
+  const payload=readFileSync('examples/jig/'+f)
+  jigKit[f]=payload
+  file('jig/'+f,payload)
+}
+jigKit['LICENSE.txt']=readFileSync('LICENSE')
+writeFileSync('release/QRKiln-'+version+'-laser-jig.zip',zipSync(jigKit,{level:6,mtime:new Date(2026,0,1)}))
+const bounds=readFileSync('examples/jig/loads.csv','utf8').trim().split('\n').at(-1)!.split(',').slice(4).map(Number)
+assert.equal(bounds.length,4)
+assert.ok(bounds.every(n=>Number.isFinite(n)&&n>=0))
+for(const lang of ['en','zh'] as const)file(lang==='en'?'jig.html':'jig-zh.html',laserGuide(lang,version,bounds))
+
 const offline='release/QRKiln-'+version+'-offline.html'
 archive['studio.html']=readFileSync(offline)
 copyFileSync(offline,'dist/studio.html')
 archive['START.txt']=strToU8([
   'QRKiln '+version+'  /  MIT','',
   'Unzip the complete folder. Open workshop/index.html for the guided samples, or studio.html for the editor.',
+  'For fixed slots, open workshop/jig.html. The optional 3D printed tray is for desktop sorting only.',
   'Everything needed to make a tag is included. The GitHub and support links need an internet connection.',
   'The sample data and quotes are fictional. Use the PrusaSlicer variant with PrusaSlicer and inspect each part.',
   'Check the 20 mm paper scale. Print one sample and scan it before making the rest.','',
   '请完整解压，再用浏览器打开 workshop/zh.html 查看中文样品册，或打开 studio.html 开始制作。',
+  '固定夹具示例请打开 workshop/jig-zh.html。随附的分拣盘仅供桌面包装，不可放入激光设备。',
   '制作与导出可以离线使用。访问项目仓库和自愿赞助页面需要联网。示例内容与报价均为虚构。',
   '使用 PrusaSlicer 请选择专用 3MF 并检查分色。纸样按 100% 打印，测量 20 毫米标尺。先试打一件并扫码。',
   '','https://github.com/wkg1/qrkiln',''
 ].join('\r\n'))
 const name='QRKiln-'+version+'-workshop.zip'
 writeFileSync('release/'+name,zipSync(archive,{level:6,mtime:new Date(2026,0,1)}))
-console.log(name+' · '+Object.keys(archive).length+' local files, three checked samples.')
+console.log(name+' · '+Object.keys(archive).length+' local files, with a fixed-slot laser guide.')

@@ -42,20 +42,28 @@ test('the local field guide has working relative resources and no printer code o
   {skip:!existsSync(guideName)},()=>{
   const files=unzipSync(readFileSync(guideName))
   const text=(name:string)=>new TextDecoder().decode(files[name])
-  assert.equal(Object.keys(files).length,31)
+  assert.equal(Object.keys(files).length,50)
   for(const name of Object.keys(files)){
-    assert.match(name,/^(?:workshop\/)?[a-zA-Z0-9_.-]+$/)
+    assert.match(name,/^(?:workshop\/(?:jig\/(?:tray\/)?)?)?[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/)
     assert.doesNotMatch(name,/\.(?:g|gcode|bgcode|gco|exe|bat|cmd)$/i)
     if(name!=='START.txt')assert.equal(Buffer.compare(files[name],readFileSync('dist/'+name)),0)
   }
   assert.equal(text('studio.html'),readFileSync(htmlName,'utf8'))
-  for(const name of ['workshop/index.html','workshop/zh.html']){
+  for(const name of ['workshop/index.html','workshop/zh.html','workshop/jig.html','workshop/jig-zh.html']){
     const html=text(name)
     assert.doesNotMatch(html,/<(?:script|iframe|object)\b|(?:src|action)="https?:/i)
     for(const item of html.matchAll(/\b(?:src|href)="([^"]+)"/g)){
       const url=new URL(item[1].replaceAll('&amp;','&'),'https://example.org/'+name)
       if(url.origin==='https://example.org') assert.ok(files[url.pathname.slice(1)],item[1])
-      else assert.ok(['https://wkg1.github.io','https://github.com','https://app.royalty.dev'].includes(url.origin))
+      else assert.ok(['https://wkg1.github.io','https://github.com','https://app.royalty.dev'].includes(url.origin)||url.href==='https://forum.lightburnsoftware.com/t/justified-svg-on-lightburn/168825')
+    }
+    if(name.includes('/jig')){
+      assert.ok(html.includes('template=jig'))
+      const bounds=text('workshop/jig/loads.csv').trim().split('\n').at(-1)!.split(',').slice(4)
+      assert.equal(bounds.length,4)
+      for(const value of bounds)assert.ok(html.includes('<b>'+value+'</b>'))
+      assert.ok(html.includes('id="p3" checked'))
+      continue
     }
     assert.ok(html.includes(name.endsWith('zh.html')?'CNY 84.80':'USD 41.76'))
     for(const preset of ['tables','guest','inventory','estimate']) assert.ok(html.includes('template='+preset))
@@ -66,10 +74,33 @@ test('the local field guide has working relative resources and no printer code o
   assert.equal(cut.match(/fill="#000000"/g)?.length,20)
   assert.doesNotMatch(cut,/<(?:text|script|image)\b/i)
   const sums=readFileSync('release/SHA256SUMS.txt','utf8').trim().split('\n')
-  assert.equal(sums.length,5)
+  assert.equal(sums.length,6)
   for(const line of sums){
     const [hash,filename]=line.split('  ')
     assert.ok(filename.includes(version)&&/^[a-zA-Z0-9_.-]+$/.test(filename))
     assert.equal(createHash('sha256').update(readFileSync('release/'+filename)).digest('hex'),hash)
+  }
+})
+const jigKit='release/QRKiln-'+version+'-laser-jig.zip'
+test('the laser kit contains a licensed offline sorting tray and black-only fixed layouts',
+  {skip:!existsSync(jigKit)},()=>{
+  const kit=unzipSync(readFileSync(jigKit))
+  const guide=unzipSync(readFileSync(guideName))
+  assert.equal(Object.keys(kit).length,18)
+  for(const name of Object.keys(kit)){
+    assert.match(name,/^(?:tray\/)?[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/)
+    if(name==='LICENSE.txt')assert.equal(Buffer.compare(kit[name],readFileSync('LICENSE')),0)
+    else{
+      assert.equal(Buffer.compare(kit[name],readFileSync('examples/jig/'+name)),0)
+      assert.equal(Buffer.compare(kit[name],guide['workshop/jig/'+name]),0)
+    }
+  }
+  for(const [i,count] of [9,9,2].entries()){
+    const svg=new TextDecoder().decode(kit['load-00'+(i+1)+'.svg'])
+    assert.equal(svg.match(/<path fill="#000000"/g)?.length,count)
+    assert.doesNotMatch(svg,/stroke|<image|<text|<script|metadat|BIN/)
+  }
+  for(const name of ['tray/tray.scad','tray/tray.stl','tray/tray.png','checklist-zh.pdf','checklist-en.pdf']){
+    assert.ok(kit[name].byteLength>2000)
   }
 })

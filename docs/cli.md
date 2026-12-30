@@ -51,6 +51,7 @@ node --import tsx tools/cli.ts - --shape arch --format stl --out counter.stl < s
 | `stl` | `.stl` with one solid | `.zip` with a solid per row |
 | `svg` | `.svg` with lettering as paths | `.zip` with artwork per row |
 | `cut` | `.svg` with black engraving and red cut paths | `.zip` of packed SVG sheets and `placement.csv` |
+| `jig` | `.zip` with one engraving and maps | `.zip` with one black SVG per load and a checklist |
 | `png` | `.png` with transparent background | `.zip` with a proof per row |
 | `pdf` | `.pdf` print sheet | One `.pdf` with as many pages as needed |
 | `proof` | A4 customer approval PDF | One A4 PDF covering the entire order |
@@ -76,6 +77,25 @@ Use `node --import tsx tools/cli.ts --help` for a compact reference. All sizes a
 **For PrusaSlicer use `--prusa` with `--format 3mf`.** It groups each tag into one object with two parts for slots 1 and 2. Standard 3MF uses assemblies that PrusaSlicer 2.9.8 may flatten onto the bed. With a 2.4 mm base and 0.6 mm relief, verify the full height reaches 3.0 mm. This is geometry only. Choose your own machine, bed and material settings.
 
 The color settings affect the scan check and full-color formats. Check filament assignments after importing 3MF. With single-color STL, plan a material change immediately after the base layer stack. Check your laser's process order before running cut SVG.
+
+## Lay out a fixed laser jig
+
+Use this for **pre-cut blanks**. If you need outer cut lines, use `--format cut` instead. The [20-tag kit](../examples/jig) provides a 3 by 3 grid and the input data.
+
+```sh
+node --import tsx tools/cli.ts examples/jig/items.csv --format jig --jig examples/jig/jig.json --shape tile --width 40 --check
+node --import tsx tools/cli.ts examples/jig/items.csv --format jig --jig examples/jig/jig.json --shape tile --width 40 --out jig.zip
+```
+
+Use the same dimensions on both calls. The JSON file is limited to 4 KiB, with nine unique numeric fields. Enter millimeters using up to three decimal places.
+
+- `width`, `height` are the outer fixture size (32–2000). `firstX`, `firstY` measure the **first slot center** from its top left. X increases right and Y increases down.
+- `pitchX`, `pitchY` are positive center-to-center distances. Set `columns`, `rows` to whole numbers from 1 through 100. Every cell, including an empty one, needs space for the largest blank. The entered width and caption determine the tag footprint.
+- `skip` is the number of slots to omit at the start of the first load. Use zero for a fresh fixture. At least one slot must remain. `--jig-lang zh` selects the Chinese checklist where fonts permit. The default is English.
+
+A successful check for this example reports `jig.loads` of `[9,9,2]`, `jig.checked` of 20, and `jig.review` false. Both commands build an archive in memory and read codes back from the exact black SVG paths. A repeated payload appears in `jig.repeated` as a group of one-based item numbers. Unacknowledged repeats return exit status 3 and no file. If the order genuinely calls for copies, add `--keep-repeats` to both commands. This keeps each label and each input row.
+
+Expect a separate SVG per load, `slots.csv` with one position per record, `loads.csv` with ink bounds, an A4 `checklist.pdf`, the settings and bilingual instructions. No design data is stored in the preset or position tables. Codes are readable from the SVGs. Keep the bundle private. Editors may ignore whitespace when importing. Check each load's offset and size relative to the fixture. Verify the first physical sample before engraving the rest.
 
 ## Prepare an order proof
 
@@ -128,8 +148,8 @@ Completed checks print one JSON line to standard output. The arrays contain one-
 | --- | --- |
 | 0 | Checks passed. For export, `written` is true. |
 | 1 | File, renderer or export error. Check that the destination is new and writable. |
-| 2 | Invalid options, table, tag data, proof settings, slice or plate fit. Check the diagnostic on standard error. |
-| 3 | A scan failed, a slice needs review or strict checks found a warning. No file was written. |
+| 2 | Invalid options, table, tag data, proof settings, jig, slice or plate fit. Check the diagnostic on standard error. |
+| 3 | A scan failed, a slice or jig needs review, repeats need confirmation, or strict checks found a warning. No file was written. |
 
 If a scan fails, try a shorter payload, a wider tag or darker ink on a light background. For large exports, split the input into smaller jobs. Before sending a job downstream, check the exit code and `written`.
 

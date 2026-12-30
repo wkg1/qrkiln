@@ -1,5 +1,5 @@
 import {useContext,useRef,useState} from 'preact/hooks'
-import {Check,Layers3,Box,FileImage,Image,Scissors,Printer,Download,TriangleAlert,Heart,LoaderCircle,CircleCheckBig,ClipboardList,Camera,ScanLine} from 'lucide-preact'
+import {Check,Layers3,Box,FileImage,Image,Scissors,Printer,Download,TriangleAlert,Heart,LoaderCircle,CircleCheckBig,ClipboardList,Camera,ScanLine,Grid3X3,ChevronRight} from 'lucide-preact'
 import type {Plan,Job,Settings} from './types'
 import {diagnose,makePlan} from './plan'
 import {lettering} from './lettering'
@@ -20,9 +20,9 @@ const symbols={ '3mf':Layers3,stl:Box,svg:FileImage,cut:Scissors,png:Image,pdf:P
 const pause=()=>new Promise<void>(done=>setTimeout(done,0))
 type ExportProps=PlateProps & {
   jobs:Job[],settings:Settings,index:number,plan:Plan,close:()=>void,support:()=>void,inspect:()=>void,
-  order:Order,update:(order:Order)=>void,calculate:()=>void,proof:boolean
+  order:Order,update:(order:Order)=>void,calculate:()=>void,proof:boolean,jig:()=>void
 }
-export function ExportDialog({jobs,settings,close,support,plate,setPlate,index,plan,inspect,order,update,calculate,proof}:ExportProps){
+export function ExportDialog({jobs,settings,close,support,plate,setPlate,index,plan,inspect,order,update,calculate,proof,jig}:ExportProps){
   const t=useCopy()
   const lang=useContext(Locale)
   const [format,setFormat]=useState<Format|'proof'|'mock'>(proof?'proof':jobs.length===1?'stl':'3mf')
@@ -134,6 +134,7 @@ export function ExportDialog({jobs,settings,close,support,plate,setPlate,index,p
       <div class="extras">
         <button disabled={busy} aria-pressed={format==='proof'} onClick={()=>{setFormat('proof');setFailed('')}}><ClipboardList/>{t('报价与校样','Quote & proof')}</button>
         <button disabled={busy} aria-pressed={format==='mock'} onClick={()=>{setFormat('mock');setFailed('')}}><Camera/>{t('商品效果图','Product render')}</button>
+        <button class="jig-opener" aria-haspopup="dialog" disabled={busy} onClick={jig}><Grid3X3/>{t('激光夹具','Laser jig')}<span>{t('固定槽位 · 仅雕刻','Fixed slots · engrave only')}</span><ChevronRight/></button>
       </div>
       {format==='proof'&&<ProofFields order={order} calculate={calculate} set={v=>{update(editProof(order,v));setFailed('')}} count={count} locked={busy}/>}
       {format==='mock'&&<PhotoFields plan={plan} photo={photo} set={setPhoto} locked={busy}/>}

@@ -13,7 +13,7 @@ Turn a list of table links, inventory IDs or guest network details into finished
 
 Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkiln/releases/latest) and open it in a modern browser. The studio includes fonts, geometry tools and a QR decoder. Non-Latin lettering uses available system fonts. The [public preview](https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/2662f40556275003c0b00932d546f5b2e622c9c4/demo.html) uses GitHub HTML Preview. Use sample data only. For customer jobs or Wi-Fi settings, work in the standalone file. [LiveCodes](https://livecodes.io/?mode=result&raw=html&x=https://cdn.jsdelivr.net/gh/wkg1/qrkiln@bcebb50f09fb5d059d519f96b2f4db582c01b972/studio.html) offers another demo if needed, though that sandbox can block downloads.
 
-For all three examples, get the **workshop.zip** from [Releases](https://github.com/wkg1/qrkiln/releases/latest). Extract it and open `workshop/index.html`. Switch between 47 and 48 mm to see the actual plate count. Try the editable 12-table order, a 20-bin laser sheet or a guest Wi-Fi arch. The archive includes the studio and works offline.
+For the complete set of examples, get the **workshop.zip** from [Releases](https://github.com/wkg1/qrkiln/releases/latest). Extract it and open `workshop/index.html`. Switch between 47 and 48 mm to see the actual plate count. Try the editable 12-table order, a 20-bin laser sheet or a guest Wi-Fi arch. The archive includes the studio and works offline.
 
 ### A sample order for 12 tables
 
@@ -39,6 +39,18 @@ Open **Guide → Try a sample quote for 12 tags**. Change a filament price or ho
 
 For your own order, go to **Export → Quote & proof**. Enter the whole job manually or accept every checked PrusaSlicer plate. A missing weight needs a material density. Save rates locally for repeat jobs. The proof shows your agreed unit price, shipping and total. Material costs, machine time, fees and margin stay out of the PDF.
 
+### Engrave 20 different QR tags in a nine-slot jig
+
+Open **Guide → Try 20 tags on a nine-slot laser jig** to see where the last two labels belong. For your own pre-cut blanks use **Export → Laser jig**. Set the first center, spacing and number of rows and columns. A first-load skip leaves selected starting positions empty. Duplicate codes require confirmation and keep their original rows.
+
+<table>
+<tr><td width="50%"><img src="examples/jig/load-003.png" alt="Load three has tags 019 and 020 in the first two slots and seven empty cells"></td><td width="50%"><img src="examples/jig/tray/tray.png" alt="The 3D-printable desktop sorting tray holding the same two tags"></td></tr>
+</table>
+
+[Get the 20-tag kit](examples/jig) · [Check the instructions](examples/jig/checklist-en.pdf) · [Inspect a partial load](examples/jig/load-003.svg) · [Customize the sorting tray](examples/jig/tray)
+
+The tool re-reads each finished SVG and checks placement and code bytes against the input. You get three black-only engraving files, a printable checklist, maps for the slots and ink bounds, and a reusable fixture preset. Check the artwork's position after import. The optional tray is for the packing bench only.
+
 ### What you get
 
 - Key tags with a hanging hole, rounded tiles, arches and discs. The metal ring is preview hardware.
@@ -55,6 +67,7 @@ For your own order, go to **Export → Quote & proof**. Enter the whole job manu
 | PrusaSlicer | 3MF → PrusaSlicer | Select this variant to keep the relief above the base. Standard 3MF can flatten both parts in PrusaSlicer 2.9.8. |
 | OrcaSlicer | 3MF → Standard | Assign light and dark filaments to the two parts manually. Check the sliced layers. |
 | One extruder | Binary STL | Switch to the darker color after the base, 2.4 mm by default. |
+| Pre-cut blanks | Laser jig | Fixed positions, no cutting paths. Verify every load against the ink bounds. |
 | Laser | Cut SVG | Black fill for engraving, red hairline for cutting. Set the process order in your machine software. |
 | Artwork | Color SVG or PNG | True-size vector paths or 2,400 px on the long side. |
 | Print shop | A4 or US Letter PDF | Print at 100% and measure the 20 mm calibration line. |
@@ -84,7 +97,7 @@ npm run bundle
 npm test
 ```
 
-To regenerate the [twelve-table files](examples) with your local fonts, use `npm run workshop`. The web build is in `dist/`, and the portable files are in `release/`. For the optional independent checks, install the packages in [tools/requirements-qa.txt](tools/requirements-qa.txt) in an isolated Python environment and run `python tools/verify_samples.py`. Run `python tools/verify_workshop.py release/QRKiln-1.3.0-workshop.zip` for independent checks of the guide assets. Substitute the current archive name if needed. The sample generator needs a CJK system font for the Chinese caption.
+To regenerate the [twelve-table files](examples) with your local fonts, use `npm run workshop`. The web build is in `dist/`, and the portable files are in `release/`. For the optional independent checks, install the packages in [tools/requirements-qa.txt](tools/requirements-qa.txt) in an isolated Python environment and run `python tools/verify_samples.py`. Run `python tools/verify_workshop.py release/QRKiln-1.4.0-workshop.zip` for independent checks of the guide assets. Use `npm run jig` to regenerate the fixture artwork and `python tools/verify_jig.py examples/jig` to read the final engravings at three resolutions. Substitute the current archive name if needed. The sample generator needs a CJK system font for the Chinese caption.
 
 ### Use and support
 

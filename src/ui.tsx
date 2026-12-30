@@ -31,7 +31,7 @@ export function IconButton({label,action,children,small=false,disabled=false}:{l
   return <button type="button" title={label} aria-label={label} class={'icon-button'+(small?' small':'')} disabled={disabled} onClick={action}>{children}</button>
 }
 
-export function Modal({title,children,close,size='compact',locked=false}:{title:string,children:ComponentChildren,close:()=>void,size?:'compact'|'wide',locked?:boolean}){
+export function Modal({title,children,close,size='compact',locked=false}:{title:string,children:ComponentChildren,close:()=>void,size?:'compact'|'wide'|'jig',locked?:boolean}){
   const ref=useRef<HTMLDialogElement>(null),t=useCopy()
   useEffect(()=>{
     const el=ref.current
