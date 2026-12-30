@@ -12,6 +12,7 @@ import {Logo,Modal,SupportBox,IconButton} from './ui'
 import {BatchInput,SingleInput,singleJob,batchJobs,example,groupExample} from './inputs'
 import type {Single,Multiple} from './inputs'
 import {StylePick,Finish,Advisory} from './design'
+import {PlateDialog} from './plateDialog'
 import {ExportDialog} from './exportDialog'
 import './style.css'
 
@@ -33,7 +34,7 @@ function Guide(){
   </div>
 }
 
-type Panel='guide'|'support'|'export'|'reset'|null
+type Panel='guide'|'support'|'export'|'plates'|'reset'|null
 const singleStart=()=>({...example})
 const batchStart=()=>({...groupExample})
 const settingsStart=()=>({...defaults})
@@ -45,6 +46,7 @@ function Studio({lang,toggle}:{lang:Language,toggle:()=>void}){
   const [settings,set]=useState<Settings>(settingsStart)
   const [position,select]=useState(0),[dialog,show]=useState<Panel>(null)
   const [scan,verify]=useState<{plan:Plan,ok:boolean}|null>(null)
+  const [plate,setPlate]=useState(220)
   const fields=useRef<HTMLDivElement>(null)
   const dataset=useMemo(()=>{
     try{return {jobs:many?batchJobs(multi):[singleJob(single)],error:null}}
@@ -116,14 +118,18 @@ function Studio({lang,toggle}:{lang:Language,toggle:()=>void}){
           {p&&<Advisory plan={p} verified={checked} fix={width=>patch({width})}/>}
         </div>
         <footer class="export-bar">
+          <div class="export-line">
+          {many&&jobs.length>1&&<button class="secondary-action" disabled={!p} onClick={()=>show('plates')}><Layers/>{t('整版预览','Plates')}</button>}
           <button class="primary export" onClick={()=>show('export')} disabled={!p}>
             <Download size={20}/><span>{many?t('批量导出','Export batch')+' · '+jobs.length:t('导出文件','Export files')}</span>
           </button>
+          </div>
           <div class="local"><ShieldCheck/>{t('本机生成，内容不上传','Made locally. Your data stays here.')}</div>
         </footer>
       </section>
     </main>
-    {dialog==='export'&&p&&<ExportDialog jobs={jobs} settings={settings} close={close} support={()=>show('support')}/>}
+    {dialog==='plates'&&p&&<PlateDialog plate={plate} setPlate={setPlate} settings={settings} jobs={jobs} close={close} select={select} resize={width=>patch({width})} send={()=>show('export')}/>}
+    {dialog==='export'&&p&&<ExportDialog plate={plate} setPlate={setPlate} jobs={jobs} settings={settings} close={close} support={()=>show('support')}/>}
     {dialog==='guide'&&<Modal title={t('使用指南','Maker guide')} size="wide" close={close}><Guide/></Modal>}
     {dialog==='support'&&<Modal title={t('支持 QRKiln','Support QRKiln')} close={close}><SupportBox/></Modal>}
     {dialog==='reset'&&<Modal title={t('恢复示例','Restore example')} close={close}><p class="format-tip">{t('当前模式的内容和设计参数会替换成示例。','This replaces the current mode’s content and design settings with the example.')}</p>

@@ -1,6 +1,6 @@
 import {strToU8,zipSync} from 'fflate'
 import {cutSheet,png,svg} from './art'
-import {layout} from './batch'
+import {onBed} from './plates'
 import {makeSolid} from './mesh'
 import {printSheet} from './pdf'
 import {stl,threeMF} from './print'
@@ -42,7 +42,7 @@ export async function buildFile(plans:Plan[],options:ExportOptions,
     return {name:'qrkiln-'+paper+'.pdf',mime:mime.pdf,data:printSheet(plans,paper)}
   }
   if(batch && (format==='3mf'||format==='cut')){
-    const sheets=layout(plans,plate,plate,3,4)
+    const sheets=onBed(plans,plate)
     for(let i=0;i<sheets.length;i++){
       checkpoint(i,sheets.length)
       await nextTask()

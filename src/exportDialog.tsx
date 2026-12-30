@@ -7,15 +7,17 @@ import {readBack} from './check'
 import {buildFile,formats,saveFile} from './output'
 import type {ExportFile,Format,Paper} from './output'
 import {explain,useCopy,mm} from './locale'
+import type {PlateProps} from './plateDialog'
+import {beds} from './plates'
 import {Modal} from './ui'
 
 const symbols={ '3mf':Layers3,stl:Box,svg:FileImage,cut:Scissors,png:Image,pdf:Printer }
 const pause=()=>new Promise<void>(done=>setTimeout(done,0))
-export function ExportDialog({jobs,settings,close,support}:{jobs:Job[],settings:Settings,close:()=>void,support:()=>void}){
+export function ExportDialog({jobs,settings,close,support,plate,setPlate}:PlateProps & {jobs:Job[],settings:Settings,close:()=>void,support:()=>void}){
   const t=useCopy()
   const [format,setFormat]=useState<Format>('3mf')
   const [paper,setPaper]=useState<Paper>('a4')
-  const [plate,setPlate]=useState(220)
+
   const [phase,setPhase]=useState<'check'|'build'|'idle'>('idle')
   const [pct,setPct]=useState(0),[failed,setFailed]=useState('')
   const [file,setFile]=useState<ExportFile|null>(null)
@@ -104,7 +106,7 @@ export function ExportDialog({jobs,settings,close,support}:{jobs:Job[],settings:
         })}
       </div>
       {plated&&<div class="row pack"><b>{t('方形平台','Square bed')}</b>
-        <div class="switch">{[180,220,256,300].map(n=><button key={n} aria-pressed={n===plate} onClick={()=>{setPlate(n);setFailed('')}} disabled={busy}>{n}</button>)}</div><span>mm</span>
+        <div class="switch">{beds.map(n=><button key={n} aria-pressed={n===plate} onClick={()=>{setPlate(n);setFailed('')}} disabled={busy}>{n}</button>)}</div><span>mm</span>
       </div>}
       {format==='pdf'&&<div class="row pack"><b>{t('纸张','Paper')}</b>
         <div class="switch">{(['a4','letter'] as const).map(k=><button key={k} aria-pressed={k===paper} onClick={()=>{setPaper(k);setFailed('')}} disabled={busy}>{k==='a4'?'A4':'US Letter'}</button>)}</div>
