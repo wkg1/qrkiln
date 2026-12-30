@@ -1,0 +1,52 @@
+import {readFileSync,writeFileSync,existsSync,mkdirSync,readdirSync} from 'node:fs'
+import {join} from 'node:path'
+import {strToU8,zipSync} from 'fflate'
+import {createHash} from 'node:crypto'
+
+const text=path=>readFileSync(path,'utf8')
+const pack=JSON.parse(text('package.json'))
+const lock=JSON.parse(text('package-lock.json'))
+const version=pack.version
+mkdirSync('release',{recursive:true})
+const licenseLines=['QRKiln '+version,'',text('LICENSE'),'Third-party notices','']
+for(const [root,meta] of Object.entries(lock.packages)){
+  if(!root||meta.dev)continue
+  const notices=readdirSync(root).filter(f=>/^(licen[sc]e|notice)([.-]|$)/i.test(f))
+  if(!notices.length)throw Error('Missing license for '+root)
+  licenseLines.push('-'.repeat(60),root.replace(/^node_modules\//,'')+' '+meta.version+' ('+meta.license+')','')
+  for(const n of notices)licenseLines.push(text(join(root,n)).trim(),'')
+}
+const licenses=licenseLines.join('\n')
+writeFileSync('dist/notices.txt',licenses)
+const index=text('dist/index.html')
+let html=index.replace(/<script type="module" crossorigin src="\.\/(assets\/[^"]+)"><\/script>/g,(_,file)=>{
+  const script=text('dist/'+file)
+  return '<script type="module">'+script.replace(/<\/script/gi,'<\\/script')+'</script>'
+}).replace(/<link rel="stylesheet" crossorigin href="\.\/(assets\/[^"]+)">/g,(_,file)=>'<style>'+text('dist/'+file)+'</style>')
+.replace('href="./icon.svg"','href="data:image/svg+xml;base64,'+readFileSync('dist/icon.svg').toString('base64')+'"')
+.replace('</body>',()=>'<script type="text/plain" id="license-notices">'+licenses.replace(/<\/script/gi,'<\\/script')+'</script>\n</body>')
+if(/(?:src|href)="\.\/assets|url\(\.?\/?assets/i.test(html)||!html.includes('<script type="module">')||!html.includes('<style>'))throw Error('The output contains an unbundled asset')
+const name='QRKiln-'+version+'-offline.html'
+writeFileSync('release/'+name,html)
+writeFileSync('dist/.nojekyll','')
+const names=[name]
+if(existsSync('release/samples/proof.pdf')){
+  const kit={}
+  for(const part of ['keytag','arch','disc','tile']){
+    for(const ext of ['-view.png','.png','.svg','.stl','.3mf']){
+      const file=part+ext
+      kit[file]=readFileSync('release/samples/'+file)
+    }
+  }
+  kit['proof.pdf']=readFileSync('release/samples/proof.pdf')
+  kit['README.txt']=strToU8(text('docs/examples.txt'))
+  kit['tables.csv']=readFileSync('public/tables.csv')
+  const zipped='QRKiln-'+version+'-samples.zip'
+  writeFileSync('release/'+zipped,zipSync(kit,{level:6,mtime:new Date(2026,0,1)}))
+  names.push(zipped)
+}
+function digest(file){
+  return createHash('sha256').update(readFileSync('release/'+file)).digest('hex')+'  '+file
+}
+writeFileSync('release/SHA256SUMS.txt',names.map(digest).join('\n')+'\n')
+console.log(names.join('\n'))

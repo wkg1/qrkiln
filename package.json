@@ -10,7 +10,10 @@
     "check": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "build": "npm run check && vite build",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "samples": "node --import tsx tools/sample.ts",
+    "bundle": "npm run build && node tools/package.mjs",
+    "cover": "node --import tsx tools/cover.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "6.0.0",
