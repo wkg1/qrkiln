@@ -1,0 +1,61 @@
+﻿row,name,label,url,png,svg
+1,chapter-001,The tide line,https://example.org/audio/001,PNG/chapter-001.png,SVG/chapter-001.svg
+2,chapter-002,Harbour before dawn,https://example.org/audio/002,PNG/chapter-002.png,SVG/chapter-002.svg
+3,chapter-003,First ferry,https://example.org/audio/003,PNG/chapter-003.png,SVG/chapter-003.svg
+4,chapter-004,The white tower,https://example.org/audio/004,PNG/chapter-004.png,SVG/chapter-004.svg
+5,chapter-005,Sea salt,https://example.org/audio/005,PNG/chapter-005.png,SVG/chapter-005.svg
+6,chapter-006,Along the reef,https://example.org/audio/006,PNG/chapter-006.png,SVG/chapter-006.svg
+7,chapter-007,The wind shifts,https://example.org/audio/007,PNG/chapter-007.png,SVG/chapter-007.svg
+8,chapter-008,Pebble beach,https://example.org/audio/008,PNG/chapter-008.png,SVG/chapter-008.svg
+9,chapter-009,Tide pools,https://example.org/audio/009,PNG/chapter-009.png,SVG/chapter-009.svg
+10,chapter-010,End of the seawall,https://example.org/audio/010,PNG/chapter-010.png,SVG/chapter-010.svg
+11,chapter-011,The dry dock,https://example.org/audio/011,PNG/chapter-011.png,SVG/chapter-011.svg
+12,chapter-012,Morning market,https://example.org/audio/012,PNG/chapter-012.png,SVG/chapter-012.svg
+13,chapter-013,Under the bridge,https://example.org/audio/013,PNG/chapter-013.png,SVG/chapter-013.svg
+14,chapter-014,Birds of passage,https://example.org/audio/014,PNG/chapter-014.png,SVG/chapter-014.svg
+15,chapter-015,Drying the nets,https://example.org/audio/015,PNG/chapter-015.png,SVG/chapter-015.svg
+16,chapter-016,The buoy,https://example.org/audio/016,PNG/chapter-016.png,SVG/chapter-016.svg
+17,chapter-017,The lightship,https://example.org/audio/017,PNG/chapter-017.png,SVG/chapter-017.svg
+18,chapter-018,Nearshore currents,https://example.org/audio/018,PNG/chapter-018.png,SVG/chapter-018.svg
+19,chapter-019,Shipping lanes,https://example.org/audio/019,PNG/chapter-019.png,SVG/chapter-019.svg
+20,chapter-020,Estuary,https://example.org/audio/020,PNG/chapter-020.png,SVG/chapter-020.svg
+21,chapter-021,To leeward,https://example.org/audio/021,PNG/chapter-021.png,SVG/chapter-021.svg
+22,chapter-022,The dunes,https://example.org/audio/022,PNG/chapter-022.png,SVG/chapter-022.svg
+23,chapter-023,After low water,https://example.org/audio/023,PNG/chapter-023.png,SVG/chapter-023.svg
+24,chapter-024,Distant foghorns,https://example.org/audio/024,PNG/chapter-024.png,SVG/chapter-024.svg
+25,chapter-025,Timber walkway,https://example.org/audio/025,PNG/chapter-025.png,SVG/chapter-025.svg
+26,chapter-026,Sandbank,https://example.org/audio/026,PNG/chapter-026.png,SVG/chapter-026.svg
+27,chapter-027,The blue cottage,https://example.org/audio/027,PNG/chapter-027.png,SVG/chapter-027.svg
+28,chapter-028,Tide tables,https://example.org/audio/028,PNG/chapter-028.png,SVG/chapter-028.svg
+29,chapter-029,A southerly wind,https://example.org/audio/029,PNG/chapter-029.png,SVG/chapter-029.svg
+30,chapter-030,Afternoon beacons,https://example.org/audio/030,PNG/chapter-030.png,SVG/chapter-030.svg
+31,chapter-031,On the quay,https://example.org/audio/031,PNG/chapter-031.png,SVG/chapter-031.svg
+32,chapter-032,Coils of rope,https://example.org/audio/032,PNG/chapter-032.png,SVG/chapter-032.svg
+33,chapter-033,Whitecaps,https://example.org/audio/033,PNG/chapter-033.png,SVG/chapter-033.svg
+34,chapter-034,A sail on the horizon,https://example.org/audio/034,PNG/chapter-034.png,SVG/chapter-034.svg
+35,chapter-035,At anchor,https://example.org/audio/035,PNG/chapter-035.png,SVG/chapter-035.svg
+36,chapter-036,A nesting ground,https://example.org/audio/036,PNG/chapter-036.png,SVG/chapter-036.svg
+37,chapter-037,Surfacing,https://example.org/audio/037,PNG/chapter-037.png,SVG/chapter-037.svg
+38,chapter-038,Riverbed,https://example.org/audio/038,PNG/chapter-038.png,SVG/chapter-038.svg
+39,chapter-039,The boat builder,https://example.org/audio/039,PNG/chapter-039.png,SVG/chapter-039.svg
+40,chapter-040,The wreck,https://example.org/audio/040,PNG/chapter-040.png,SVG/chapter-040.svg
+41,chapter-041,Rain on the deck,https://example.org/audio/041,PNG/chapter-041.png,SVG/chapter-041.svg
+42,chapter-042,Squall,https://example.org/audio/042,PNG/chapter-042.png,SVG/chapter-042.svg
+43,chapter-043,Shelter,https://example.org/audio/043,PNG/chapter-043.png,SVG/chapter-043.svg
+44,chapter-044,Letters from the fog,https://example.org/audio/044,PNG/chapter-044.png,SVG/chapter-044.svg
+45,chapter-045,Uninhabited,https://example.org/audio/045,PNG/chapter-045.png,SVG/chapter-045.svg
+46,chapter-046,Island channels,https://example.org/audio/046,PNG/chapter-046.png,SVG/chapter-046.svg
+47,chapter-047,Gulls circling,https://example.org/audio/047,PNG/chapter-047.png,SVG/chapter-047.svg
+48,chapter-048,Stone steps,https://example.org/audio/048,PNG/chapter-048.png,SVG/chapter-048.svg
+49,chapter-049,Black sand bay,https://example.org/audio/049,PNG/chapter-049.png,SVG/chapter-049.svg
+50,chapter-050,Before dark,https://example.org/audio/050,PNG/chapter-050.png,SVG/chapter-050.svg
+51,chapter-051,The horizon,https://example.org/audio/051,PNG/chapter-051.png,SVG/chapter-051.svg
+52,chapter-052,Coming home,https://example.org/audio/052,PNG/chapter-052.png,SVG/chapter-052.svg
+53,chapter-053,Underwater sounds,https://example.org/audio/053,PNG/chapter-053.png,SVG/chapter-053.svg
+54,chapter-054,Night watch,https://example.org/audio/054,PNG/chapter-054.png,SVG/chapter-054.svg
+55,chapter-055,Restless water,https://example.org/audio/055,PNG/chapter-055.png,SVG/chapter-055.svg
+56,chapter-056,Lighthouse beams,https://example.org/audio/056,PNG/chapter-056.png,SVG/chapter-056.svg
+57,chapter-057,Night passage,https://example.org/audio/057,PNG/chapter-057.png,SVG/chapter-057.svg
+58,chapter-058,Star chart,https://example.org/audio/058,PNG/chapter-058.png,SVG/chapter-058.svg
+59,chapter-059,Lifting fog,https://example.org/audio/059,PNG/chapter-059.png,SVG/chapter-059.svg
+60,chapter-060,The next high tide,https://example.org/audio/060,PNG/chapter-060.png,SVG/chapter-060.svg

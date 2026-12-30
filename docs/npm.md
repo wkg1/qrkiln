@@ -4,16 +4,27 @@ Install the command-line tool from a [QRKiln release](https://github.com/wkg1/qr
 
 ## Install once
 
-Use **Node.js 24 with npm**. Put the release's `qrkiln-cli-1.4.0.tgz` and `SHA256SUMS.txt` in a new folder outside any existing Node project. Use the exact archive name from your release. Compare its SHA-256 digest with the matching line in the checksum file. On Windows use `Get-FileHash ./qrkiln-cli-1.4.0.tgz -Algorithm SHA256`. On macOS or Linux use `shasum -a 256 ./qrkiln-cli-1.4.0.tgz`.
+Use **Node.js 24 with npm**. Put the release's `qrkiln-cli-1.5.0.tgz` and `SHA256SUMS.txt` in a new folder outside any existing Node project. Use the exact archive name from your release. Compare its SHA-256 digest with the matching line in the checksum file. On Windows use `Get-FileHash ./qrkiln-cli-1.5.0.tgz -Algorithm SHA256`. On macOS or Linux use `shasum -a 256 ./qrkiln-cli-1.5.0.tgz`.
 
 Run these commands in that folder. They install the downloaded file locally and display the command reference.
 
 ```sh
-npm install --ignore-scripts --include=optional --no-audit --no-fund --no-update-notifier ./qrkiln-cli-1.4.0.tgz
+npm install --ignore-scripts --include=optional --no-audit --no-fund --no-update-notifier ./qrkiln-cli-1.5.0.tgz
 npx --offline --no -- qrkiln --help
 ```
 
 The first install needs network access unless npm has already cached the exact renderer and its native package for your platform. In that case, add `--offline` to `npm install`. Keep optional dependencies enabled. The archive includes Manrope for Latin text. Install a matching system font for other scripts and inspect the result before production. If PowerShell blocks npm scripts, use `npm.cmd` and `npx.cmd`.
+
+## Print QR graphics for a book
+
+The `press` command creates SVG and PNG pairs, a proof PDF, a URL index, a digital report and a blank checklist. Try it with the twelve public links bundled with this package.
+
+```sh
+npx --offline --no -- qrkiln press node_modules/qrkiln-cli/tables.csv --check
+npx --offline --no -- qrkiln press node_modules/qrkiln-cli/tables.csv --out artwork.zip
+```
+
+The index includes the actual links and captions. Each graphic is read back and compared with its source URL. No link is visited. Check trusted destinations manually and test the final layout on paper. See the [print command reference](https://github.com/wkg1/qrkiln/blob/main/docs/press-cli.md).
 
 ## Make the sample order
 

@@ -3,6 +3,7 @@ import {join} from 'node:path'
 import {strToU8,zipSync} from 'fflate'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
+import {buildPress} from './press-build.mjs'
 
 const text=path=>readFileSync(path,'utf8')
 const pack=JSON.parse(text('package.json'))
@@ -32,7 +33,10 @@ if(/(?:src|href)="\.\/assets|url\(\.?\/?assets/i.test(html)||!html.includes('<sc
 const name='QRKiln-'+version+'-offline.html'
 writeFileSync('release/'+name,html)
 writeFileSync('dist/.nojekyll','')
-const names=[name,`qrkiln-cli-${version}.tgz`]
+const press=await buildPress(version,licenses)
+const pressExample='QRKiln-'+version+'-press-60.zip'
+writeFileSync('release/'+pressExample,readFileSync('examples/press/press-60.zip'))
+const names=[name,press,pressExample,`qrkiln-cli-${version}.tgz`]
 if(existsSync('release/samples/proof.pdf')){
   const kit={}
   for(const part of ['keytag','arch','disc','tile']){

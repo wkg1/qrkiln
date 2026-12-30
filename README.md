@@ -21,6 +21,14 @@ Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkil
 
 For the complete set of examples, get the **workshop.zip** from [Releases](https://github.com/wkg1/qrkiln/releases/latest). Extract it and open `workshop/index.html`. Switch between 47 and 48 mm to see the actual plate count. Try the editable 12-table order, a 20-bin laser sheet or a guest Wi-Fi arch. The archive includes the studio and works offline.
 
+### QR codes for books and print
+
+[![A sample chapter with a working QR graphic](examples/press/cover.jpg)](https://qrkiln.deed.page/press.html?lang=en)
+
+[Try 60 chapters](https://qrkiln.deed.page/press.html?lang=en) · [Inspect the print kit](examples/press) · [Check the sample PDF](examples/press/proof.pdf) · [Use the press command](docs/press-cli.md)
+
+**QRKiln Press** is a separate offline tool. Download the file ending in **-press.html** for client work. Paste a column of URLs or import a CSV to create numbered SVGs, PNGs, a URL index and an actual-size PDF. Each image is decoded after rendering. A blank checklist lets the proofreader record printed scans and destination checks. Press never opens the links. It includes them in `index.csv`.
+
 ### A sample order for 12 tables
 
 [See the CSV](public/tables.csv) · [Rotate the first STL](examples/table-01.stl) · [Review the proof](examples/sample-proof-en.pdf) · [Download both 3MF variants](examples)
@@ -53,7 +61,7 @@ Open **Guide → Try 20 tags on a nine-slot laser jig** to see where the last tw
 <tr><td width="50%"><img src="examples/jig/load-003.png" alt="Load three has tags 019 and 020 in the first two slots and seven empty cells"></td><td width="50%"><img src="examples/jig/tray/tray.png" alt="The 3D-printable desktop sorting tray holding the same two tags"></td></tr>
 </table>
 
-[Get the 20-tag kit](examples/jig) · [Check the instructions](examples/jig/checklist-en.pdf) · [Inspect a partial load](examples/jig/load-003.svg) · [Customize the sorting tray](examples/jig/tray)
+[Get the 20-tag kit](examples/jig) · [Check the instructions](examples/jig/checklist-en.pdf) · [Inspect a partial load](examples/jig/load-003.svg) · [Customize the OpenSCAD sorting tray](examples/jig/tray)
 
 The tool re-reads each finished SVG and checks placement and code bytes against the input. You get three black-only engraving files, a printable checklist, maps for the slots and ink bounds, and a reusable fixture preset. Check the artwork's position after import. The optional tray is for the packing bench only.
 
@@ -103,7 +111,7 @@ npm run bundle
 npm test
 ```
 
-To regenerate the [twelve-table files](examples) with your local fonts, use `npm run workshop`. The web build is in `dist/`, and the portable files are in `release/`. For the optional independent checks, install the packages in [tools/requirements-qa.txt](tools/requirements-qa.txt) in an isolated Python environment and run `python tools/verify_samples.py`. Run `python tools/verify_workshop.py release/QRKiln-1.4.0-workshop.zip` for independent checks of the guide assets. Use `npm run jig` to regenerate the fixture artwork and `python tools/verify_jig.py examples/jig` to read the final engravings at three resolutions. Substitute the current archive name if needed. The sample generator needs a CJK system font for the Chinese caption.
+To regenerate the [twelve-table files](examples) with your local fonts, use `npm run workshop`. The web build is in `dist/`, and the portable files are in `release/`. For the optional independent checks, install the packages in [tools/requirements-qa.txt](tools/requirements-qa.txt) in an isolated Python environment and run `python tools/verify_samples.py`. Run `python tools/verify_workshop.py release/QRKiln-1.5.0-workshop.zip` for independent checks of the guide assets. Use `npm run jig` to regenerate the fixture artwork and `python tools/verify_jig.py examples/jig` to read the final engravings at three resolutions. Substitute the current archive name if needed. The sample generator needs a CJK system font for the Chinese caption.
 
 ### Use and support
 

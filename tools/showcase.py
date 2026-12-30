@@ -47,7 +47,7 @@ with ZipFile(bundle) as zipdata:
         if name in documents:
             html=content.decode()
             html=html.replace('https://wkg1.github.io/qrkiln/workshop/',public)
-            html=html.replace('../studio.html','studio.html')
+            html=html.replace('../studio.html','studio.html').replace('../press.html','press.html')
             html=html.replace('<head>','<head>\n  '+csp)
             for remote in external:
                 url='https://raw.githubusercontent.com/wkg1/qrkiln/v'+version+'/examples/'+remote
@@ -71,6 +71,22 @@ studio=studio.replace('https://wkg1.github.io/qrkiln/',public+'studio.html')
 studio=studio.replace('</style>','\n@media(min-width:921px){.work{height:calc(100dvh - var(--header) - 84px)}}body{padding-bottom:48px}\n</style>',1)
 assert 'noindex' in studio and 'Third-party preview' in studio and 'SIL OPEN FONT LICENSE' in studio
 assets['studio.html']=studio.encode()
+pressfile=out/('QRKiln-'+version+'-press.html')
+press=pressfile.read_bytes()
+assert hashlib.sha256(press).hexdigest()==digests[pressfile.name]
+assert press==Path('dist/press.html').read_bytes()
+preview=press.decode()
+assert "connect-src 'none'" in preview and 'SIL OPEN FONT LICENSE' in preview
+pressmeta=[
+    '<link rel="canonical" href="'+public+'press.html">',
+    '<meta property="og:title" content="QRKiln Press · Batch QR artwork for books">',
+    '<meta property="og:image" content="'+public+'press-book.jpg">',
+    '<meta property="og:description" content="A 60-chapter book. Every SVG and PNG checked against its URL. Get a print proof and a file index.">',
+    '<style>footer{padding-bottom:54px}</style>'
+]
+preview=preview.replace('</head>','\n'.join(pressmeta)+'\n</head>')
+assert re.search(code,preview)[1]==re.search(code,press.decode())[1]
+assets['press.html']=preview.encode()
 # The unchanged offline module links from Help to ./workshop/{index,zh}.html.
 # Keep those routes usable on a host serving the guides at the site root.
 aliases=[]
@@ -85,7 +101,7 @@ for page in ('index.html','zh.html'):
 assets['workshop.css']+=b'\nfooter .hosted{margin-top:2.5rem;font:500 .86rem/1.6 var(--mono)}footer .hosted a{text-decoration:underline}footer{padding-bottom:4.4rem}\n'
 assets['robots.txt']=('User-agent: *\nAllow: /\nSitemap: '+public+'sitemap.xml\n').encode()
 sitemap=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-sitemap.extend('  <url><loc>'+public+('' if name=='index.html' else name)+'</loc></url>' for name in documents)
+sitemap.extend('  <url><loc>'+public+('' if name=='index.html' else name)+'</loc></url>' for name in documents+['press.html'])
 assets['sitemap.xml']=('\n'.join(sitemap)+'\n</urlset>\n').encode()
 assets['llms.txt']=('\n'.join([
    '# QRKiln',
@@ -95,6 +111,8 @@ assets['llms.txt']=('\n'.join([
    '## Examples',
    '- [12 table tags on one plate]('+public+'): 3MF, STL, customer proof and a PrusaSlicer comparison.',
    '- [Nine-slot laser jig]('+public+'jig.html): CSV pairs, black engraving SVGs and loading checklist.',
+   '- [Bulk QR graphics for books]('+public+'press.html): 60 example chapters with a PNG, SVG, URL index and printed proof.',
+   '- [中文图书二维码]('+public+'press.html?lang=zh)',
    '- [中文桌牌教程]('+public+'zh.html)',
    '- [中文激光夹具教程]('+public+'jig-zh.html)',
    '',
@@ -125,5 +143,5 @@ with (out/'showcase.tar.gz').open('wb') as target:
                 info.mode=0o644
                 tar.addfile(info,io.BytesIO(content))
 compressed=(out/'showcase.tar.gz').stat().st_size
-assert compressed < 3_950_000
 print(len(assets),'published files',sum(map(len,assets.values())),'bytes unpacked,',compressed,'compressed')
+assert compressed < 3_950_000
