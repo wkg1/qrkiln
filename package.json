@@ -1,0 +1,36 @@
+{
+  "name": "qrkiln",
+  "version": "1.0.0",
+  "description": "Offline QR key tag and sign studio for makers. Single or batch to two-color 3MF, solid STL and cut-ready SVG.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "check": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "build": "npm run check && vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "6.0.0",
+    "@fontsource/ibm-plex-mono": "6.0.2",
+    "cdt2d": "1.0.0",
+    "earcut": "3.3.0",
+    "fflate": "0.8.4",
+    "jsqr": "1.4.0",
+    "lucide-preact": "1.97.0",
+    "preact": "11.3.0",
+    "qrcode": "1.5.4",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/earcut": "3.0.0",
+    "@types/node": "26.6.12",
+    "@types/qrcode": "1.5.6",
+    "@types/three": "0.188.0",
+    "tsx": "4.23.18",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}
