@@ -1,4 +1,9 @@
-[![一张表格，做出一批二维码牌](public/share.png)](https://github.com/wkg1/qrkiln/releases/latest)
+<a href="https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/a070c7c1123b1170f3495dca6cc4dbf7775ed0cd/demo.html">
+  <picture>
+    <source media="(prefers-reduced-motion: no-preference)" srcset="docs/demo-zh.webp" type="image/webp">
+    <img src="public/share.png" alt="用一张表做出 12 个二维码桌牌，比较排版和切片结果。点击试用。" width="100%">
+  </picture>
+</a>
 
 # QRKiln 码窑
 

@@ -1,4 +1,9 @@
-[![QRKiln makes printable QR tags from a CSV](public/share.png)](https://github.com/wkg1/qrkiln/releases/latest)
+<a href="https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/a070c7c1123b1170f3495dca6cc4dbf7775ed0cd/demo.html">
+  <picture>
+    <source media="(prefers-reduced-motion: no-preference)" srcset="docs/demo-en.webp" type="image/webp">
+    <img src="public/share.png" alt="Turn one CSV into 12 QR tags, compare the number of plates and scan the sliced paths before printing. Try QRKiln." width="100%">
+  </picture>
+</a>
 
 # QRKiln
 
