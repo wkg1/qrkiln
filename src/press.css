@@ -320,3 +320,4 @@ progress{width:100%;height:12px;accent-color:#285a6a}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition:none!important}
 }
+.result .proof-next{margin:14px 0 0;font-size:.89rem;font-weight:700}

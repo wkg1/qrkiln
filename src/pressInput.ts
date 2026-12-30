@@ -4,7 +4,7 @@ import type {PressItem,PressOptions} from './pressTypes'
 export const PRESS_DEFAULTS:PressOptions={mm:26,dpi:600,level:'Q',paper:'a4',prefix:'chapter',start:1}
 export const PRESS_LIMIT=256*1024
 export const MIN_PITCH=0.3
-const invalidText=/[\u0000-\u001f\u007f-\u009f\u200b\u2028-\u202e\u2066-\u2069\ufeff\ud800-\udfff]/u
+const invalidText=/[\u0000-\u001f\u007f-\u009f\u200b\u2028-\u202e\u2066-\u2069\ufeff\ufffd\ud800-\udfff]/u
 const encoder=new TextEncoder()
 
 type InputIssue='size'|'settings'|'prefix'|'start'|'url'|'long'|'caption'|'formula'|'encoding'
@@ -24,6 +24,20 @@ export function readPressFile(bytes:Uint8Array){
   }catch{throw new PressInputError('encoding')}
 }
 
+/** Shared by Press and the expected list in Proof. Compare links literally.
+ * Escapes like %0A may be part of a message in the query string. */
+export function validPressUrl(url:string){
+  if(!/^https?:\/\/[^/?#]/i.test(url)||/[\s\\<>"]/.test(url)||invalidText.test(url)||/^https?:\/\/[^/?#]*@/i.test(url)||/%(?![a-f0-9]{2})/i.test(url))return false
+  try{
+    const u=new URL(url)
+    return !!u.hostname&&!u.username&&!u.password
+  }catch{return false}
+}
+
+export function validPressLabel(label:string){
+  return !invalidText.test(label)&&[...label].length<=96
+}
+
 /** The downloadable CSV is an explicit URL index. It must be safe to open in
  * a spreadsheet and remain one record per printed code. No automatic repairs. */
 export function pressItems(text:string, opts:PressOptions):PressItem[]{
@@ -39,14 +53,8 @@ export function pressItems(text:string, opts:PressOptions):PressItem[]{
   return rows.map(({payload:url,label},i)=>{
     const row=i+1
     if(encoder.encode(url).length>512) throw new PressInputError('long',row)
-    if(!/^https?:\/\/[^/?#]/i.test(url)||/[\s\\<>"]/.test(url)||invalidText.test(url)||/^https?:\/\/[^/?#]*@/i.test(url)||/%(?![a-f0-9]{2})/i.test(url)){
-      throw new PressInputError('url',row)
-    }
-    try{
-      const u=new URL(url)
-      if(!u.hostname||u.username||u.password) throw new Error()
-    }catch{throw new PressInputError('url',row)}
-    if(invalidText.test(label)||[...label].length>96) throw new PressInputError('caption',row)
+    if(!validPressUrl(url)) throw new PressInputError('url',row)
+    if(!validPressLabel(label)) throw new PressInputError('caption',row)
     // Include fullwidth spreadsheet prefixes. CSV quoting alone is not a defense.
     if(/^[\p{Z}\p{Cf}]*[=+\-@＝＋－＠]/u.test(label)) throw new PressInputError('formula',row)
     const number=opts.start+i

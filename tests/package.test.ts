@@ -42,9 +42,13 @@ test('the local field guide has working relative resources and no printer code o
   {skip:!existsSync(guideName)},()=>{
   const files=unzipSync(readFileSync(guideName))
   const text=(name:string)=>new TextDecoder().decode(files[name])
-  assert.equal(Object.keys(files).length,55)
+  assert.equal(Object.keys(files).length,64)
+  assert.equal(text('proof.html'),readFileSync('release/QRKiln-'+version+'-proof.html','utf8'))
+  for(const part of ['galley.pdf','fixed.pdf','expected.csv','pages.png','review-en.html','review-zh.html','review.csv']){
+    assert.equal(Buffer.compare(files['workshop/proof-'+part],readFileSync('examples/proof/'+part)),0)
+  }
   assert.equal(text('press.html'),readFileSync('release/QRKiln-'+version+'-press.html','utf8'))
-  for(const [target,source] of [['press-book.jpg','book.jpg'],['press-proof.pdf','proof.pdf'],['chapters.csv','chapters.csv'],['chapters-zh.csv','chapters-zh.csv']]){
+  for(const [target,source] of [['press-book.jpg','book.jpg'],['press-proof.pdf','proof.pdf'],['press-proof-zh.pdf','proof-zh.pdf'],['chapters.csv','chapters.csv'],['chapters-zh.csv','chapters-zh.csv']]){
     assert.equal(Buffer.compare(files['workshop/'+target],readFileSync('examples/press/'+source)),0)
   }
   for(const name of Object.keys(files)){
@@ -70,6 +74,7 @@ test('the local field guide has working relative resources and no printer code o
       continue
     }
     assert.ok(html.includes('../press.html?lang='+(name.endsWith('zh.html')?'zh':'en')+'&amp;from=workshop'))
+    assert.ok(html.includes('../proof.html?lang='+(name.endsWith('zh.html')?'zh':'en')+'&amp;from=workshop'))
     assert.ok(html.includes(name.endsWith('zh.html')?'CNY 84.80':'USD 41.76'))
     for(const preset of ['tables','guest','inventory','estimate']) assert.ok(html.includes('template='+preset))
     assert.ok(html.includes('id="w48"')&&html.includes('id="w47" checked'))
@@ -79,7 +84,7 @@ test('the local field guide has working relative resources and no printer code o
   assert.equal(cut.match(/fill="#000000"/g)?.length,20)
   assert.doesNotMatch(cut,/<(?:text|script|image)\b/i)
   const sums=readFileSync('release/SHA256SUMS.txt','utf8').trim().split('\n')
-  const expected=['offline.html','press.html','press-60.zip','samples.zip','12-tables.zip','workshop.zip','laser-jig.zip']
+  const expected=['offline.html','press.html','proof.html','press-60.zip','samples.zip','12-tables.zip','workshop.zip','laser-jig.zip']
     .map(suffix=>'QRKiln-'+version+'-'+suffix).concat('qrkiln-cli-'+version+'.tgz')
   assert.deepEqual(sums.map(s=>s.split('  ')[1]).sort(),expected.sort())
   for(const line of sums){

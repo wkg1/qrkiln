@@ -46,6 +46,12 @@ Print the final imposed pages and scan them again. An independently scannable as
 5. 用 `index.csv` 配对文件、标题和完整网址。收到索引和图案的人都能读取内容。报告里的 MATCH 表示解码字节相符，NOT_VISITED 表示没有打开目的页。不能据此判断音频或视频内容正确。
 6. 将 `proof.pdf` 按 100% 原大输出，核对 20 毫米标尺。对最终排好版的实物逐码扫描，人工核对可信的网址和内容，在 `manual-review.csv` 中登记结果。开始印刷前应保留原表和本次导出文件。
 
+## Check the finished layout
+
+Open [QRKiln Proof](../proof) with the final PDF and a CSV containing `page,url,label`. Include the cover in your page count. A Press `index.csv` works for checking occurrences only. Supply page numbers to detect a swap.
+
+[中文实尺寸校样](proof-zh.pdf)　·　[核对书稿页码](../proof#中文使用)。在原始链接清单增加 page 列后即可检查错页。直接使用 Press 导出的文件索引只能核查网址和出现次数。中文校样用 26 毫米和 A4 生成，不同系统的文字轮廓可能有差别。
+
 ## Reproduce the example
 
 From the repository root after `npm ci`, run `npm run press:samples`. To check the ZIP with a different scanner, use the dependencies in [tools/requirements-qa.txt](../../tools/requirements-qa.txt) in an isolated Python environment, then run

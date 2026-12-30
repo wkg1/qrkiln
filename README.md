@@ -15,6 +15,7 @@ Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkil
 
 **Start with a sample job**
 
+- [Find the misplaced codes in an illustrated PDF](https://qrkiln.deed.page/proof.html?lang=en). Check both the faulty and corrected versions on your device.
 - [Fit 12 table tags on one 220 mm plate](https://qrkiln.deed.page/). Switch widths and compare the top layer after slicing.
 - [Fit 20 inventory labels in a nine-slot jig](https://qrkiln.deed.page/jig.html). See which slots stay empty, download the SVGs or edit the layout.
 - [Estimate a 12-piece order](https://qrkiln.deed.page/studio.html?template=estimate&lang=en&from=workshop). Adjust sample material and machine rates before exporting a customer proof.
@@ -28,6 +29,16 @@ For the complete set of examples, get the **workshop.zip** from [Releases](https
 [Try 60 chapters](https://qrkiln.deed.page/press.html?lang=en) · [Inspect the print kit](examples/press) · [Check the sample PDF](examples/press/proof.pdf) · [Use the press command](docs/press-cli.md)
 
 **QRKiln Press** is a separate offline tool. Download the file ending in **-press.html** for client work. Paste a column of URLs or import a CSV to create numbered SVGs, PNGs, a URL index and an actual-size PDF. Each image is decoded after rendering. A blank checklist lets the proofreader record printed scans and destination checks. Press never opens the links. It includes them in `index.csv`.
+
+### Check QR codes after page layout
+
+[![Eight original sample pages with QR codes and a missing image](examples/proof/pages.png)](https://qrkiln.deed.page/proof.html?lang=en)
+
+[**Check the eight-page book**](https://qrkiln.deed.page/proof.html?lang=en) · [View the page list](examples/proof/expected.csv) · [See a real review CSV](examples/proof/review.csv) · [How it works](examples/proof)
+
+The pictures can all be correct before layout and still end up on the wrong pages. In **QRKiln Proof**, compare a final PDF to a list of page numbers and URLs. Select a finding to see the page, then export a printable handoff sheet or a CSV. Both omit URLs and filenames by default. Recheck after corrections.
+
+For a private job, download the file ending in **-proof.html** from [Releases](https://github.com/wkg1/qrkiln/releases/latest). Use PDF page numbers, counting covers. With a plain list of URLs you can compare contents and quantities only. Review placement on the same page and open each destination separately. Test a printed copy.
 
 ### A sample order for 12 tables
 
@@ -111,11 +122,13 @@ npm run bundle
 npm test
 ```
 
-To regenerate the [twelve-table files](examples) with your local fonts, use `npm run workshop`. The web build is in `dist/`, and the portable files are in `release/`. For the optional independent checks, install the packages in [tools/requirements-qa.txt](tools/requirements-qa.txt) in an isolated Python environment and run `python tools/verify_samples.py`. Run `python tools/verify_workshop.py release/QRKiln-1.5.0-workshop.zip` for independent checks of the guide assets. Use `npm run jig` to regenerate the fixture artwork and `python tools/verify_jig.py examples/jig` to read the final engravings at three resolutions. Substitute the current archive name if needed. The sample generator needs a CJK system font for the Chinese caption.
+To regenerate the [twelve-table files](examples) with your local fonts, use `npm run workshop`. The web build is in `dist/`, and the portable files are in `release/`. For the optional independent checks, install the packages in [tools/requirements-qa.txt](tools/requirements-qa.txt) in an isolated Python environment and run `python tools/verify_samples.py`. Run `python tools/verify_workshop.py release/QRKiln-1.6.0-workshop.zip` for independent checks of the guide assets. Use `npm run jig` to regenerate the fixture artwork and `python tools/verify_jig.py examples/jig` to read the final engravings at three resolutions. Substitute the current archive name if needed. The sample generator needs a CJK system font for the Chinese caption.
+
+To regenerate the two fictional book PDFs, run `npm run proof:demo`. Run `python tools/verify_proof.py` to compare their pages and the review report independently. The browser checker bundles its own PDF.js worker, image codecs, character maps and ZXing reader. Its notices are inside the standalone file under Guide → Licenses.
 
 ### Use and support
 
-The code is [MIT licensed](LICENSE). You may sell pieces you make with your own content. Use links, names and designs you have permission to reproduce. Third-party licenses are included in the offline file and in the generated `dist/notices.txt`.
+The code is [MIT licensed](LICENSE). You may sell pieces you make with your own content. Use links, names and designs you have permission to reproduce. The standalone files include third-party notices. The studio and Press notices are also in the generated `dist/notices.txt`.
 
 If QRKiln saved you a setup fee or helped finish an order, [consider a one-time $5 contribution on Royalty](https://app.royalty.dev/wkg1/qrkiln). Contributions are optional. Royalty adds its own fee at checkout, collects funds for the repository and distributes them under its [funding rules](https://royalty.dev/docs/funding). Every export format stays free.
 
