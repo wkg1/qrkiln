@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>用 CSV 给激光夹具排二维码，20 件分三版雕刻 · QRKiln</title>
+  <meta name="description" content="九槽夹具放 20 块预切牌，分成 9、9、2 件。下载带坐标的 SVG、CSV、工位核对单，在电脑上回读每一个二维码。">
+  <link rel="canonical" href="https://wkg1.github.io/qrkiln/workshop/jig-zh.html">
+  <link rel="alternate" hreflang="en" href="https://wkg1.github.io/qrkiln/workshop/jig.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://wkg1.github.io/qrkiln/workshop/jig-zh.html">
+  <meta property="og:title" content="用 CSV 给激光夹具排二维码，20 件分三版雕刻">
+  <meta property="og:description" content="九槽夹具放 20 块预切牌，分成 9、9、2 件。下载带坐标的 SVG、CSV、工位核对单，在电脑上回读每一个二维码。">
+  <meta property="og:image" content="https://wkg1.github.io/qrkiln/workshop/jig/load-003.png">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="workshop.css">
+</head>
+<body class="laser">
+<header><div class="wrap"><a href="zh.html" class="brand"><img width="36" height="36" alt="" src="icon.svg">QRKiln</a>
+  <nav><a href="zh.html">3D 打印样单</a><a href="jig.html" lang="en">English</a>
+    <a class="compact" href="https://github.com/wkg1/qrkiln/releases/latest">下载 ↗</a></nav></div></header>
+<main>
+  <section class="wrap hero">
+    <div class="copy">
+      <div class="eyebrow"><i></i>码窑  /  激光雕刻</div>
+      <h1>9 个槽位<br>20 个不同的码</h1>
+      <p>库存牌已经切好，按顺序装入夹具。前两版各刻九件，最后一版只保留左上角两件。点选版号，看看每件该放哪儿。</p>
+      <div class="buttons"><a class="primary" href="../studio.html?template=jig&amp;lang=zh&amp;from=workshop">试排这 20 件 <b aria-hidden="true">→</b></a>
+        <a class="under" href="jig/checklist-zh.pdf">看装料单 PDF ↗</a></div>
+      <small>真实订单请用离线版 · 示例只做过数字核验</small>
+    </div>
+    <fieldset class="bed jig-deck">
+      <legend>选择版次</legend>
+      <input type="radio" name="jig-page" id="p1"><input type="radio" name="jig-page" id="p2"><input type="radio" name="jig-page" id="p3" checked>
+      <div class="selector"><label for="p1">第 1 版</label><label for="p2">第 2 版</label><label for="p3">第 3 版</label></div>
+      <div class="jig-slide jig-slide-1">
+      <img src="jig/load-001.png" width="1176" height="1176" alt="第 1 版 · 9 件 · 0 个空槽, BIN 001 – BIN 009">
+      <div><span>第 1 版 · 9 件 · 0 个空槽</span><a download href="jig/load-001.svg">SVG ↓</a></div>
+    </div><div class="jig-slide jig-slide-2">
+      <img src="jig/load-002.png" width="1176" height="1176" alt="第 2 版 · 9 件 · 0 个空槽, BIN 010 – BIN 018">
+      <div><span>第 2 版 · 9 件 · 0 个空槽</span><a download href="jig/load-002.svg">SVG ↓</a></div>
+    </div><div class="jig-slide jig-slide-3">
+      <img src="jig/load-003.png" width="1176" height="1176" alt="第 3 版 · 2 件 · 7 个空槽, BIN 019 – BIN 020">
+      <div><span>第 3 版 · 2 件 · 7 个空槽</span><a download href="jig/load-003.svg">SVG ↓</a></div>
+    </div>
+    </fieldset>
+  </section>
+
+  <section class="wrap paper laser-input">
+    <div class="copy">
+      <p class="kicker">01 &nbsp; / &nbsp; 两列表格</p>
+      <h2>网址和编号逐行配对</h2>
+      <p>第一列是扫码得到的内容，第二列是铭牌上的文字。可以把库存码换成网址。相同链接要做多件时，确认重复后所有副本都会保留。</p>
+      <div class="links"><a download href="jig/items.csv">20 件原表 ↓</a><a download href="jig/jig.json">夹具参数 ↓</a></div>
+    </div>
+    <div class="label-data"><table><thead><tr><th>#</th><th>payload</th><th>label</th></tr></thead>
+      <tbody><tr><td>1</td><td>BIN-001</td><td>BIN 001</td></tr><tr><td>2</td><td>BIN-002</td><td>BIN 002</td></tr><tr><td>3</td><td>BIN-003</td><td>BIN 003</td></tr><tr><td>…</td><td>…</td><td>…</td></tr><tr><td>19</td><td>BIN-019</td><td>BIN 019</td></tr><tr><td>20</td><td>BIN-020</td><td>BIN 020</td></tr></tbody></table></div>
+  </section>
+
+  <section class="wrap article"><div class="body">
+    <p class="kicker">02 &nbsp; / &nbsp; 从左上角量起</p>
+    <h2>换版后，第一格仍在原位</h2>
+    <p>用离线工作台打开「批量制作 → 导入列表」，载入表格，设为宽 40 毫米的方牌。选择「批量导出 → 激光夹具」，载入上面的 JSON。示例按带字方牌 40 × 48.2 毫米排版，夹具 180 × 180 毫米，三列三行。</p>
+    <p>从左上角向右和向下各量 30 毫米，就是首槽中心。横纵中心距都是 60 毫米。空出首版前几个槽时填写跳过数。第二版从第一个槽继续放下一件。件号不含表头和空行。</p>
+    <div class="links"><a download href="jig/slots.csv">逐件槽位表 ↓</a><a download href="jig/loads.csv">图案边界表 ↓</a></div>
+    </div>
+  </section>
+
+  <section class="wrap paper laser-compare">
+    <div class="copy">
+      <p class="kicker">03 &nbsp; / &nbsp; 导入后核对</p>
+      <h2>末版别铺满</h2>
+      <p>导入软件可能忽略 SVG 的空白边缘。选中这一版的所有黑色图案，核对实际宽高和相对夹具左上角的位置。空槽没有图形。不要把最后两件放大或重新居中。</p>
+      <a class="under" href="https://forum.lightburnsoftware.com/t/justified-svg-on-lightburn/168825">LightBurn 导入实例 ↗</a>
+    </div>
+    <div class="receipt">
+      <div><span>load-003.svg</span><span>mm</span></div>
+      <div><span>左边距</span><b>16.73379</b></div>
+      <div><span>上边距</span><b>12.63379</b></div>
+      <div><span>宽度</span><b>86.53242</b></div>
+      <div><span>高度</span><b>37.52621</b></div>
+      <div><strong>第 3 版</strong><strong>#19 + #20</strong></div>
+      <small>数值对应本页文件。字体或内容变化后，以新导出的表格为准。</small>
+    </div>
+  </section>
+  <section class="wrap article"><div class="body">
+    <p class="kicker">04 &nbsp; / &nbsp; 交付前核对</p>
+    <h2>逐槽验码，先试一件</h2>
+    <p>导出前，码窑从最终 SVG 逐件回读，检查图形位置、行序和二维码字节。每版有独立的黑色雕刻文件。装料核对单只供核对，不含切割线。</p>
+    <p class="note">这里只检查了数字文件，无法代替设备和实物测试。用实际材料核实位置、对比度和扫码结果，确认后再批量制作。</p>
+    <div class="buttons"><a class="primary" href="../studio.html?template=jig&amp;lang=zh&amp;from=workshop">试排夹具 →</a>
+      <a class="under" href="https://github.com/wkg1/qrkiln/tree/main/examples/jig">查看整套样品 ↗</a></div>
+  </div></section>
+  <section class="wrap paper laser-tray">
+    <div class="copy">
+      <p class="kicker">05 &nbsp; / &nbsp; 桌面分拣</p>
+      <h2>打包前，再数一遍</h2>
+      <p>这只可打印的桌面分拣盘按装料单编号，最后两件放在 1、2 格。模型经过数字试配，未实物试装。只用于工作台分拣，请勿放入激光设备。</p>
+      <div class="links"><a download href="jig/tray/tray.stl">STL ↓</a><a download href="jig/tray/tray.scad">OpenSCAD ↓</a><a href="https://github.com/wkg1/qrkiln/tree/main/examples/jig/tray">尺寸说明 ↗</a></div>
+    </div>
+    <img src="jig/tray/tray.png" loading="lazy" width="1400" height="1184" alt="分拣盘三维渲染，左上只放两件">
+  </section>
+</main>
+<footer><div class="wrap"><div><h2>省下了排版时间？</h2>
+<p>码窑开源，所有导出免费。如有帮助，可在 Royalty 一次性支持 5 美元或自定金额。平台另收费用，资助进入项目贡献者资金池。</p></div>
+<a class="primary" href="https://app.royalty.dev/wkg1/qrkiln">自愿支持码窑 ↗</a></div>
+<div class="wrap fine"><span>QRKiln 1.4.0</span><a href="notices.txt">许可</a><a href="https://github.com/wkg1/qrkiln">GitHub ↗</a></div></footer>
+</body>
+</html>

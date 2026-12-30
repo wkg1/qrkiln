@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Batch QR codes from CSV for a laser jig, with fixed-slot SVGs · QRKiln</title>
+  <meta name="description" content="Fill a nine-slot jig with 20 different QR labels. Download the SVGs, CSV maps and printable checklist. Check positions and scan data before engraving.">
+  <link rel="canonical" href="https://wkg1.github.io/qrkiln/workshop/jig.html">
+  <link rel="alternate" hreflang="en" href="https://wkg1.github.io/qrkiln/workshop/jig.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://wkg1.github.io/qrkiln/workshop/jig-zh.html">
+  <meta property="og:title" content="Batch QR codes from CSV for a laser jig, with fixed-slot SVGs">
+  <meta property="og:description" content="Fill a nine-slot jig with 20 different QR labels. Download the SVGs, CSV maps and printable checklist. Check positions and scan data before engraving.">
+  <meta property="og:image" content="https://wkg1.github.io/qrkiln/workshop/jig/load-003.png">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="workshop.css">
+</head>
+<body class="laser">
+<header><div class="wrap"><a href="index.html" class="brand"><img width="36" height="36" alt="" src="icon.svg">QRKiln</a>
+  <nav><a href="index.html">3D printing</a><a href="jig-zh.html" lang="zh-CN">简体中文</a>
+    <a class="compact" href="https://github.com/wkg1/qrkiln/releases/latest">Download ↗</a></nav></div></header>
+<main>
+  <section class="wrap hero">
+    <div class="copy">
+      <div class="eyebrow"><i></i>QRKILN  /  LASER ENGRAVING</div>
+      <h1>9 slots.<br>20 QR tags.</h1>
+      <p>Your blanks are already cut. Fill the jig twice, then use just the first two slots. Switch loads to see exactly where each label goes.</p>
+      <div class="buttons"><a class="primary" href="../studio.html?template=jig&amp;lang=en&amp;from=workshop">Try the 20 tags <b aria-hidden="true">→</b></a>
+        <a class="under" href="jig/checklist-en.pdf">View the checklist ↗</a></div>
+      <small>Use the offline studio for real orders. Digital checks only.</small>
+    </div>
+    <fieldset class="bed jig-deck">
+      <legend>Choose a load</legend>
+      <input type="radio" name="jig-page" id="p1"><input type="radio" name="jig-page" id="p2"><input type="radio" name="jig-page" id="p3" checked>
+      <div class="selector"><label for="p1">Load 1</label><label for="p2">Load 2</label><label for="p3">Load 3</label></div>
+      <div class="jig-slide jig-slide-1">
+      <img src="jig/load-001.png" width="1176" height="1176" alt="Load 1 · 9 tags · 0 empty slots, BIN 001 – BIN 009">
+      <div><span>Load 1 · 9 tags · 0 empty slots</span><a download href="jig/load-001.svg">SVG ↓</a></div>
+    </div><div class="jig-slide jig-slide-2">
+      <img src="jig/load-002.png" width="1176" height="1176" alt="Load 2 · 9 tags · 0 empty slots, BIN 010 – BIN 018">
+      <div><span>Load 2 · 9 tags · 0 empty slots</span><a download href="jig/load-002.svg">SVG ↓</a></div>
+    </div><div class="jig-slide jig-slide-3">
+      <img src="jig/load-003.png" width="1176" height="1176" alt="Load 3 · 2 tags · 7 empty slots, BIN 019 – BIN 020">
+      <div><span>Load 3 · 2 tags · 7 empty slots</span><a download href="jig/load-003.svg">SVG ↓</a></div>
+    </div>
+    </fieldset>
+  </section>
+
+  <section class="wrap paper laser-input">
+    <div class="copy">
+      <p class="kicker">01 &nbsp; / &nbsp; TWO COLUMNS</p>
+      <h2>Match each code with a caption</h2>
+      <p>The first column is the scan result. The second is the visible caption. Replace an ID with a URL if needed. Confirm any repeated codes to keep all the requested copies.</p>
+      <div class="links"><a download href="jig/items.csv">20-row CSV ↓</a><a download href="jig/jig.json">Jig JSON ↓</a></div>
+    </div>
+    <div class="label-data"><table><thead><tr><th>#</th><th>payload</th><th>label</th></tr></thead>
+      <tbody><tr><td>1</td><td>BIN-001</td><td>BIN 001</td></tr><tr><td>2</td><td>BIN-002</td><td>BIN 002</td></tr><tr><td>3</td><td>BIN-003</td><td>BIN 003</td></tr><tr><td>…</td><td>…</td><td>…</td></tr><tr><td>19</td><td>BIN-019</td><td>BIN 019</td></tr><tr><td>20</td><td>BIN-020</td><td>BIN 020</td></tr></tbody></table></div>
+  </section>
+
+  <section class="wrap article"><div class="body">
+    <p class="kicker">02 &nbsp; / &nbsp; FROM THE TOP LEFT</p>
+    <h2>Keep the first slot in place</h2>
+    <p>In the offline studio choose Batch → CSV / list, load the CSV and select a 40 mm tile. Open Export batch → Laser jig and load the JSON above. Each captioned tile measures 40 × 48.2 mm. The sample jig measures 180 × 180 mm with three columns and three rows.</p>
+    <p>The first center is 30 mm right and 30 mm down from the upper-left corner. Both pitches are 60 mm. If the first few slots are unavailable, enter a first-load skip. The next load starts at slot one with the next unused item. Item numbers exclude headers and blank lines.</p>
+    <div class="links"><a download href="jig/slots.csv">Slot map CSV ↓</a><a download href="jig/loads.csv">Ink bounds CSV ↓</a></div>
+    </div>
+  </section>
+
+  <section class="wrap paper laser-compare">
+    <div class="copy">
+      <p class="kicker">03 &nbsp; / &nbsp; AFTER IMPORT</p>
+      <h2>Keep the last two at full size</h2>
+      <p>An importer can drop the blank margins in an SVG. Select the black artwork for one load and check its size and position relative to the jig’s upper-left corner. Empty slots contain no paths. Keep the two tags at their original size and offset.</p>
+      <a class="under" href="https://forum.lightburnsoftware.com/t/justified-svg-on-lightburn/168825">LightBurn import example ↗</a>
+    </div>
+    <div class="receipt">
+      <div><span>load-003.svg</span><span>mm</span></div>
+      <div><span>Left</span><b>16.73379</b></div>
+      <div><span>Top</span><b>12.63379</b></div>
+      <div><span>Width</span><b>86.53242</b></div>
+      <div><span>Height</span><b>37.52621</b></div>
+      <div><strong>Load 3</strong><strong>#19 + #20</strong></div>
+      <small>Values for the linked sample only. Use the new map if fonts or content change.</small>
+    </div>
+  </section>
+  <section class="wrap article"><div class="body">
+    <p class="kicker">04 &nbsp; / &nbsp; BEFORE HANDOFF</p>
+    <h2>Check each slot. Test one blank.</h2>
+    <p>Before download, QRKiln reads the finished SVGs and checks each position, item number and QR payload. Every load has its own black-fill engraving file. The checklist is for assembly only.</p>
+    <p class="note">These are digital checks. Verify placement, contrast and scanning on one physical piece with the intended material before making a batch.</p>
+    <div class="buttons"><a class="primary" href="../studio.html?template=jig&amp;lang=en&amp;from=workshop">Open the jig →</a>
+      <a class="under" href="https://github.com/wkg1/qrkiln/tree/main/examples/jig">Get the full kit ↗</a></div>
+  </div></section>
+  <section class="wrap paper laser-tray">
+    <div class="copy">
+      <p class="kicker">05 &nbsp; / &nbsp; PACKING BENCH</p>
+      <h2>Count them as you pack</h2>
+      <p>Use the numbered pockets in this printable sorting tray to check the batch before packing. Items 19 and 20 belong in pockets 1 and 2. The fit was checked digitally only. For desktop sorting. Keep it out of laser machines.</p>
+      <div class="links"><a download href="jig/tray/tray.stl">STL ↓</a><a download href="jig/tray/tray.scad">OpenSCAD ↓</a><a href="https://github.com/wkg1/qrkiln/tree/main/examples/jig/tray">Dimensions ↗</a></div>
+    </div>
+    <img src="jig/tray/tray.png" loading="lazy" width="1400" height="1184" alt="Rendering of the sorting tray holding BIN 019 and BIN 020">
+  </section>
+</main>
+<footer><div class="wrap"><div><h2>Saved a setup?</h2>
+<p>All exports are free. Choose $5 or another one-time amount to support the contributors. Royalty adds a fee and collects the funds for the repository.</p></div>
+<a class="primary" href="https://app.royalty.dev/wkg1/qrkiln">Support QRKiln ↗</a></div>
+<div class="wrap fine"><span>QRKiln 1.4.0</span><a href="notices.txt">Licenses</a><a href="https://github.com/wkg1/qrkiln">GitHub ↗</a></div></footer>
+</body>
+</html>
