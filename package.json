@@ -1,6 +1,6 @@
 {
   "name": "qrkiln",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Offline QR key tag and sign studio for makers. Single or batch to two-color 3MF, solid STL and cut-ready SVG.",
   "private": true,
   "type": "module",

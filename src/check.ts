@@ -15,7 +15,7 @@ export function readBack(p:Plan,payload:string) {
   const raw=ctx.getImageData(0,0,canvas.width,canvas.height)
   const result=jsQR(raw.data,canvas.width,canvas.height,{inversionAttempts:'dontInvert'})
   if (!result) return false
-  if(result.data===payload) return true
+  // jsQR may omit malformed byte segments from its display text. Compare every byte.
   const bytes=new TextEncoder().encode(payload)
   return result.binaryData.length===bytes.length && result.binaryData.every((x,i)=>x===bytes[i])
 }

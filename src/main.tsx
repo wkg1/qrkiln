@@ -15,14 +15,18 @@ import {StylePick,Finish,Advisory} from './design'
 import {PlateDialog} from './plateDialog'
 import {SliceDialog} from './sliceDialog'
 import {ExportDialog} from './exportDialog'
+import {CostDialog} from './costDialog'
+import {EstimateDemo} from './estimateDemo'
+import {newOrder,changeRun,type Order} from './order'
 import {template} from './templates'
 import './style.css'
 
-function Guide(){
+function Guide({demo}:{demo:()=>void}){
   const t=useCopy()
   const canVisit=location.hostname==='wkg1.github.io'||(location.pathname.endsWith('/studio.html')&&new URLSearchParams(location.search).get('from')==='workshop')
   return <div class="guide">
     <div class="intro">{t('选好牌型，填入内容。下载前会用独立扫码器检查每件的平面图。','Choose a shape and enter your content. A separate decoder checks each flat design before export.')}</div>
+    <button class="text-btn" onClick={demo}><FileSpreadsheet/>{t('试算一份 12 桌样单','Try a sample quote for 12 tags')}</button>
     {canVisit&&<a class="text-btn" href={t('./workshop/zh.html','./workshop/index.html')} target="_blank" rel="noopener noreferrer"><Layers/>{t('打开桌牌、库存标签和 Wi-Fi 样品册','Browse table, inventory and Wi-Fi templates')}<ExternalLink/></a>}
     <section><h3><ScanLine/>{t('先核对扫码结果','Scan before production')}</h3>
       <p>{t('切换到平面图，用手机核对实际内容。保留二维码四周的留白，使用浅色底和深色图案。预检只验证图案能否还原内容，不会访问链接。','Switch to 2D and scan with your phone. Keep the clear border, a light base and a dark pattern. The check compares the encoded data locally. It never opens the link.')}</p></section>
@@ -33,6 +37,8 @@ function Guide(){
       <p>{t('导入 UTF-8 CSV、粘贴表格或按 {n} 连续编号。每行一件，可使用「链接,标签」表头。批量 3MF 和激光 SVG 自动分版，附带位置表。PNG、彩色 SVG 和 STL 以原始行序编号。','Import UTF-8 CSV, paste columns, or use {n} for a sequence. Use one tag per row with the header url,label. Batch 3MF and Cut SVG include a plate map. PNG, color SVG and STL files use row numbers.')}</p></section>
     <section><h3><ScanLine/>{t('切片后再回读','Check the sliced paths')}</h3>
       <p>{t('在 PrusaSlicer 中保持原位，导出文本 G-code。回到本页，选「切片回读」，核对平台、版号和摆放方式。若只有叠加图可读，可以尝试 0° 填充角度。切片中应保留多层深色凸起。','Keep the original layout in PrusaSlicer and export text G-code. Choose G-code here and match the bed, plate and position. If only the combined layers read back, try a fill angle of 0°. Leave several layers for the dark relief.')}</p></section>
+    <section><h3><FileSpreadsheet/>{t('核算成本并报价','Estimate and quote')}</h3>
+      <p>{t('从「导出文件 → 报价与校样」手填整批用量，或在切片回读中逐版计入合格数据。核对材料、密度和费率后，手动确认单价与运费。校样单不含店内成本。更新设计、重置或刷新页面会清除当前报价，可单独另存费率表。','Enter totals under Export → Quote & proof, or check and accept every plate under G-code. Verify materials and rates before applying a price. The customer PDF omits job costs. Changing the design, resetting or refreshing clears the quote. Save a local rate card to reuse prices.')}</p></section>
     <section><h3><Wifi/>{t('隐私和使用许可','Privacy and permission')}</h3>
       <p>{t('输入和文件只在本机处理。二维码直接保存你填的内容，任何拿到二维码的人都能读出。请仅分享有权公开的内容。你可以销售用自己内容制作的成品。','Inputs and files are processed on this device. Anyone with a code can read its contents. Only share data you are entitled to share. You may sell pieces you make with your own content.')}</p>
       <a href={repo} class="text-btn" target="_blank" rel="noopener noreferrer"><Code2/>{t('源代码与离线版','Source & offline edition')}<ExternalLink/></a>
@@ -40,20 +46,22 @@ function Guide(){
   </div>
 }
 
-type Panel='guide'|'support'|'export'|'plates'|'slice'|'reset'|null
+type Panel='guide'|'support'|'export'|'proof'|'cost'|'example'|'plates'|'slice'|'reset'|null
 const singleStart=()=>({...example})
 const batchStart=()=>({...groupExample})
 const settingsStart=()=>({...defaults})
 function Studio({lang,toggle}:{lang:Language,toggle:()=>void}){
   const t=useCopy()
-  const [start]=useState(()=>template(new URLSearchParams(location.search).get('template')))
+  const [preset]=useState(()=>new URLSearchParams(location.search).get('template'))
+  const [start]=useState(()=>template(preset==='estimate'?'tables':preset))
   const [many,batch]=useState(start.many)
   const [single,one]=useState<Single>(start.single)
   const [multi,multiple]=useState<Multiple>(start.multi)
   const [settings,set]=useState<Settings>(start.settings)
-  const [position,select]=useState(0),[dialog,show]=useState<Panel>(null)
+  const [position,select]=useState(0),[dialog,show]=useState<Panel>(preset==='estimate'?'example':null)
   const [scan,verify]=useState<{plan:Plan,ok:boolean}|null>(null)
-  const [plate,setPlate]=useState(220)
+  const [plate,setBed]=useState(220)
+  const [ticket,saveTicket]=useState<{jobs:Job[],settings:Settings,value:Order}|null>(null)
   const [sheet,chooseSheet]=useState(0)
   function openSlice(page=0){chooseSheet(page);show('slice')}
   const fields=useRef<HTMLDivElement>(null)
@@ -62,6 +70,14 @@ function Studio({lang,toggle}:{lang:Language,toggle:()=>void}){
     catch(e){return {jobs:[] as Job[],error:e}}
   },[single,multi,many])
   const jobs=dataset.jobs
+  const valid=ticket&&ticket.jobs===jobs&&ticket.settings===settings
+  const order=valid?ticket.value:newOrder(lang==='zh'?'CNY':'USD')
+  function update(value:Order){saveTicket({jobs,settings,value})}
+  useEffect(()=>{if(!valid&&ticket)saveTicket(null)},[ticket,valid])
+  function setPlate(bed:number){
+    if(bed!==plate&&order.run)update(changeRun(order,null))
+    setBed(bed)
+  }
   const index=Math.max(0,Math.min(position,jobs.length-1))
   const current=useMemo(()=>{
     if(!jobs.length)return {plan:null,error:dataset.error}
@@ -138,10 +154,16 @@ function Studio({lang,toggle}:{lang:Language,toggle:()=>void}){
         </footer>
       </section>
     </main>
-    {dialog==='slice'&&p&&<SliceDialog plate={plate} settings={settings} jobs={jobs} start={sheet} close={close}/>}
+    {dialog==='slice'&&p&&<SliceDialog plate={plate} settings={settings} jobs={jobs} start={sheet} close={close}
+      run={order.run} record={(run,complete)=>{
+        setBed(run.bed);update(changeRun(order,run,complete))
+        if(complete)show('cost')
+      }}/>}
     {dialog==='plates'&&p&&<PlateDialog inspect={openSlice} plate={plate} setPlate={setPlate} settings={settings} jobs={jobs} close={close} select={select} resize={width=>patch({width})} send={()=>show('export')}/>}
-    {dialog==='export'&&p&&<ExportDialog inspect={openSlice} plan={p} index={index} plate={plate} setPlate={setPlate} jobs={jobs} settings={settings} close={close} support={()=>show('support')}/>}
-    {dialog==='guide'&&<Modal title={t('使用指南','Maker guide')} size="wide" close={close}><Guide/></Modal>}
+    {dialog==='example'&&<EstimateDemo lang={lang} close={close}/>}
+    {dialog==='cost'&&p&&<CostDialog count={jobs.length} order={order} apply={v=>{update(v);show('proof')}} close={()=>show('proof')}/>}
+    {(dialog==='export'||dialog==='proof')&&p&&<ExportDialog proof={dialog==='proof'} calculate={()=>show('cost')} order={order} update={update} inspect={openSlice} plan={p} index={index} plate={plate} setPlate={setPlate} jobs={jobs} settings={settings} close={close} support={()=>show('support')}/>}
+    {dialog==='guide'&&<Modal title={t('使用指南','Maker guide')} size="wide" close={close}><Guide demo={()=>show('example')}/></Modal>}
     {dialog==='support'&&<Modal title={t('支持 QRKiln','Support QRKiln')} close={close}><SupportBox/></Modal>}
     {dialog==='reset'&&<Modal title={t('恢复示例','Restore example')} close={close}><p class="format-tip">{t('当前模式的内容和设计参数会替换成示例。','This replaces the current mode’s content and design settings with the example.')}</p>
       <div class="reset-actions"><button class="text-btn" onClick={close}>{t('取消','Cancel')}</button>

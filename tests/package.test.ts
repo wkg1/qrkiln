@@ -57,7 +57,8 @@ test('the local field guide has working relative resources and no printer code o
       if(url.origin==='https://example.org') assert.ok(files[url.pathname.slice(1)],item[1])
       else assert.ok(['https://wkg1.github.io','https://github.com','https://app.royalty.dev'].includes(url.origin))
     }
-    for(const preset of ['tables','guest','inventory']) assert.ok(html.includes('template='+preset))
+    assert.ok(html.includes(name.endsWith('zh.html')?'CNY 84.80':'USD 41.76'))
+    for(const preset of ['tables','guest','inventory','estimate']) assert.ok(html.includes('template='+preset))
     assert.ok(html.includes('id="w48"')&&html.includes('id="w47" checked'))
   }
   const cut=text('workshop/inventory-cut.svg')

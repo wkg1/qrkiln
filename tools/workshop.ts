@@ -11,7 +11,8 @@ import {readBack} from '../src/check'
 import {onBed} from '../src/plates'
 import {template} from '../src/templates'
 import {batchJobs} from '../src/inputs'
-import {studioPhoto} from '../src/merchant'
+import {studioPhoto,toQuote} from '../src/merchant'
+import {exampleEstimate} from '../src/estimateExample'
 import {proofSheet} from '../src/proof'
 import {printSheet} from '../src/pdf'
 import {makeSolid} from '../src/mesh'
@@ -39,10 +40,8 @@ function write(name:string,data:Uint8Array){
 write('table-01.stl',stl(makeSolid(plans[0])))
 write('actual-size.pdf',printSheet(plans,'a4'))
 for(const lang of ['en','zh'] as const){
-  write('sample-proof-'+lang+'.pdf',proofSheet(plans,{
-    lang,shop:lang==='zh'?'码窑演示工作室':'QRKiln Demo Studio',reference:'SAMPLE-001',
-    currency:lang==='zh'?'CNY':'USD',unit:lang==='zh'?11.90:4.50,shipping:lang==='zh'?8:6,showPrice:true
-  }))
+  const {proof}=exampleEstimate(lang)
+  write('sample-proof-'+lang+'.pdf',proofSheet(plans,toQuote(proof,lang)))
 }
 const contents=async(format:'3mf'|'cut',slicer:'prusa'|'core'='core')=>{
   const job=await buildFile(plans,{format,slicer,plate:bed,paper:'a4'})

@@ -506,3 +506,68 @@ fieldset{min-inline-size:0;margin-inline:0;border:none;padding:0}
   .scan-actions{justify-content:center;gap:3px 14px}
   .plate-actions .secondary-action,.plate-actions .primary{font-size:.81rem;padding-inline:7px}
 }
+/* Internal costing and customer hand-off */
+.open-cost,.cost-intro,.plate-cost summary{display:flex;align-items:center;gap:12px}
+.open-cost,.cost-intro,.slice-usage{background:#fff7dc;border-radius:12px;color:#554217;padding:13px 15px}
+.open-cost{text-align:left;width:100%;font-size:.94rem}
+.open-cost:hover{background:#fff1bf}
+.open-cost span{flex:1}
+.open-cost small{display:block;margin-top:2px;color:#6f603d}
+.open-cost>.lucide:first-child{width:23px;height:23px}
+.amount,.private-review,.cost-summary,.cost-material,.plate-line,.slice-usage{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.currency-hint,.private-review{margin-top:-5px}
+.private-review{color:#236341;font-weight:680}
+.private-review.loss,.cost-message{color:#90450b}
+.cost-fields,.cost-fields section,.slice-usage{display:grid;gap:13px}
+.cost-fields section{padding:18px 0 3px;border-top:1px solid var(--line)}
+.cost-fields section>small,.rate-note{font-size:.84rem}
+.cost-fields .row,.slice-usage .row{flex-wrap:wrap}
+.cost-fields .switch{max-width:100%}
+.cost-fields .proof-row label{font-size:.865rem;align-self:end}
+.cost-intro,.cost-message{font-size:.87rem;line-height:1.6;font-weight:600}
+.cost-intro svg{flex:none}
+.rates-actions{margin-top:-6px;margin-bottom:2px}
+.rate-note{background:var(--pale);border-radius:10px;padding:9px 12px;margin-top:8px}
+.plate-cost{border-radius:12px;background:var(--pale);padding:0 12px}
+.plate-cost summary{font-size:.91rem;font-weight:660;padding:12px 0;list-style:none}
+.plate-cost summary::-webkit-details-marker{display:none}
+.plate-cost[open] .lucide{transform:rotate(180deg)}
+.plate-cost>div{max-height:230px;overflow-y:auto;padding-bottom:7px}
+.plate-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding-block:7px;font-size:.88rem;border-top:1px solid #dfe0da}
+.plate-line small{grid-column:1/-1}
+.cost-material{padding:10px 14px 14px;border:1px solid var(--line);border-radius:13px}
+.cost-material>.row{font-size:.9rem;margin-bottom:8px;justify-content:flex-start}
+.cost-material>.row span{margin-left:auto;color:#565b50;font-size:.86rem}
+.cost-material>.row .icon-button{margin-left:auto}
+.cost-material>.proof-row>label:only-child{grid-column:1/-1}
+.add-material{justify-self:start;margin-block:-8px}
+.machine-fields>div:not(.proof-row){display:grid;gap:5px;font-size:.86rem;align-content:end}
+.machine-fields strong{display:flex;align-items:center;min-height:var(--control);font-family:'Plex Mono',monospace;font-size:1.25rem;font-weight:500}
+.cost-summary,.cost-message{padding:18px;border-radius:15px}
+.cost-message{background:#fff6e7}
+.cost-summary{background:#252720;color:white;display:grid;gap:8px;font-size:.92rem}
+.cost-summary strong{color:var(--accent);font-size:1.35rem;line-height:1.25}
+.cost-summary .row:first-child{border-bottom:1px solid #ffffff30;padding-bottom:12px;margin-bottom:3px}
+.cost-summary .row:last-child{color:var(--accent)}
+.cost-summary .cost-parts{font-size:.8rem;color:#d3d7c9;justify-content:start;gap:3px 12px}
+.slice-usage{font-size:.91rem;gap:4px}
+.slice-usage .row{gap:4px}
+.slice-usage .row:first-child span,.slice-usage small{color:#6f603d}
+.slice-usage .text-btn{justify-self:start;text-align:left}
+.included-plates{font-weight:650;color:#1b5837}
+@media(max-width:480px){
+  .cost-intro,.slice-usage{padding:11px;font-size:.85rem}
+  .cost-fields .proof-row{gap:8px}
+  .cost-fields .proof-row label{font-size:.815rem}
+  .cost-fields .proof-row input{padding-inline:8px}
+  .cost-fields .row{gap:4px 8px}
+  .cost-fields .switch button{white-space:normal}
+  .cost-summary,.cost-material{padding:11px;font-size:.86rem}
+  .cost-summary strong{font-size:1.12rem}
+  .plate-cost summary,.rates-actions .text-btn{font-size:.84rem;gap:5px}
+  .machine-fields>div.proof-row{gap:4px}
+  .machine-fields>div.proof-row input{padding-inline:5px}
+  .machine-fields strong{font-size:1rem}
+  .cost-intro,.open-cost{gap:9px}
+  .amount{flex-wrap:wrap}
+}

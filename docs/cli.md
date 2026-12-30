@@ -9,7 +9,7 @@ Use Node 24 and npm from the repository root. Install the locked dependencies on
 ```sh
 node --import tsx tools/cli.ts public/tables.csv --width 47 --strict --check
 node --import tsx tools/cli.ts public/tables.csv --width 47 --strict --prusa --out plates.zip
-node --import tsx tools/cli.ts public/tables.csv --width 47 --strict --format pdf --out proof.pdf
+node --import tsx tools/cli.ts public/tables.csv --width 47 --strict --format pdf --out print-sheet.pdf
 ```
 
 These examples use the [sample table](../public/tables.csv). The first command writes no file. The second packs 12 PrusaSlicer 3MF tags onto one 220 mm square bed. The last command creates an A4 print sheet. Print the PDF at 100% and measure its 20 mm scale before producing a batch.
@@ -53,6 +53,7 @@ node --import tsx tools/cli.ts - --shape arch --format stl --out counter.stl < s
 | `cut` | `.svg` with black engraving and red cut paths | `.zip` of packed SVG sheets and `placement.csv` |
 | `png` | `.png` with transparent background | `.zip` with a proof per row |
 | `pdf` | `.pdf` print sheet | One `.pdf` with as many pages as needed |
+| `proof` | A4 customer approval PDF | One A4 PDF covering the entire order |
 
 The output suffix must match the table. Placement coordinates are millimetres from the lower left corner of the bed. Packed plates have 3 mm gaps and 4 mm margins. One tag exports at its own dimensions. When you explicitly set `--plate`, the CLI also checks that a single tag fits.
 
@@ -70,11 +71,48 @@ Use `node --import tsx tools/cli.ts --help` for a compact reference. All sizes a
 | `--ecc` | `L`, `M`, `Q`, `H` | `M` |
 | `--background`, `--ink` | Six hexadecimal digits each | `FFCF36`, `22231F` |
 | `--plate` | Square bed side, 40–2000, for `3mf` or `cut` | 220 |
-| `--paper` | `a4` or `letter`, PDF only | `a4` |
+| `--paper` | `a4` or `letter`, only for `--format pdf` | `a4` |
 
 **For PrusaSlicer use `--prusa` with `--format 3mf`.** It groups each tag into one object with two parts for slots 1 and 2. Standard 3MF uses assemblies that PrusaSlicer 2.9.8 may flatten onto the bed. With a 2.4 mm base and 0.6 mm relief, verify the full height reaches 3.0 mm. This is geometry only. Choose your own machine, bed and material settings.
 
 The color settings affect the scan check and full-color formats. Check filament assignments after importing 3MF. With single-color STL, plan a material change immediately after the base layer stack. Check your laser's process order before running cut SVG.
+
+## Prepare an order proof
+
+Use `--format proof` to show a customer the artwork, item numbers and dimensions. The A4 previews are scaled to fit. For a true-size print sheet, choose `--format pdf`.
+
+Put the **approved selling price and the shipping charge to the customer** in a separate local file, for example `order.json`. The CLI accepts UTF-8 JSON up to 8 KiB. It never reads an internal rate profile for this operation.
+
+```json
+{
+  "shop": "North Pier Workshop",
+  "reference": "ORDER-041",
+  "lang": "en",
+  "currency": "EUR",
+  "showPrice": true,
+  "unit": "8.80",
+  "shipping": "7.50"
+}
+```
+
+```sh
+node --import tsx tools/cli.ts public/tables.csv --width 47 --format proof --proof order.json --check
+node --import tsx tools/cli.ts public/tables.csv --width 47 --format proof --proof order.json --out approval.pdf
+```
+
+The first command checks the table and renders the proof in memory. The second creates a new PDF. With 12 items the example shows EUR 113.10 on each page, including EUR 7.50 shipping once for the entire order. The summary omits the amounts, shop and reference. The PDF displays them and its QR codes can be read, so review it before sharing.
+
+To hide all amounts, set `showPrice` to `false` and omit both charge fields.
+
+```json
+{"shop":"北岸工坊","reference":"041","lang":"zh","currency":"CNY","showPrice":false}
+```
+
+- Always include `shop` and `reference`. Use empty strings to leave them off the page. Their limits are 36 and 24 characters. Control characters are rejected.
+- Choose `en` or `zh` and one currency from `CNY`, `EUR`, `GBP` and `USD`. Check that the local font covers the proof language.
+- For a priced proof supply both `unit` and `shipping` as quoted decimals from `"0"` to `"9999999.99"`, with at most two decimal places. For free shipping enter `"0.00"`. JSON numbers, signs, exponents and thousands separators are rejected.
+- Supply exactly the fields shown for your pricing choice. Duplicate keys, private rates and extra fields are rejected. The proof settings must be a regular local `.json` file. Stdin remains available for the table.
+- Use `--proof` only with `--format proof`. A proof cannot take `--paper`, `--plate`, `--prusa` or the G-code options.
 
 ## Checks and automation
 
@@ -90,10 +128,11 @@ Completed checks print one JSON line to standard output. The arrays contain one-
 | --- | --- |
 | 0 | Checks passed. For export, `written` is true. |
 | 1 | File, renderer or export error. Check that the destination is new and writable. |
-| 2 | Invalid options, table, tag data or plate fit. Check the diagnostic on standard error. |
+| 2 | Invalid options, table, tag data, proof settings, slice or plate fit. Check the diagnostic on standard error. |
 | 3 | A scan failed, a slice needs review or strict checks found a warning. No file was written. |
 
 If a scan fails, try a shorter payload, a wider tag or darker ink on a light background. For large exports, split the input into smaller jobs. Before sending a job downstream, check the exit code and `written`.
+
 ## Check a sliced plate
 
 After slicing the [12-tag example](../examples) with **PrusaSlicer**, export plain text G-code in millimetres with arcs and binary output disabled. Keep the original plate arrangement. Supply the same rows, dimensions, shape and bed used in the export.
@@ -107,3 +146,31 @@ Only `--check` accepts `--gcode`. If the whole plate was centered by the slicer,
 The top-level `verified` count covers **designs in the table**. Within `slice`, `matched` counts the **tags on the selected plate** that match in both projections. A row marked `fragile` gives one matching projection, `wrong` decodes to different data, `unreadable` yields no read and `missing` has no detected relief. A tool or height discrepancy, missing base, extra layer or estimated line width can also set `slice.review` and exit 3 even with readable codes. The `above` and `noBase` lists use original tag numbers. No source values, filenames or machine comments are printed.
 
 This reads files only. It never runs G-code or connects to hardware. It supports up to 64 MiB, 4,096 layers and a million model extrusion segments. It assumes dark relief on a light base. Inspect actual materials, tool changes, machine instructions and the first print separately. See the [reader comparison](slicer-test.md) for limitations.
+
+### Include the slicer's usage estimates
+
+Add `--usage` to a plate check to include `slice.usage`. Without that option the output stays unchanged.
+
+```sh
+node --import tsx tools/cli.ts public/tables.csv --width 47 --plate 220 --check --gcode plate.gcode --usage
+```
+
+The 0° fill example produced this portion of the JSON summary for the selected plate.
+
+```json
+{
+  "seconds": 32191,
+  "grams": null,
+  "volumeCm3": 63.94,
+  "needsDensity": true,
+  "tools": [
+    {"index": 0, "grams": null, "volumeCm3": 59.26},
+    {"index": 1, "grams": null, "volumeCm3": 4.68}
+  ],
+  "eligibleForPricing": true
+}
+```
+
+The reader looks for PrusaSlicer 2.x text and its standard English normal-mode time and filament summaries. Estimates describe the entire selected plate. Tool indices are zero-based and preserve gaps for unused slots. A missing, ambiguous or zero quantity appears as `null`. When reliable weights are missing, `needsDensity` indicates that volume is available. For each such tool, use the density of the actual material. Never add a slot's estimated weight to its equivalent volume-derived weight.
+
+`eligibleForPricing` means the slice passed review and the studio can use its time and per-tool quantities as inputs. Any requested strict checks must pass as well. A true value can still require material densities and prices. Inspect every plate in the order. Missing estimates alone do not change the scan exit code, so check this field explicitly before using the estimates. The CLI never turns these numbers into a selling price.

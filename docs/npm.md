@@ -4,12 +4,12 @@ Install the command-line tool from a [QRKiln release](https://github.com/wkg1/qr
 
 ## Install once
 
-Use **Node.js 24 with npm**. Put the release's `qrkiln-cli-1.2.0.tgz` and `SHA256SUMS.txt` in a new folder outside any existing Node project. Use the exact archive name from your release. Compare its SHA-256 digest with the matching line in the checksum file. On Windows use `Get-FileHash ./qrkiln-cli-1.2.0.tgz -Algorithm SHA256`. On macOS or Linux use `shasum -a 256 ./qrkiln-cli-1.2.0.tgz`.
+Use **Node.js 24 with npm**. Put the release's `qrkiln-cli-1.3.0.tgz` and `SHA256SUMS.txt` in a new folder outside any existing Node project. Use the exact archive name from your release. Compare its SHA-256 digest with the matching line in the checksum file. On Windows use `Get-FileHash ./qrkiln-cli-1.3.0.tgz -Algorithm SHA256`. On macOS or Linux use `shasum -a 256 ./qrkiln-cli-1.3.0.tgz`.
 
 Run these commands in that folder. They install the downloaded file locally and display the command reference.
 
 ```sh
-npm install --ignore-scripts --include=optional --no-audit --no-fund --no-update-notifier ./qrkiln-cli-1.2.0.tgz
+npm install --ignore-scripts --include=optional --no-audit --no-fund --no-update-notifier ./qrkiln-cli-1.3.0.tgz
 npx --offline --no -- qrkiln --help
 ```
 
@@ -33,6 +33,30 @@ npx --offline --no -- qrkiln node_modules/qrkiln-cli/tables.csv --width 47 --che
 
 Keep the same design settings and input order. The inspector reads the text file locally. Exit code 3 means the result needs review. A passing digital check still needs a physical test print and scan. See the [slicing study](https://github.com/wkg1/qrkiln/blob/main/docs/slicer-test.md) for examples.
 
+## Send a customer the agreed price
+
+To include usage estimates for a **single plate** in your local diagnostic JSON, add `--usage` to the G-code check. Never treat a missing weight as zero. The offline studio can combine accepted plates, ask for missing densities, and [estimate a whole order](https://github.com/wkg1/qrkiln/blob/main/docs/pricing.md). Review the proposed price first.
+
+For the English example, save the following **fictional, approved amounts only** as `demo-quote.json` in the installation folder. Keep rate cards and internal costs separate.
+
+```json
+{
+  "shop": "QRKiln Studio · Sample quote",
+  "reference": "DEMO-012",
+  "lang": "en",
+  "currency": "USD",
+  "unit": "2.98",
+  "shipping": "6.00",
+  "showPrice": true
+}
+```
+
+```sh
+node ./node_modules/qrkiln-cli/qrkiln.mjs node_modules/qrkiln-cli/tables.csv --width 47 --strict --format proof --proof demo-quote.json --out sample-order.pdf
+```
+
+The two pages should each show USD 41.76 for the order. Print the separate actual-size PDF if dimensions matter.
+
 ## Process private jobs
 
 Use a protected local CSV or TSV with `payload,label` headers. The label is optional. For sensitive jobs invoke Node directly to keep filenames out of npm logs. Supply the data in the file or on standard input, never as command arguments.
@@ -42,6 +66,10 @@ node ./node_modules/qrkiln-cli/qrkiln.mjs "Order list.csv" --strict --check
 ```
 
 The CLI works offline and reports row numbers without copying input values into diagnostics. Treat exported files as sensitive because the QR codes are readable. The [command reference](https://github.com/wkg1/qrkiln/blob/main/docs/cli.md) covers settings and formats. Replace the source command `node --import tsx tools/cli.ts` in those examples with the installed command above.
+
+## Support the project
+
+All formats are free. `npm fund` can list the [optional Royalty link](https://app.royalty.dev/wkg1/qrkiln) for this local package. Royalty adds a fee and allocates support to the repository contributor pool.
 
 ## Build from source
 

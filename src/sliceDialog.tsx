@@ -1,5 +1,5 @@
 import {useLayoutEffect,useMemo,useRef,useState} from 'preact/hooks'
-import {CircleCheckBig,ChevronLeft,ChevronRight,FileUp,Download,ShieldCheck,TriangleAlert,LoaderCircle,Layers,SearchCheck} from 'lucide-preact'
+import {CircleCheckBig,ChevronLeft,ChevronRight,FileUp,Download,ShieldCheck,TriangleAlert,LoaderCircle,Layers,SearchCheck,Calculator} from 'lucide-preact'
 import {useCopy,explain,mm} from './locale'
 import type {Job,Settings} from './types'
 import {IconButton,Modal} from './ui'
@@ -8,7 +8,11 @@ import {saveFile} from './output'
 import {inspectSlice,type SliceRow} from './sliceScan'
 import {assess,expectedSheets,offsetSheet,sliceCsv,type Inspection} from './sliceReport'
 
+import {readUsage,type Usage} from './usage'
+import {forPricing,putPlate,sameRun,totalRun,duration,type Run} from './costSource'
+
 type Props={
+  run:Run|null, record:(run:Run,complete:boolean)=>void,
   settings:Settings, jobs:Job[], close:()=>void, plate:number, start:number
 }
 const tools=(ids:number[])=>ids.length?ids.map(n=>'T'+n).join(' / '):'—'
@@ -36,7 +40,10 @@ function Tile({row}:{row:SliceRow}){
   </div>
 }
 
-function Report({data,settings,page,restart}:{data:Inspection,settings:Settings,page:number,restart:()=>void}){
+type ReportProps={
+  data:Inspection,settings:Settings,page:number,restart:()=>void,usage:Usage,next:number,accept:(()=>void)|null
+}
+function Report({data,settings,page,restart,usage,next,accept}:ReportProps){
   const t=useCopy()
   const {review,issues,matched,z,expected,checkTools,heightRisk}=assess(data,settings)
   const [filter,narrow]=useState(false)
@@ -69,6 +76,15 @@ function Report({data,settings,page,restart}:{data:Inspection,settings:Settings,
       {!!issues&&!wrong&&!missing&&<p>{t('可试用 0° 填充角度，或加大牌面后重新切片。','Try a 0° fill angle or a wider tag, then slice again.')}</p>}
       {data.estimatedWidth&&<p>{t('部分线宽由喷嘴直径估算。','Some line widths were estimated from the nozzle diameter.')}</p>}
     </div>}
+    {usage.source&&<div class="slice-usage">
+      <div class="row"><b>{t('本版用量预估','This plate · estimate')}</b><span>PrusaSlicer</span></div>
+      <div class="row"><span>{usage.seconds?duration(usage.seconds):'—'}</span>
+        <span>{[usage.grams?usage.grams+' g':'',usage.volumeCm3?usage.volumeCm3+' cm³':''].filter(Boolean).join(' · ')||'—'}</span>
+      </div>
+      {usage.needsDensity&&<small>{t('切片未给出可靠总重。按材料槽补充密度，或手动填写克重。','Weight unavailable. Supply densities per slot or enter grams manually.')}</small>}
+      {accept?<button class="text-btn" onClick={accept}><Calculator/>{next<0?t('用已核对的切片估价','Estimate with checked slices'):t('计入本版，继续检查第 '+(next+1)+' 版','Include and check plate '+(next+1))}</button>:
+       <small>{review?t('这版仍需复核，不会带入估价。','Resolve slice warnings before using these quantities.'):t('用量或时长不全，请在「报价与校样」里手填。','Incomplete estimates. Enter them manually under Quote & proof.')}</small>}
+    </div>}
     <div class="row scan-actions"><button class="text-btn" onClick={restart}><FileUp/>{t('重选文件','New check')}</button>
       <button class="text-btn" onClick={download}><Download/>{t('保存报告 CSV','Report CSV')}</button></div>
     <p class="note">{t('下方显示每件浮雕顶层的路径。分别回读顶层和全部凸起叠加图。CSV 仅记行号与检测结果。','Each tile shows the top surface. Scans compare the top layer and all relief layers combined. The CSV contains row numbers and diagnostics only.')}</p>
@@ -78,12 +94,12 @@ function Report({data,settings,page,restart}:{data:Inspection,settings:Settings,
   </div>
 }
 
-export function SliceDialog({settings,jobs,plate,start,close}:Props){
+export function SliceDialog({settings,jobs,plate,start,close,run,record}:Props){
   const t=useCopy()
   const [bed,resize]=useState(plate),[current,turn]=useState(start)
   const [centered,center]=useState(jobs.length===1)
   const [working,progress]=useState<number|null>(null)
-  const [err,fail]=useState(''),[data,done]=useState<Inspection|null>(null)
+  const [err,fail]=useState(''),[result,done]=useState<{data:Inspection,usage:Usage}|null>(null)
   const file=useRef<HTMLInputElement>(null),cancel=useRef(false)
   const batch=useMemo(()=>{
     try{return {sheets:expectedSheets(jobs,settings,bed)}}
@@ -92,10 +108,22 @@ export function SliceDialog({settings,jobs,plate,start,close}:Props){
   const pages=batch.sheets.length
   const page=Math.max(0,Math.min(current,pages-1)),sheet=batch.sheets[page]
   const busy=working!==null
+  const sizes=batch.sheets.map(p=>p.length)
+  const included=sameRun(run,bed,sizes)?run:null
+  const use=result&&sheet?forPricing(result.data,result.usage,settings,sheet.map(s=>s.index)):null
+  const staged=use?putPlate(included,bed,sizes,page,use):null
+  const next=staged?sizes.findIndex((_,i)=>!staged.plates[i]):-1
+  function resetCheck(){done(null);fail('')}
+  function accept(){
+    if(!staged)return
+    record(staged,!!totalRun(staged,jobs.length))
+    if(next>=0){resetCheck();turn(next)}
+  }
   async function inspect(f?:File){
     if(!f||!sheet||busy)return
     cancel.current=false
     fail('');progress(0)
+    if(included?.plates[page])record(putPlate(included,bed,sizes,page,null),false)
     try{
       if(f.size>64*1024*1024)throw new RangeError('limit')
       if(!f.size)throw new RangeError('empty')
@@ -109,7 +137,7 @@ export function SliceDialog({settings,jobs,plate,start,close}:Props){
         if(cancel.current)throw Error('cancelled')
         progress(n/total)
       })
-      if(!cancel.current)done(result)
+      if(!cancel.current)done({data:result,usage:readUsage(text)})
     }catch(e){
       if(!cancel.current){
         const reason=e instanceof RangeError?e.message:''
@@ -123,7 +151,8 @@ export function SliceDialog({settings,jobs,plate,start,close}:Props){
   }
 
   return <Modal title={t('切片回读','Check G-code')} size="wide" close={close} locked={busy}>
-    {data?<Report data={data} settings={settings} page={page} restart={()=>{done(null);fail('')}}/>:
+    {result?<Report data={result.data} settings={settings} page={page} restart={resetCheck} usage={result.usage} next={next}
+      accept={staged&&(next>=0||totalRun(staged,jobs.length))?accept:null}/>:
       <div class="slice-entry">
         <p class="scan-intro">{t('将切片后的喷头路径还原成图案，逐件比对当前设计。请保持原来的摆放和方向。','Reconstruct the nozzle paths and compare each QR code with this design. Keep the original arrangement and orientation.')}</p>
         <div class="row plate-switch"><span>{t('平台边长','Bed size')}</span><div class="switch">{beds.map(n=><button key={n} disabled={busy} aria-pressed={bed===n} onClick={()=>{resize(n);turn(0);fail('')}}>{n}</button>)}</div><span>mm</span></div>
@@ -134,6 +163,9 @@ export function SliceDialog({settings,jobs,plate,start,close}:Props){
               <small>{sheet.length}{t(' 件',sheet.length===1?' tag':' tags')} · {settings.width} mm · {t('顶面','Top')} {mm(settings.base+settings.relief)} mm</small></div>
             <IconButton label={t('下一版','Next plate')} action={()=>turn(page+1)} disabled={page>=pages-1||busy} small><ChevronRight/></IconButton>
           </div>
+          {included&&Object.keys(included.plates).length>0&&<small class="included-plates">{t('已计入估价的版号 ','Included plates ')+Object.keys(included.plates).map(n=>String(Number(n)+1)).join(', ')}
+            {included.plates[page]&&t(' · 重新检查将清除本版用量和关联单价。',' · A recheck clears this estimate and linked price.')}</small>}
+          {run&&!included&&Object.keys(run.plates).length>0&&<small>{t('计入新尺寸的平台将替换原平台的估价。','Accepting a new bed size replaces the old estimates.')}</small>}
           <div class="switch"><button disabled={busy} aria-pressed={!centered} onClick={()=>center(false)}>{t('保留原位','As exported')}</button><button disabled={busy} aria-pressed={centered} onClick={()=>center(true)}>{t('整版居中','Centered')}</button></div>
           <small>{centered?t('按整组外框居中计算，适用于整组平移。','Assume the entire group was centered on the bed.'):t('按原始 3MF 坐标检查，单件的左下角为原点。','Use original 3MF positions. A single tag starts at the origin.')}</small>
           {busy?<div class="progress scan-progress" role="status">

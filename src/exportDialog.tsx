@@ -11,17 +11,22 @@ import type {PlateProps} from './plateDialog'
 import {beds} from './plates'
 import {Modal} from './ui'
 import {photoFile,toQuote,ProofFields,PhotoFields} from './merchant'
-import type {ProofForm,PhotoOptions} from './merchant'
+import type {PhotoOptions} from './merchant'
+import {editProof,type Order} from './order'
 import {proofSheet} from './proof'
 import type {Slicer} from './print'
 
 const symbols={ '3mf':Layers3,stl:Box,svg:FileImage,cut:Scissors,png:Image,pdf:Printer }
 const pause=()=>new Promise<void>(done=>setTimeout(done,0))
-export function ExportDialog({jobs,settings,close,support,plate,setPlate,index,plan,inspect}:PlateProps & {jobs:Job[],settings:Settings,index:number,plan:Plan,close:()=>void,support:()=>void,inspect:()=>void}){
+type ExportProps=PlateProps & {
+  jobs:Job[],settings:Settings,index:number,plan:Plan,close:()=>void,support:()=>void,inspect:()=>void,
+  order:Order,update:(order:Order)=>void,calculate:()=>void,proof:boolean
+}
+export function ExportDialog({jobs,settings,close,support,plate,setPlate,index,plan,inspect,order,update,calculate,proof}:ExportProps){
   const t=useCopy()
   const lang=useContext(Locale)
-  const [format,setFormat]=useState<Format|'proof'|'mock'>(jobs.length===1?'stl':'3mf')
-  const [draft,edit]=useState<ProofForm>({shop:'',reference:'',currency:lang==='zh'?'CNY':'USD',showPrice:false,unit:'',shipping:''})
+  const [format,setFormat]=useState<Format|'proof'|'mock'>(proof?'proof':jobs.length===1?'stl':'3mf')
+  const draft=order.proof
   const [photo,setPhoto]=useState<PhotoOptions>({surface:'light',ring:true})
   const [slicer,setSlicer]=useState<Slicer>('core')
   const [paper,setPaper]=useState<Paper>('a4')
@@ -127,10 +132,10 @@ export function ExportDialog({jobs,settings,close,support,plate,setPlate,index,p
         })}
       </div>
       <div class="extras">
-        <button disabled={busy} aria-pressed={format==='proof'} onClick={()=>{setFormat('proof');setFailed('')}}><ClipboardList/>{t('客户校样单','Customer proof')}</button>
+        <button disabled={busy} aria-pressed={format==='proof'} onClick={()=>{setFormat('proof');setFailed('')}}><ClipboardList/>{t('报价与校样','Quote & proof')}</button>
         <button disabled={busy} aria-pressed={format==='mock'} onClick={()=>{setFormat('mock');setFailed('')}}><Camera/>{t('商品效果图','Product render')}</button>
       </div>
-      {format==='proof'&&<ProofFields data={draft} set={v=>{edit(v);setFailed('')}} count={count} locked={busy}/>}
+      {format==='proof'&&<ProofFields order={order} calculate={calculate} set={v=>{update(editProof(order,v));setFailed('')}} count={count} locked={busy}/>}
       {format==='mock'&&<PhotoFields plan={plan} photo={photo} set={setPhoto} locked={busy}/>}
       {format==='3mf'&&<div class="switch slicers" role="group" aria-label={t('切片软件','Slicer')}>
         <button disabled={busy} aria-pressed={slicer==='core'} onClick={()=>setSlicer('core')}>{t('通用 3MF','Standard 3MF')}</button>
