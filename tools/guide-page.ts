@@ -40,7 +40,7 @@ export function guide(lang:Language,version:string){
 </head>
 <body>
 <header><div class="wrap"><a href="${studio('tables')}" class="brand"><img width="36" height="36" alt="" src="icon.svg">QRKiln</a>
-  <nav><a href="#pricing">${t('试算报价','Estimate')}</a><a href="#more">${t('更多样品','More templates')}</a><a href="${t('index.html','zh.html')}" lang="${t('en','zh-CN')}">${t('English','简体中文')}</a>
+  <nav><a class="laser-nav" href="${t('jig-zh.html','jig.html')}">${t('激光夹具','Laser jig')}</a><a href="#pricing">${t('试算报价','Estimate')}</a><a href="#more">${t('更多样品','More templates')}</a><a href="${t('index.html','zh.html')}" lang="${t('en','zh-CN')}">${t('English','简体中文')}</a>
     <a class="compact" href="${release}">${t('下载','Download')} ${arrow}</a></nav>
 </div></header>
 <main>
@@ -52,6 +52,7 @@ export function guide(lang:Language,version:string){
       <div class="buttons"><a class="primary" href="${studio('tables')}">${t('编辑这批桌牌','Edit the 12 tags')} <b aria-hidden="true">→</b></a>
       <a class="under" href="sample-proof-${lang}.pdf">${t('看客户校样','View sample proof')} ${arrow}</a></div>
       <small>${t('免费开源 · 无需登录 · 示例金额仅作演示','Free and open source · No sign-in · Illustrative prices')}</small>
+      <a class="laser-short" href="${t('jig-zh.html','jig.html')}">${t('查看九宫格激光夹具示例','Try a nine-slot laser jig')} →</a>
     </div>
     <figure><img src="table-01.jpg" alt="${alt}" width="960" height="960">
       <figcaption>01 / 12 <span>47 × 67.445 mm</span></figcaption></figure>
@@ -117,7 +118,8 @@ export function guide(lang:Language,version:string){
         <h3>${t('20 张库存标签','20 inventory labels')}</h3>
         <p>${t('标签文字为 BIN 001，扫码内容是 BIN-001。整版 SVG 用黑色填充表示雕刻，红线表示切割。文字已转曲。用排版前的表格核对编号，先在设备软件里检查实际图层设置。','BIN 001 encodes BIN-001. In the laser SVG the black fill is engraving and red outlines are cuts. Lettering is outlined. Compare the numbers with the CSV and verify the operations in the laser software.')}</p>
         <div class="links">${link('inventory.csv','CSV')}${link('inventory-cut.svg',t('切割 SVG','Cut SVG'))}${link('inventory.pdf',t('纸样 PDF','Proof PDF'))}</div>
-        <a class="under" href="${studio('inventory')}">${t('更改编号规则','Edit the numbering')} →</a>
+        <div class="sample-links"><a class="under" href="${studio('inventory')}">${t('更改编号规则','Edit the numbering')} →</a>
+        <a class="under" href="${t('jig-zh.html','jig.html')}">${t('九宫格夹具','Nine-slot laser jig')} →</a></div>
       </article>
       <article>
         <a href="${studio('guest')}"><img loading="lazy" width="960" height="960" src="guest.jpg" alt="${t('薄荷绿访客 Wi-Fi 拱形牌效果图','Render of a mint guest Wi-Fi arch')}"></a>

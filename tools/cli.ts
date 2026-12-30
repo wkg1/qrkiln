@@ -5,6 +5,10 @@ import { parseArgs } from 'node:util'
 import { BatchError, parseList } from '../src/batch'
 import { readBack } from '../src/check'
 import { forPricing } from '../src/costSource'
+import { JigError, layoutJig, type Jig } from '../src/jig'
+import { JigCheckError } from '../src/jigCheck'
+import { jigLimit, jigMessage, parseJig, repeats } from '../src/jigSettings'
+import { makeJigArchive } from '../src/jigArchive'
 import { lettering } from '../src/lettering'
 import { buildFile, formats } from '../src/output'
 import { defaults, diagnose, makePlan, PlanError } from '../src/plan'
@@ -32,7 +36,10 @@ Pass data through files or stdin only. Never put passwords in arguments.
   --centered         Treat the entire G-code plate as centered on the bed
   --out PATH         Create a new file in an existing folder, never overwrite
   --strict           Also fail for small modules, small labels or low contrast
-  --format TYPE      3mf (default), stl, svg, cut, png, pdf or proof
+  --format TYPE      3mf (default), stl, svg, cut, jig, png, pdf or proof
+  --jig FILE.json    Jig only, required. Fixed-slot dimensions, max 4 KiB
+  --jig-lang LANG    Checklist language for jig exports, en (default) or zh
+  --keep-repeats     Acknowledge repeated QR contents in a jig job
   --proof FILE.json  Required for proof. Local UTF-8 order settings, max 8 KiB
   --prusa            PrusaSlicer 3MF with one object and two parts per tag
   --shape TYPE       keytag (default), tile, arch or disc
@@ -48,12 +55,14 @@ Pass data through files or stdin only. Never put passwords in arguments.
   --help, -h         Print this guide
 
 Use .pdf for any PDF, .zip for other batches and the format extension for
-one tag (.svg for cut). Scan failures block export. The JSON summary uses
+one tag (.svg for cut). Jig output always uses .zip, even for one item.
+Scan failures block export. The JSON summary uses
 one-based tag numbers only. Exit codes 0 success, 1 I/O or export failure,
 2 invalid arguments or input, 3 failed checks or slice needs review.
 
   node --import tsx tools/cli.ts public/tables.csv --out plates.zip
   node --import tsx tools/cli.ts public/tables.csv --format pdf --out print-sheet.pdf
+  node --import tsx tools/cli.ts examples/jig/items.csv --format jig --jig examples/jig/jig.json --shape tile --width 40 --check
   node --import tsx tools/cli.ts public/tables.csv --format proof --proof order.json --out proof.pdf
   node --import tsx tools/cli.ts public/tables.csv --width 47 --check --gcode plate.gcode --usage
 
@@ -72,6 +81,7 @@ function options(args: string[]) {
     return parseArgs({ args, strict: true, allowPositionals: true, tokens: true, options: {
       check: flag, gcode: option, usage: flag, 'plate-index': option, centered: flag, strict: flag,
       prusa: flag, out: option, format: option, proof: option, shape: option,
+      jig: option, 'jig-lang': option, 'keep-repeats': flag,
       width: option, base: option, relief: option, nozzle: option, ecc: option,
       background: option, ink: option, plate: option, paper: option,
     } })
@@ -114,11 +124,12 @@ function localPath(path: string) {
   return path
 }
 
-async function readLocalText(source: string, kind: 'table' | 'gcode' | 'proof' = 'table') {
+async function readLocalText(source: string, kind: 'table' | 'gcode' | 'proof' | 'jig' = 'table') {
   if (source === '-' && kind !== 'table') throw new Problem('Use a local file for --' + kind + '.')
   if (source === '-' && process.stdin.isTTY) throw new Problem('Pass a table path or pipe a UTF-8 table to stdin.')
-  const limit = kind === 'proof' ? proofBytes : (kind === 'gcode' ? 64 : 1) * 1024 * 1024
-  const tooLarge = kind === 'proof' ? 'The proof settings exceed 8 KiB.' :
+  const limit = kind === 'jig' ? jigLimit : kind === 'proof' ? proofBytes : (kind === 'gcode' ? 64 : 1) * 1024 * 1024
+  const tooLarge = kind === 'jig' ? 'The jig settings exceed 4 KiB.' :
+    kind === 'proof' ? 'The proof settings exceed 8 KiB.' :
     kind === 'gcode' ? 'The slice exceeds 64 MiB. Use a smaller plate.' : 'The input exceeds 1 MiB. Split the list.'
   const chunks: Buffer[] = []
   let bytes = 0
@@ -170,7 +181,12 @@ async function run(args: string[]) {
   if (new Set(keys).size !== keys.length) throw new Problem('Supply each option only once.')
   if (positionals.length > 1) throw new Problem('Pass a single CSV or TSV file or - for stdin.')
   if (Boolean(v.check) === (v.out !== undefined)) throw new Problem('Use exactly one of --check or --out PATH.')
-  const format = choice('format', v.format ?? '3mf', [...formats, 'proof'] as const)
+  const format = choice('format', v.format ?? '3mf', [...formats, 'proof', 'jig'] as const)
+  if ((v.jig !== undefined) !== (format === 'jig')) throw new Problem('Use --format jig and --jig FILE.json together.')
+  if (format !== 'jig' && (v['keep-repeats'] || v['jig-lang'] !== undefined)) {
+    throw new Problem('--jig-lang and --keep-repeats require --format jig.')
+  }
+  const jigLang = choice('jig-lang', v['jig-lang'] ?? 'en', ['en','zh'] as const)
   if ((v.proof !== undefined) !== (format === 'proof')) {
     throw new Problem('Use --format proof and --proof FILE.json together.')
   }
@@ -198,9 +214,16 @@ async function run(args: string[]) {
     paper: color(v.background, defaults.paper), ink: color(v.ink, defaults.ink),
   }
   const proof = v.proof === undefined ? undefined : await orderSettings(v.proof)
+  let jig: Jig | undefined
+  if (v.jig !== undefined) {
+    if (extname(localPath(v.jig)).toLowerCase() !== '.json') throw new Problem('Use a local .json file for --jig.')
+    const raw = await readLocalText(v.jig, 'jig')
+    try { jig = parseJig(raw) }
+    catch (e) { throw new Problem(jigMessage(e, (_, en) => en)) }
+  }
   const jobs = parseList(await readLocalText(positionals[0] ?? '-'))
   const suffix = format === 'pdf' || format === 'proof' ? '.pdf' :
-    jobs.length > 1 ? '.zip' : format === 'cut' ? '.svg' : '.' + format
+    format === 'jig' || jobs.length > 1 ? '.zip' : format === 'cut' ? '.svg' : '.' + format
   if (v.out !== undefined) {
     if (extname(localPath(v.out)).toLowerCase() !== suffix) {
       throw new Problem('For this format and tag count --out must end in ' + suffix)
@@ -273,13 +296,31 @@ async function run(args: string[]) {
         'Invalid or unsupported G-code. Export PrusaSlicer text in millimetres without arcs.')
     }
   }
-  const blocked = slice?.review || designBlocked
+  const repeated = jig ? repeats(jobs) : []
+  let jigReport
+  let blocked = !!slice?.review || designBlocked
   let written = false
   let data: Uint8Array | undefined
-  if (!blocked && format === 'proof' && proof) {
+  if (format === 'jig' && jig) {
+    const lengths = layoutJig(plans, jig).map(p => p.slots.length)
+    const needsConfirmation = repeated.length > 0 && !v['keep-repeats']
+    let checked = 0, failedItem: number | undefined
+    if (!blocked) {
+      try {
+        const archive = await makeJigArchive(plans, jobs, jig, jigLang, async n => { checked = n })
+        if (!needsConfirmation) data = archive.data
+      } catch (e) {
+        if (!(e instanceof JigCheckError) || e.code === 'memory') throw e
+        failedItem = e.item || undefined
+        blocked = true
+      }
+    }
+    blocked ||= needsConfirmation
+    jigReport = { loads: lengths, checked, failedItem, repeated, needsConfirmation, review: blocked }
+  } else if (!blocked && format === 'proof' && proof) {
     // Preflight renders the same complete proof in memory, including captions.
     data = proofSheet(plans, proof)
-  } else if (!blocked && format !== 'proof' && v.out !== undefined) {
+  } else if (!blocked && format !== 'jig' && format !== 'proof' && v.out !== undefined) {
     const file = await buildFile(plans, { format, paper, plate, slicer: v.prusa ? 'prusa' : 'core' })
     if (extname(file.name) !== suffix) throw new Problem('Unexpected export format.', 1)
     data = file.data
@@ -296,11 +337,12 @@ async function run(args: string[]) {
     }
   }
   console.log(JSON.stringify({ tags: jobs.length, verified: jobs.length - failed.length,
-    failed, smallModules, smallLabels, lowContrast, written, slice }))
+    failed, smallModules, smallLabels, lowContrast, written, slice, jig: jigReport }))
   if (blocked) process.exitCode = 3
 }
 
 run(process.argv.slice(2)).catch(error => {
+  if (error instanceof JigError) error = new Problem(jigMessage(error, (_, en) => en))
   if (error instanceof BatchError) {
     const location = error.code === 'tooLarge' ? 'Tag ' : 'Input line '
     const reason = error.code === 'tooMany' ? 'Split the table into at most 100 tags per run.' :

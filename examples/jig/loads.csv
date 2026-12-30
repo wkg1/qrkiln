@@ -1,0 +1,4 @@
+file,first_item,last_item,verified,ink_left_mm,ink_top_mm,ink_width_mm,ink_height_mm
+load-001.svg,1,9,9,16.73379,12.63379,146.53242,157.52621
+load-002.svg,10,18,9,16.73379,12.63379,146.53242,157.52621
+load-003.svg,19,20,2,16.73379,12.63379,86.53242,37.52621

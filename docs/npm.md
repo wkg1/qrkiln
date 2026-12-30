@@ -4,12 +4,12 @@ Install the command-line tool from a [QRKiln release](https://github.com/wkg1/qr
 
 ## Install once
 
-Use **Node.js 24 with npm**. Put the release's `qrkiln-cli-1.3.0.tgz` and `SHA256SUMS.txt` in a new folder outside any existing Node project. Use the exact archive name from your release. Compare its SHA-256 digest with the matching line in the checksum file. On Windows use `Get-FileHash ./qrkiln-cli-1.3.0.tgz -Algorithm SHA256`. On macOS or Linux use `shasum -a 256 ./qrkiln-cli-1.3.0.tgz`.
+Use **Node.js 24 with npm**. Put the release's `qrkiln-cli-1.4.0.tgz` and `SHA256SUMS.txt` in a new folder outside any existing Node project. Use the exact archive name from your release. Compare its SHA-256 digest with the matching line in the checksum file. On Windows use `Get-FileHash ./qrkiln-cli-1.4.0.tgz -Algorithm SHA256`. On macOS or Linux use `shasum -a 256 ./qrkiln-cli-1.4.0.tgz`.
 
 Run these commands in that folder. They install the downloaded file locally and display the command reference.
 
 ```sh
-npm install --ignore-scripts --include=optional --no-audit --no-fund --no-update-notifier ./qrkiln-cli-1.3.0.tgz
+npm install --ignore-scripts --include=optional --no-audit --no-fund --no-update-notifier ./qrkiln-cli-1.4.0.tgz
 npx --offline --no -- qrkiln --help
 ```
 
@@ -74,3 +74,13 @@ All formats are free. `npm fund` can list the [optional Royalty link](https://ap
 ## Build from source
 
 From a checkout with locked dependencies installed via `npm ci`, run `npm run pack:cli`. The local archive goes into `release/`. Its filename and native renderer version come from the project manifest. The package contains the MIT license, third-party notices, an executable, the font, this guide and the demo CSV. Packaging runs offline with lifecycle scripts disabled.
+## Laser jig
+
+For pre-cut labels, download `items.csv` and `jig.json` from the [nine-slot example](https://github.com/wkg1/qrkiln/tree/main/examples/jig) or use your own local files. Check the dimensions against your fixture. Keep the same flags when switching from a dry run to export.
+
+```sh
+npx --no -- qrkiln items.csv --format jig --jig jig.json --shape tile --width 40 --check
+npx --no -- qrkiln items.csv --format jig --jig jig.json --shape tile --width 40 --out jig.zip
+```
+
+The example reports 20 verified designs and 20 final SVG checks, with 9, 9 and 2 filled slots across three loads. Review the instructions in the ZIP before import. To handle intentionally repeated codes, see [fixed laser jig settings](https://github.com/wkg1/qrkiln/blob/main/docs/cli.md#lay-out-a-fixed-laser-jig).

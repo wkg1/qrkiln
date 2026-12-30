@@ -60,7 +60,7 @@ if(existsSync('examples/12-tables-prusa.3mf')){
   names.push(order)
 }
 execFileSync(process.execPath,['--import','tsx','tools/field-guide.ts'],{stdio:'inherit',windowsHide:true})
-names.push('QRKiln-'+version+'-workshop.zip')
+names.push('QRKiln-'+version+'-workshop.zip','QRKiln-'+version+'-laser-jig.zip')
 function digest(file){
   return createHash('sha256').update(readFileSync('release/'+file)).digest('hex')+'  '+file
 }

@@ -1,6 +1,6 @@
 {
   "name": "qrkiln",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Offline QR key tag and sign studio for makers. Single or batch to two-color 3MF, solid STL and cut-ready SVG.",
   "private": true,
   "type": "module",
@@ -8,13 +8,14 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "check": "tsc --noEmit",
-    "test": "node --import tsx --test tests/*.test.ts",
+    "test": "node --import tsx --test --test-concurrency=3 tests/*.test.ts",
     "build": "npm run check && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "samples": "node --import tsx tools/sample.ts",
     "pack:cli": "node tools/pack-cli.mjs",
     "bundle": "npm run build && npm run pack:cli && node tools/package.mjs",
     "cover": "node --import tsx tools/cover.ts",
+    "jig": "node --import tsx tools/jig-kit.ts",
     "workshop": "node --import tsx tools/workshop.ts"
   },
   "dependencies": {

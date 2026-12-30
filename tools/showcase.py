@@ -1,0 +1,118 @@
+"""Build the read-only public workshop from a verified offline ZIP.
+This creates a local tar.gz only. It never reads credentials or deploys a site.
+"""
+import argparse
+import gzip
+import hashlib
+import io
+import json
+import re
+import tarfile
+from html import unescape
+from pathlib import Path
+from urllib.parse import urljoin,urlparse
+from zipfile import ZipFile
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('hostname',help='the HTTPS hostname used for canonical URLs')
+args=parser.parse_args()
+if not re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)+',args.hostname) or not __debug__:
+    parser.error('Supply a hostname and keep Python assertions on.')
+public='https://'+args.hostname+'/'
+version=json.loads(Path('package.json').read_text(encoding='utf-8'))['version']
+out=Path('release')
+repo='https://github.com/wkg1/qrkiln'
+bundle=out/('QRKiln-'+version+'-workshop.zip')
+digests=dict(line.split('  ')[::-1] for line in (out/'SHA256SUMS.txt').read_text().splitlines())
+assert hashlib.sha256(bundle.read_bytes()).hexdigest()==digests[bundle.name]
+external=['12-tables-prusa.3mf','12-tables-standard.3mf','table-01.stl','jig/tray/tray.stl','jig/tray/tray.scad']
+documents=['index.html','zh.html','jig.html','jig-zh.html']
+assets={}
+allowed={'html','png','jpg','css','woff2','csv','svg','pdf','json','txt','stl'}
+csp='<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'; frame-src \'none\'">'
+with ZipFile(bundle) as zipdata:
+    for item in sorted(zipdata.namelist()):
+        if not item.startswith('workshop/'):
+            continue
+        name=item.removeprefix('workshop/')
+        if name in external:
+            # Large downloads live with their original GitHub sources.
+            assert zipdata.read(item)==(Path('examples')/name).read_bytes()
+            continue
+        if name.endswith('.md'):
+            continue
+        assert re.fullmatch(r'(?:jig/(?:tray/)?)?[a-zA-Z0-9_-][a-zA-Z0-9_.-]*',name)
+        assert name.rsplit('.',1)[-1] in allowed
+        content=zipdata.read(item)
+        if name in documents:
+            html=content.decode()
+            html=html.replace('https://wkg1.github.io/qrkiln/workshop/',public)
+            html=html.replace('../studio.html','studio.html')
+            html=html.replace('<head>','<head>\n  '+csp)
+            for remote in external:
+                url='https://raw.githubusercontent.com/wkg1/qrkiln/v'+version+'/examples/'+remote
+                html=html.replace('href="'+remote+'"','href="'+url+'"')
+            if name.endswith('zh.html'):
+                note='在线版仅供体验，请使用示例数据。正式订单请下载离线版。'
+                privacy='托管与流量统计'
+            else:
+                note='Sample data only in the online studio. Download the offline version for private orders.'
+                privacy='Hosting and traffic data'
+            html=html.replace('<div class="wrap fine">','<p class="wrap hosted">'+note+' <a href="https://deed.page/privacy">'+privacy+' ↗</a></p><div class="wrap fine">')
+            content=html.encode()
+        assets[name]=content
+
+studio=Path('dist/demo.html').read_text(encoding='utf-8')
+code=r'<script type="module">([\s\S]*?)</script>'
+assert re.search(code,studio)[1]==re.search(code,Path('dist/studio.html').read_text(encoding='utf-8'))[1]
+studio=studio.replace('<head>','<head>\n  '+csp)
+studio=studio.replace('https://wkg1.github.io/qrkiln/share.png',public+'table-01.jpg')
+studio=studio.replace('https://wkg1.github.io/qrkiln/',public+'studio.html')
+studio=studio.replace('</style>','\n@media(min-width:921px){.work{height:calc(100dvh - var(--header) - 84px)}}body{padding-bottom:48px}\n</style>',1)
+assert 'noindex' in studio and 'Third-party preview' in studio and 'SIL OPEN FONT LICENSE' in studio
+assets['studio.html']=studio.encode()
+assets['workshop.css']+=b'\nfooter .hosted{margin-top:2.5rem;font:500 .86rem/1.6 var(--mono)}footer .hosted a{text-decoration:underline}footer{padding-bottom:4.4rem}\n'
+assets['robots.txt']=('User-agent: *\nAllow: /\nSitemap: '+public+'sitemap.xml\n').encode()
+sitemap=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+sitemap.extend('  <url><loc>'+public+('' if name=='index.html' else name)+'</loc></url>' for name in documents)
+assets['sitemap.xml']=('\n'.join(sitemap)+'\n</urlset>\n').encode()
+assets['llms.txt']=('\n'.join([
+   '# QRKiln',
+   '',
+   '> A free, open-source, offline studio for batch QR tags. Use public examples online and the offline release for real orders.',
+   '',
+   '## Examples',
+   '- [12 table tags on one plate]('+public+'): 3MF, STL, customer proof and a PrusaSlicer comparison.',
+   '- [Nine-slot laser jig]('+public+'jig.html): CSV pairs, black engraving SVGs and loading checklist.',
+   '- [中文桌牌教程]('+public+'zh.html)',
+   '- [中文激光夹具教程]('+public+'jig-zh.html)',
+   '',
+   '## Software',
+   '- [MIT source]('+repo+')',
+   '- [Downloadable releases]('+repo+'/releases/latest)',
+   '- [Offline CLI]('+repo+'/blob/main/docs/cli.md)',
+   ''
+])).encode()
+for name in documents:
+    html=assets[name].decode()
+    assert 'wkg1.github.io' not in html and 'noindex' not in html
+    for raw in re.findall(r'\b(?:src|href)="([^"]+)"',html):
+        url=urlparse(urljoin(public+name,unescape(raw)))
+        assert url.scheme=='https'
+        if url.hostname==args.hostname:
+            assert url.path=='/' or url.path[1:] in assets,(name,raw)
+        else:
+            assert url.hostname in ['github.com','raw.githubusercontent.com','forum.lightburnsoftware.com','deed.page','app.royalty.dev']
+    assert 'https://app.royalty.dev/wkg1/qrkiln' in html
+    assert csp in html
+with (out/'showcase.tar.gz').open('wb') as target:
+    with gzip.GzipFile(fileobj=target,mode='wb',filename='',mtime=0,compresslevel=8) as gz:
+        with tarfile.open(fileobj=gz,mode='w',format=tarfile.USTAR_FORMAT) as tar:
+            for name,content in sorted(assets.items()):
+                info=tarfile.TarInfo(name)
+                info.size=len(content)
+                info.mode=0o644
+                tar.addfile(info,io.BytesIO(content))
+compressed=(out/'showcase.tar.gz').stat().st_size
+assert compressed < 3_950_000
+print(len(assets),'published files',sum(map(len,assets.values())),'bytes unpacked,',compressed,'compressed')
