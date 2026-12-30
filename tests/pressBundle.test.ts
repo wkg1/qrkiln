@@ -6,6 +6,7 @@ import {PRESS_DEFAULTS,pressItems,csvTable} from '../src/pressInput'
 import {planPress} from '../src/pressArt'
 import {pressBundle,PressReadError} from '../src/pressBundle'
 import {pressPixels} from '../src/pressScan'
+import {compareCodes,parseExpected,reportCsv} from '../src/proofCompare'
 
 function fixture(){
   const address='https://example.org/A/B?a=1&b=2#item'
@@ -39,6 +40,21 @@ test('Press builds one pair per row, retains duplicate URLs and never claims a d
   assert.deepEqual(files['PNG/chapter-001.png'],files['PNG/chapter-003.png'])
   assert.deepEqual(files['SVG/chapter-001.svg'],files['SVG/chapter-003.svg'])
 })
+test('a real Press index with a share link and RTL caption works in Proof without private CSV leakage',async()=>{
+  const url='https://example.org/share?text=first%0Asecond'
+  const label='Part \u200fواحد'
+  const csv=csvTable([['url','label'],[url,label]])
+  const plan=planPress(pressItems(csv,PRESS_DEFAULTS),PRESS_DEFAULTS)
+  const zip=await pressBundle(plan,'a4','en',readPrintFile)
+  const rows=parseExpected(strFromU8(unzipSync(zip)['index.csv']!))
+  assert.deepEqual(rows,[{row:1,url,label,page:null}])
+  const result=compareCodes(rows,[{page:1,text:url}],1)
+  assert.equal(result.ok,true)
+  assert.equal(compareCodes(rows,[{page:1,text:url.replace('%0A','%0a')}],1).ok,false)
+  for(const include of [false,true])assert.doesNotMatch(reportCsv(result,include),/example\.org|Part|first/)
+  assert.throws(()=>pressItems(csv.replace('Part','\ufffd'),PRESS_DEFAULTS),{code:'caption'})
+})
+
 test('A failed scan, a thrown reader or a cancellation cannot produce a partial report',async()=>{
   const p=fixture()
   await assert.rejects(pressBundle(p,'a4','en',async(_,__,kind)=>kind!=='png'),(e:Error)=>e instanceof PressReadError&&e.row===1&&e.format==='png')

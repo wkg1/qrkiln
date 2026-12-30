@@ -1,7 +1,7 @@
 {
   "name": "qrkiln",
-  "version": "1.5.0",
-  "description": "Offline QR key tag and sign studio for makers. Single or batch to two-color 3MF, solid STL and cut-ready SVG.",
+  "version": "1.6.0",
+  "description": "Offline QR artwork for makers and books. Batch tags, laser jigs, print proofs and final PDF checks.",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -15,6 +15,7 @@
     "pack:cli": "node tools/pack-cli.mjs",
     "bundle": "npm run build && npm run pack:cli && node tools/package.mjs",
     "cover": "node --import tsx tools/cover.ts",
+    "proof:demo": "node --import tsx tools/proof-demo.ts",
     "press:samples": "node --import tsx tools/press-demo.ts && node --import tsx tools/press-cover.ts",
     "jig": "node --import tsx tools/jig-kit.ts",
     "workshop": "node --import tsx tools/workshop.ts"
@@ -35,9 +36,11 @@
     "@types/node": "26.6.12",
     "@types/qrcode": "1.5.6",
     "esbuild": "0.28.2",
+    "pdfjs-dist": "6.5.438",
     "preact-render-to-string": "6.8.4",
     "tsx": "4.23.18",
     "typescript": "7.1.2",
-    "vite": "8.4.6"
+    "vite": "8.4.6",
+    "zxing-wasm": "3.1.9"
   }
 }

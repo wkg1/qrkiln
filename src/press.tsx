@@ -20,6 +20,7 @@ const external={target:'_blank',rel:'noopener noreferrer'}
 const initial=new URLSearchParams(location.search)
 const local=location.protocol==='file:'
 const inKit=initial.get('from')==='workshop'
+const proofLink=(lang:string)=>local&&!inKit?home+'/releases/download/v'+version+'/QRKiln-'+version+'-proof.html':'./proof.html?lang='+lang+'&from=workshop'
 const numeric=(x:number)=>Number.isFinite(x)?String(x):''
 const defaults=():PressLang=> initial.get('lang')==='zh'?'zh':initial.get('lang')==='en'?'en':navigator.language.toLowerCase().startsWith('zh')?'zh':'en'
 const save=(data:Blob,name:string)=>{
@@ -327,6 +328,7 @@ function Press(){
         </ul>
         <p>{t('程序没有打开网址。请核实链接内容，并按实际尺寸试印、扫码。','Destinations were not opened. Review their content, print at actual size and scan by phone.')}</p>
         <button class="primary" onClick={()=>{save(ready,'press-'+opts.prefix+'-'+count+'.zip');setSaved(true)}}><Download/>{t(saved?'再次下载':'下载 ZIP',saved?'Download again':'Download ZIP')}<span class="mono">{Math.ceil(ready.size/1024)} KB</span></button>
+        <p class="proof-next"><a class="under" href={proofLink(lang)} {...external}>{local&&!inKit?t('下载印前对码工具','Get the offline PDF checker'):t('检查排版后的 PDF','Check the final layout PDF')} ↗</a></p>
         <div class="fund">
           <span><Heart/>{t('省下了排版时间？','Saved time on a job?')}</span>
           <p>{t('可自愿选择一次性 5 美元或自定金额支持贡献者。Royalty 另收手续费，结账时请核对总额。所有功能均免费。','Choose $5 one time or your own amount to support the contributor pool. Royalty adds a fee at checkout. All exports are free.')}</p>

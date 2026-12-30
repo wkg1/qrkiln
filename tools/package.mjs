@@ -4,6 +4,7 @@ import {strToU8,zipSync} from 'fflate'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {buildPress} from './press-build.mjs'
+import {buildProof} from './build-proof.mjs'
 
 const text=path=>readFileSync(path,'utf8')
 const pack=JSON.parse(text('package.json'))
@@ -36,7 +37,9 @@ writeFileSync('dist/.nojekyll','')
 const press=await buildPress(version,licenses)
 const pressExample='QRKiln-'+version+'-press-60.zip'
 writeFileSync('release/'+pressExample,readFileSync('examples/press/press-60.zip'))
-const names=[name,press,pressExample,`qrkiln-cli-${version}.tgz`]
+const proof='QRKiln-'+version+'-proof.html'
+writeFileSync('release/'+proof,await buildProof({version}))
+const names=[name,press,pressExample,proof,`qrkiln-cli-${version}.tgz`]
 if(existsSync('release/samples/proof.pdf')){
   const kit={}
   for(const part of ['keytag','arch','disc','tile']){

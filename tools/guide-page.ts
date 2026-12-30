@@ -13,6 +13,7 @@ export function guide(lang:Language,version:string){
   const price=reviewPrice(order,12)!
   const orderShipping=cents(order.proof.shipping)
   const zh=lang==='zh', t=(a:string,b:string)=>zh?a:b
+  const proof='../proof.html?lang='+lang+'&amp;from=workshop'
   const press='../press.html?lang='+lang+'&amp;from=workshop'
   const studio=(name:string)=>'../studio.html?template='+name+'&amp;lang='+lang+'&amp;from=workshop'
   const title=t('一次排好 12 张二维码桌牌，附 3MF、激光 SVG 和校样','3D print 12 QR table tags from a CSV, with 3MF, laser SVG and proofs')
@@ -53,6 +54,7 @@ export function guide(lang:Language,version:string){
       <div class="buttons"><a class="primary" href="${studio('tables')}">${t('编辑这批桌牌','Edit the 12 tags')} <b aria-hidden="true">→</b></a>
       <a class="under" href="sample-proof-${lang}.pdf">${t('看客户校样','View sample proof')} ${arrow}</a></div>
       <small>${t('免费开源 · 无需登录 · 示例金额仅作演示','Free and open source · No sign-in · Illustrative prices')}</small>
+      <a class="quick-proof" href="#proof">${t('检查书稿 PDF 里的二维码','Check QR codes in a finished PDF')} →</a>
       <a class="laser-short" href="${t('jig-zh.html','jig.html')}">${t('查看九宫格激光夹具示例','Try a nine-slot laser jig')} →</a>
     </div>
     <figure><img src="table-01.jpg" alt="${alt}" width="960" height="960">
@@ -138,9 +140,21 @@ export function guide(lang:Language,version:string){
       <p>${t('一行对应一章。印刷版工作台会核对每份 SVG 和 PNG，再打包链接索引、实尺寸校样、扫码报告与空白核对表。','Give each chapter its own code. Press checks every SVG and PNG against the source table and includes an index, a print proof, a scan report and a manual checklist.')}</p>
       <p class="note">${t('这是虚构的有声书。程序不打开网址，正式印刷前请核实目标内容并试印。','The listening guide is fictional. Press never visits the links. Check each destination and scan a printed sample.')}</p>
       <div class="buttons"><a class="primary" href="${press}">${t('编辑图书示例','Edit the book sample')} →</a>
-        <a href="press-proof.pdf" class="under">${t('看校样 PDF','Proof PDF')} ${arrow}</a></div>
+        <a href="${t('press-proof-zh.pdf','press-proof.pdf')}" class="under">${t('看校样 PDF','Proof PDF')} ${arrow}</a></div>
     </div>
     <a class="press-pic" href="${press}"><img src="press-book.jpg" loading="lazy" width="1280" height="1032" alt="${t('有声书示意图，灯塔插画与首章二维码','A lighthouse illustration facing a chapter title and its QR code')}"></a>
+  </section>
+  <section class="wrap paper press-job final-pdf" id="proof">
+    <div class="copy">
+      <p class="kicker">06 &nbsp; / &nbsp; QRKILN PROOF</p>
+      <h2>${t('哪一页放错了码？','Can you spot the wrong QR?')}</h2>
+      <p>${t('这份八页 PDF 里，有两章的码互换了，还有漏放和重复。把终稿和清单一起核对，点选异常就能看原页。换成修正版再验一次。','Two chapters in this illustrated PDF have traded codes. Another code is missing and one appears twice. Compare the galley with the page list, jump to a mismatch, then check the corrected edition.')}</p>
+      <div class="buttons"><a class="primary" href="${proof}">${t('试查 8 页终稿','Check all eight pages')} →</a>
+        <a class="under" href="proof-review-${lang}.html">${t('看交接单','Review sheet')} ${arrow}</a></div>
+      <div class="links">${link('proof-galley.pdf',t('原稿','Galley'))}${link('proof-expected.csv',t('清单','CSV'))}${link('proof-fixed.pdf',t('修正版','Corrected'))}</div>
+      <p class="note">${t('页码按 PDF 图像顺序计算，封面也算一页。不检查同页摆放和网址内容。请按实际尺寸试印和扫码。','Count from the first PDF page, including covers. Verify each destination, check positions within a page and scan a print at actual size.')}</p>
+    </div>
+    <a class="press-pic" href="${proof}"><img src="proof-pages.png" loading="lazy" width="1280" height="910" alt="${t('八页海岸笔记印前样张，有一页右下角的码框是空的','Eight illustrated coastal journal pages with a missing QR in the lower row')}"></a>
   </section>
 </main>
 <footer><div class="wrap"><div><h2>${t('用码窑完成了一单？','Did QRKiln help ship an order?')}</h2>

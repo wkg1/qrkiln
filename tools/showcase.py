@@ -1,5 +1,5 @@
 """Build the read-only public workshop from a verified offline ZIP.
-This creates a local tar.gz only. It never reads credentials or deploys a site.
+This creates a local tar.gz and manifest only. It never reads credentials or deploys a site.
 """
 import argparse
 import gzip
@@ -48,6 +48,7 @@ with ZipFile(bundle) as zipdata:
             html=content.decode()
             html=html.replace('https://wkg1.github.io/qrkiln/workshop/',public)
             html=html.replace('../studio.html','studio.html').replace('../press.html','press.html')
+            html=html.replace('../proof.html','proof.html')
             html=html.replace('<head>','<head>\n  '+csp)
             for remote in external:
                 url='https://raw.githubusercontent.com/wkg1/qrkiln/v'+version+'/examples/'+remote
@@ -87,6 +88,24 @@ pressmeta=[
 preview=preview.replace('</head>','\n'.join(pressmeta)+'\n</head>')
 assert re.search(code,preview)[1]==re.search(code,press.decode())[1]
 assets['press.html']=preview.encode()
+
+# Preserve the portable checker's inline script digest. Only add metadata and room for the host footer.
+checker_name='QRKiln-'+version+'-proof.html'
+checker=(out/checker_name).read_bytes()
+assert checker==Path('dist/proof.html').read_bytes()
+assert hashlib.sha256(checker).hexdigest()==digests[checker_name]
+checker=checker.decode()
+assert "connect-src 'none'" in checker and "worker-src blob:" in checker and 'QRKiln Proof' in checker
+meta=[
+   '<link rel="canonical" href="'+public+'proof.html">',
+   '<meta property="og:title" content="QRKiln Proof · Check final PDF pages against a QR list">',
+   '<meta property="og:image" content="'+public+'proof-pages.png">',
+   '<meta property="og:description" content="An illustrated book with two swapped QR codes. Find them and check the corrected edition.">',
+   '<style>footer{padding-bottom:54px}</style>'
+]
+online_checker=checker.replace('</head>','\n'.join(meta)+'\n</head>',1)
+assert re.search(code,online_checker)[1]==re.search(code,checker)[1]
+assets['proof.html']=online_checker.encode()
 # The unchanged offline module links from Help to ./workshop/{index,zh}.html.
 # Keep those routes usable on a host serving the guides at the site root.
 aliases=[]
@@ -101,7 +120,7 @@ for page in ('index.html','zh.html'):
 assets['workshop.css']+=b'\nfooter .hosted{margin-top:2.5rem;font:500 .86rem/1.6 var(--mono)}footer .hosted a{text-decoration:underline}footer{padding-bottom:4.4rem}\n'
 assets['robots.txt']=('User-agent: *\nAllow: /\nSitemap: '+public+'sitemap.xml\n').encode()
 sitemap=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-sitemap.extend('  <url><loc>'+public+('' if name=='index.html' else name)+'</loc></url>' for name in documents+['press.html'])
+sitemap.extend('  <url><loc>'+public+('' if name=='index.html' else name)+'</loc></url>' for name in documents+['press.html','proof.html'])
 assets['sitemap.xml']=('\n'.join(sitemap)+'\n</urlset>\n').encode()
 assets['llms.txt']=('\n'.join([
    '# QRKiln',
@@ -112,6 +131,8 @@ assets['llms.txt']=('\n'.join([
    '- [12 table tags on one plate]('+public+'): 3MF, STL, customer proof and a PrusaSlicer comparison.',
    '- [Nine-slot laser jig]('+public+'jig.html): CSV pairs, black engraving SVGs and loading checklist.',
    '- [Bulk QR graphics for books]('+public+'press.html): 60 example chapters with a PNG, SVG, URL index and printed proof.',
+   '- [Check a final PDF]('+public+'proof.html): Compare QR codes against a page list and export a redacted review.',
+   '- [中文印前对码]('+public+'proof.html?lang=zh)',
    '- [中文图书二维码]('+public+'press.html?lang=zh)',
    '- [中文桌牌教程]('+public+'zh.html)',
    '- [中文激光夹具教程]('+public+'jig-zh.html)',
@@ -144,4 +165,7 @@ with (out/'showcase.tar.gz').open('wb') as target:
                 tar.addfile(info,io.BytesIO(content))
 compressed=(out/'showcase.tar.gz').stat().st_size
 print(len(assets),'published files',sum(map(len,assets.values())),'bytes unpacked,',compressed,'compressed')
-assert compressed < 3_950_000
+# A larger site uses the host's manifest upload. Keep every individual asset below the body cap.
+assert max(map(len,assets.values())) < 3_950_000 and sum(map(len,assets.values())) < 25_000_000
+files=[dict(path=p,size=len(b),sha256=hashlib.sha256(b).hexdigest()) for p,b in sorted(assets.items())]
+(out/'showcase-files.json').write_text(json.dumps(files,indent=2)+'\n',encoding='utf-8')

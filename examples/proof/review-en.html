@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>QRKiln Proof | Print handoff</title><style>
+@page{size:auto;margin:12mm}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#162e32;font:10pt/1.3 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+table{width:100%;table-layout:fixed;border-collapse:collapse}
+thead{display:table-header-group}
+tr,thead,header,footer,aside{page-break-inside:avoid;break-inside:avoid}
+h1,p{margin:0}
+h1{font-size:19pt;font-weight:800;line-height:1.1;letter-spacing:-.6pt;padding-left:2.5mm;border-left:3mm solid #ffca36}
+.mast{border-bottom:.52mm solid #162e32}
+.mast td{vertical-align:middle;padding:0 0 2.2mm}
+.right{text-align:right;font-weight:600}
+.folio{font:700 10pt Consolas,"Courier New",monospace}
+.fields{margin:2mm 0 3mm}
+.fields td{height:9mm;width:33.33%;padding:0;font-weight:600}
+.fields td+td{padding-left:3mm}
+.rule{display:inline-block;width:64%;margin-left:2mm;border-bottom:.22mm solid #50666a}
+.stats{border-top:.25mm solid #162e32;border-bottom:.25mm solid #162e32}
+.stats td{width:20%;padding:1.5mm 2mm;font-size:8.7pt;font-weight:600}
+.stats td+td{border-left:.2mm solid #bdcacb}
+.stats b{display:block;font-size:16pt;line-height:1.1;margin-top:.5mm}
+.stats .flags{border-left:1.3mm solid #ffca36}
+.detail{font-size:9pt;line-height:4.6mm;margin-top:1.5mm}
+.scope{font-size:9pt;line-height:4.5mm;margin:2.5mm 0}
+aside{margin-bottom:2.5mm;padding-left:2.5mm;border-left:1.4mm solid #ffca36;font-size:9pt;line-height:4.5mm}
+.ranges{font:9pt/4.5mm Consolas,"Courier New",monospace}
+th,td{text-align:left;padding:0;vertical-align:middle}
+.list th{height:8mm;border-top:.45mm solid #162e32;border-bottom:.3mm solid #162e32;font-size:8.8pt;background:#f1f4f2}
+.list td{height:7.8mm;border-bottom:.2mm solid #b4c2c1}
+.list th,.list td{text-align:center}
+.list .status{text-align:left;width:28%;padding-left:2.5mm}
+.list .page{width:17%}
+.list .number{width:12%}
+.list .manual{width:14%}
+.num{font:10pt/1.2 Consolas,"Courier New",monospace}
+.issue .status{font-weight:700;border-left:1.2mm solid #ffca36}
+.box{display:block;margin:1.2mm 0 1.2mm 11mm;width:4.4mm;height:4.4mm;line-height:3mm;border:.3mm solid #162e32}
+footer{font-size:9pt;line-height:4.5mm;margin-top:3mm}
+.notes{margin-top:3mm;border-bottom:.2mm solid #50666a;padding:0 0 1.5mm}
+.next{page-break-before:always;break-before:page}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media screen{
+  body{background:#e9eeeb;padding:5mm}
+  .sheet{width:210mm;margin:0 auto 5mm;background:white;padding:12mm;box-shadow:0 1mm 5mm #162e3214}
+}
+</style></head>
+<body><article class="sheet">
+<header><table class="mast" role="presentation"><tr><td><h1>QRKiln Proof</h1></td>
+<td class="right">Print handoff &nbsp; | &nbsp; <span class="folio">01 / 01</span></td></tr></table>
+<table class="fields" role="presentation"><tr><td>Job<span class="rule">&nbsp;</span></td><td>Date<span class="rule">&nbsp;</span></td><td>Reviewer<span class="rule">&nbsp;</span></td></tr></table>
+<table class="stats" role="presentation"><tr><td>PDF pages<b>8</b></td><td>List rows<b>8</b></td><td>Codes read<b>7</b></td><td>Matches<b>4</b></td><td class="flags">Flags<b>5</b></td></tr></table><p class="detail">Wrong page 2 &nbsp; / &nbsp; Missing 2 &nbsp; / &nbsp; Duplicate 1</p>
+<p class="scope"><strong>Normal scan &nbsp; / &nbsp; Compared URL text, counts and PDF pages.</strong><br>Digital scans can miss codes. Links were never opened. Positions within a page remain unchecked.</p></header>
+
+<table class="list"><thead><tr><th scope="col" class="number">List row</th><th scope="col" class="page">Expected page</th><th scope="col" class="page">Read page</th><th scope="col" class="number">Scan no.</th><th scope="col" class="status">Digital result</th><th scope="col" class="manual">Reviewed</th></tr></thead>
+<tbody><tr class="issue"><td class="num">2</td><td class="num">2</td><td class="num">3</td><td class="num">3</td><td class="status">Wrong page</td><td><span class="box" aria-hidden="true">&nbsp;</span></td></tr>
+<tr class="issue"><td class="num">3</td><td class="num">3</td><td class="num">2</td><td class="num">2</td><td class="status">Wrong page</td><td><span class="box" aria-hidden="true">&nbsp;</span></td></tr>
+<tr class="issue"><td class="num">5</td><td class="num">5</td><td class="num">-</td><td class="num">-</td><td class="status">Missing</td><td><span class="box" aria-hidden="true">&nbsp;</span></td></tr>
+<tr class="issue"><td class="num">7</td><td class="num">7</td><td class="num">-</td><td class="num">-</td><td class="status">Missing</td><td><span class="box" aria-hidden="true">&nbsp;</span></td></tr>
+<tr class="issue"><td class="num">-</td><td class="num">-</td><td class="num">7</td><td class="num">6</td><td class="status">Duplicate</td><td><span class="box" aria-hidden="true">&nbsp;</span></td></tr>
+<tr><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="status">Match</td><td><span class="box" aria-hidden="true">&nbsp;</span></td></tr>
+<tr><td class="num">4</td><td class="num">4</td><td class="num">4</td><td class="num">4</td><td class="status">Match</td><td><span class="box" aria-hidden="true">&nbsp;</span></td></tr>
+<tr><td class="num">6</td><td class="num">6</td><td class="num">6</td><td class="num">5</td><td class="status">Match</td><td><span class="box" aria-hidden="true">&nbsp;</span></td></tr>
+<tr><td class="num">8</td><td class="num">8</td><td class="num">8</td><td class="num">7</td><td class="status">Match</td><td><span class="box" aria-hidden="true">&nbsp;</span></td></tr></tbody></table>
+<footer><p>Tick each box after manual review. Print approval requires a separate check of a physical sample.</p>
+<p class="notes">Corrections</p></footer></article></body></html>
