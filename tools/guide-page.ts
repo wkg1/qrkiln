@@ -13,6 +13,7 @@ export function guide(lang:Language,version:string){
   const price=reviewPrice(order,12)!
   const orderShipping=cents(order.proof.shipping)
   const zh=lang==='zh', t=(a:string,b:string)=>zh?a:b
+  const press='../press.html?lang='+lang+'&amp;from=workshop'
   const studio=(name:string)=>'../studio.html?template='+name+'&amp;lang='+lang+'&amp;from=workshop'
   const title=t('一次排好 12 张二维码桌牌，附 3MF、激光 SVG 和校样','3D print 12 QR table tags from a CSV, with 3MF, laser SVG and proofs')
   const summary=t('打开真实尺寸的 3D 打印和激光雕刻样品，修改访客 Wi-Fi 牌或库存标签。免费离线制作，附切片回读对照。','Try free, editable QR keychains, a guest Wi-Fi sign and a 20-label laser sheet. Compare two real plate layouts and inspect sliced QR paths locally.')
@@ -40,7 +41,7 @@ export function guide(lang:Language,version:string){
 </head>
 <body>
 <header><div class="wrap"><a href="${studio('tables')}" class="brand"><img width="36" height="36" alt="" src="icon.svg">QRKiln</a>
-  <nav><a class="laser-nav" href="${t('jig-zh.html','jig.html')}">${t('激光夹具','Laser jig')}</a><a href="#pricing">${t('试算报价','Estimate')}</a><a href="#more">${t('更多样品','More templates')}</a><a href="${t('index.html','zh.html')}" lang="${t('en','zh-CN')}">${t('English','简体中文')}</a>
+  <nav><a class="press-nav" href="#book">${t('图书印刷','Books')}</a><a class="laser-nav" href="${t('jig-zh.html','jig.html')}">${t('激光夹具','Laser jig')}</a><a href="#pricing">${t('试算报价','Estimate')}</a><a href="#more">${t('更多样品','More templates')}</a><a href="${t('index.html','zh.html')}" lang="${t('en','zh-CN')}">${t('English','简体中文')}</a>
     <a class="compact" href="${release}">${t('下载','Download')} ${arrow}</a></nav>
 </div></header>
 <main>
@@ -129,6 +130,17 @@ export function guide(lang:Language,version:string){
         <a class="under" href="${studio('guest')}">${t('打开示例网络','Open sample network')} →</a>
       </article>
     </div>
+  </section>
+  <section class="wrap paper press-job" id="book">
+    <div class="copy">
+      <p class="kicker">05 &nbsp; / &nbsp; QRKILN PRESS</p>
+      <h2>${t('一本书，60 个二维码','One book, 60 QR codes')}</h2>
+      <p>${t('一行对应一章。印刷版工作台会核对每份 SVG 和 PNG，再打包链接索引、实尺寸校样、扫码报告与空白核对表。','Give each chapter its own code. Press checks every SVG and PNG against the source table and includes an index, a print proof, a scan report and a manual checklist.')}</p>
+      <p class="note">${t('这是虚构的有声书。程序不打开网址，正式印刷前请核实目标内容并试印。','The listening guide is fictional. Press never visits the links. Check each destination and scan a printed sample.')}</p>
+      <div class="buttons"><a class="primary" href="${press}">${t('编辑图书示例','Edit the book sample')} →</a>
+        <a href="press-proof.pdf" class="under">${t('看校样 PDF','Proof PDF')} ${arrow}</a></div>
+    </div>
+    <a class="press-pic" href="${press}"><img src="press-book.jpg" loading="lazy" width="1280" height="1032" alt="${t('有声书示意图，灯塔插画与首章二维码','A lighthouse illustration facing a chapter title and its QR code')}"></a>
   </section>
 </main>
 <footer><div class="wrap"><div><h2>${t('用码窑完成了一单？','Did QRKiln help ship an order?')}</h2>

@@ -42,7 +42,11 @@ test('the local field guide has working relative resources and no printer code o
   {skip:!existsSync(guideName)},()=>{
   const files=unzipSync(readFileSync(guideName))
   const text=(name:string)=>new TextDecoder().decode(files[name])
-  assert.equal(Object.keys(files).length,50)
+  assert.equal(Object.keys(files).length,55)
+  assert.equal(text('press.html'),readFileSync('release/QRKiln-'+version+'-press.html','utf8'))
+  for(const [target,source] of [['press-book.jpg','book.jpg'],['press-proof.pdf','proof.pdf'],['chapters.csv','chapters.csv'],['chapters-zh.csv','chapters-zh.csv']]){
+    assert.equal(Buffer.compare(files['workshop/'+target],readFileSync('examples/press/'+source)),0)
+  }
   for(const name of Object.keys(files)){
     assert.match(name,/^(?:workshop\/(?:jig\/(?:tray\/)?)?)?[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/)
     assert.doesNotMatch(name,/\.(?:g|gcode|bgcode|gco|exe|bat|cmd)$/i)
@@ -65,6 +69,7 @@ test('the local field guide has working relative resources and no printer code o
       assert.ok(html.includes('id="p3" checked'))
       continue
     }
+    assert.ok(html.includes('../press.html?lang='+(name.endsWith('zh.html')?'zh':'en')+'&amp;from=workshop'))
     assert.ok(html.includes(name.endsWith('zh.html')?'CNY 84.80':'USD 41.76'))
     for(const preset of ['tables','guest','inventory','estimate']) assert.ok(html.includes('template='+preset))
     assert.ok(html.includes('id="w48"')&&html.includes('id="w47" checked'))
@@ -74,7 +79,9 @@ test('the local field guide has working relative resources and no printer code o
   assert.equal(cut.match(/fill="#000000"/g)?.length,20)
   assert.doesNotMatch(cut,/<(?:text|script|image)\b/i)
   const sums=readFileSync('release/SHA256SUMS.txt','utf8').trim().split('\n')
-  assert.equal(sums.length,6)
+  const expected=['offline.html','press.html','press-60.zip','samples.zip','12-tables.zip','workshop.zip','laser-jig.zip']
+    .map(suffix=>'QRKiln-'+version+'-'+suffix).concat('qrkiln-cli-'+version+'.tgz')
+  assert.deepEqual(sums.map(s=>s.split('  ')[1]).sort(),expected.sort())
   for(const line of sums){
     const [hash,filename]=line.split('  ')
     assert.ok(filename.includes(version)&&/^[a-zA-Z0-9_.-]+$/.test(filename))
@@ -102,5 +109,31 @@ test('the laser kit contains a licensed offline sorting tray and black-only fixe
   }
   for(const name of ['tray/tray.scad','tray/tray.stl','tray/tray.png','checklist-zh.pdf','checklist-en.pdf']){
     assert.ok(kit[name].byteLength>2000)
+  }
+})
+const pressName='release/QRKiln-'+version+'-press.html'
+test('Press ships a single offline HTML with fonts, license, local processing and a complete sample',{skip:!existsSync(pressName)},()=>{
+  const html=readFileSync(pressName,'utf8')
+  assert.equal(html,readFileSync('dist/press.html','utf8'))
+  assert.match(html,/connect-src 'none'/)
+  assert.doesNotMatch(html,/<(?:script|img|iframe|audio|video)\b[^>]*\ssrc=|<link[^>]+rel="(?:stylesheet|preload|modulepreload)"/i)
+  const js=html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1]
+  const css=html.match(/<style>([\s\S]*?)<\/style>/)?.[1]
+  assert.ok(js&&css)
+  assert.doesNotMatch(css,/url\((?!['"]?data:)/)
+  assert.equal(css.match(/data:font\/woff2/g)?.length,3)
+  assert.ok(html.includes('@fontsource-variable/newsreader')&&html.includes('SIL OPEN FONT LICENSE'))
+  const syntax=spawnSync(process.execPath,['--check','--input-type=module'],{input:js,encoding:'utf8'})
+  assert.equal(syntax.status,0,syntax.stderr.slice(-400))
+  const example='release/QRKiln-'+version+'-press-60.zip'
+  const files=unzipSync(readFileSync(example))
+  assert.equal(Object.keys(files).length,125)
+  assert.equal(Buffer.compare(readFileSync(example),readFileSync('examples/press/press-60.zip')),0)
+  for(const name of ['index.csv','report.csv','proof.pdf']){
+    assert.equal(Buffer.compare(files[name],readFileSync('examples/press/'+name)),0)
+  }
+  const digest=readFileSync('release/SHA256SUMS.txt','utf8')
+  for(const path of [pressName,example,guideName]){
+    assert.ok(digest.includes(createHash('sha256').update(readFileSync(path)).digest('hex')+'  '+path.slice('release/'.length)))
   }
 })

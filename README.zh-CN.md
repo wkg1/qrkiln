@@ -21,6 +21,14 @@
 
 离线使用时下载[发布页](https://github.com/wkg1/qrkiln/releases/latest)的 **workshop.zip**。完整解压后打开 `workshop/zh.html`，可以对比两种尺寸的排版，并用示例内容改做餐厅桌牌、20 件激光库存标签或访客 Wi-Fi 拱牌。压缩包已含完整离线工作台。
 
+## 为一本书制作整套二维码
+
+[![有声书章节二维码与灯塔插画排版样稿](examples/press/book.jpg)](https://qrkiln.deed.page/press.html?lang=zh)
+
+[试排 60 章](https://qrkiln.deed.page/press.html?lang=zh) · [图书印刷指南](examples/press#中文使用指南) · [看实尺寸校样](examples/press/proof.pdf) · [命令行](docs/press-cli.md)
+
+**QRKiln Press** 是配套的独立工具。下载发行版中以 **-press.html** 结尾的单文件，即可断网制作每章的 SVG 和 PNG，自动核对成品，再交付网址索引、实尺寸 PDF、扫码报告和空白复核表。程序不会打开客户网址。索引包含完整链接，转交前请确认接收人。请按最终尺寸试印，实际扫码并核对目的页。
+
 ## 做一批餐厅桌牌
 
 [原始表格](public/tables.csv) · [旋转查看首件 STL](examples/table-01.stl) · [中文校样单](examples/sample-proof-zh.pdf) · [实尺寸纸样](examples/actual-size.pdf)

@@ -136,3 +136,8 @@ footer .fine{border-top:1px solid #535749;margin-top:3.2rem;padding-top:1.5rem;j
   .jig-deck .selector label{font-size:.86rem;padding:.56rem .72rem}
   .laser .hero .buttons{gap:1.1rem}
 }
+.press-job{margin-bottom:clamp(3rem,6vw,6rem);background:#e9ebe6}
+.press-job .note{margin-top:1rem}
+.press-pic img{width:100%;height:auto;border-radius:.8rem}
+@media(max-width:900px){nav a[href="#pricing"]{display:none}}
+@media(max-width:760px){.press-job{display:flex;flex-direction:column-reverse;gap:1.65rem}.press-job .buttons{margin-bottom:0}.press-nav{display:none}}

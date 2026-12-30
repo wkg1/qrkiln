@@ -24,6 +24,7 @@ const help = `QRKiln  |  Turn a local CSV or TSV into QR tags
 
   node --import tsx tools/cli.ts FILE --check
   node --import tsx tools/cli.ts FILE --out PATH [options]
+  node --import tsx tools/cli.ts press --help    Numbered QR graphics and press proofs
 
 Use - for piped stdin. Supply 1 to 100 UTF-8 rows, up to 1 MiB total.
 Use a payload column and an optional label column. A header is optional.
@@ -341,7 +342,16 @@ async function run(args: string[]) {
   if (blocked) process.exitCode = 3
 }
 
-run(process.argv.slice(2)).catch(error => {
+async function main() {
+  if(process.argv[2]==='press'){
+    const {pressCommand}=await import('./press-command')
+    process.exitCode=await pressCommand(process.argv.slice(3))
+    return
+  }
+  await run(process.argv.slice(2))
+}
+
+main().catch(error => {
   if (error instanceof JigError) error = new Problem(jigMessage(error, (_, en) => en))
   if (error instanceof BatchError) {
     const location = error.code === 'tooLarge' ? 'Tag ' : 'Input line '

@@ -124,15 +124,22 @@ for(const lang of ['en','zh'] as const)file(lang==='en'?'jig.html':'jig-zh.html'
 
 const offline='release/QRKiln-'+version+'-offline.html'
 archive['studio.html']=readFileSync(offline)
+archive['press.html']=readFileSync('dist/press.html')
+from('press-book.jpg','examples/press/book.jpg')
+from('press-proof.pdf','examples/press/proof.pdf')
+from('chapters.csv','examples/press/chapters.csv')
+from('chapters-zh.csv','examples/press/chapters-zh.csv')
 copyFileSync(offline,'dist/studio.html')
 archive['START.txt']=strToU8([
   'QRKiln '+version+'  /  MIT','',
   'Unzip the complete folder. Open workshop/index.html for the guided samples, or studio.html for the editor.',
+  'For publishing, open press.html. Sample chapters link to fictional recordings. Check real destinations manually.',
   'For fixed slots, open workshop/jig.html. The optional 3D printed tray is for desktop sorting only.',
   'Everything needed to make a tag is included. The GitHub and support links need an internet connection.',
   'The sample data and quotes are fictional. Use the PrusaSlicer variant with PrusaSlicer and inspect each part.',
   'Check the 20 mm paper scale. Print one sample and scan it before making the rest.','',
   '请完整解压，再用浏览器打开 workshop/zh.html 查看中文样品册，或打开 studio.html 开始制作。',
+  '图书二维码请打开 press.html。示例章节网址为虚构内容。正式链接须人工核对实际目的页。',
   '固定夹具示例请打开 workshop/jig-zh.html。随附的分拣盘仅供桌面包装，不可放入激光设备。',
   '制作与导出可以离线使用。访问项目仓库和自愿赞助页面需要联网。示例内容与报价均为虚构。',
   '使用 PrusaSlicer 请选择专用 3MF 并检查分色。纸样按 100% 打印，测量 20 毫米标尺。先试打一件并扫码。',

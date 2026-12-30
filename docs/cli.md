@@ -2,6 +2,8 @@
 
 Check a whole customer list before you cut or print. The CLI runs on your own machine, uses the same outlines and file writers as the [studio](https://github.com/wkg1/qrkiln/releases/latest), and works without a browser or a local server.
 
+For numbered book artwork, use the separate [Press command](press-cli.md). It creates an SVG and PNG for each URL, a proof PDF and an index. It never visits the links.
+
 ## Try a twelve-table order
 
 Use Node 24 and npm from the repository root. Install the locked dependencies once with `npm ci`, including development dependencies. After installation the commands run offline.
