@@ -14,6 +14,7 @@ import type {Single,Multiple} from './inputs'
 import {StylePick,Finish,Advisory} from './design'
 import {PlateDialog} from './plateDialog'
 import {ExportDialog} from './exportDialog'
+import {template} from './templates'
 import './style.css'
 
 function Guide(){
@@ -23,7 +24,7 @@ function Guide(){
     <section><h3><ScanLine/>{t('先核对扫码结果','Scan before production')}</h3>
       <p>{t('切换到平面图，用手机核对实际内容。保留二维码四周的留白，使用浅色底和深色图案。预检只验证图案能否还原内容，不会访问链接。','Switch to 2D and scan with your phone. Keep the clear border, a light base and a dark pattern. The check compares the encoded data locally. It never opens the link.')}</p></section>
     <section><h3><Printer/>{t('先试打一件','Print one sample first')}</h3>
-      <p>{t('多色设备选 3MF，核对底板与凸起的材料。普通设备选 STL，按底板厚度设置换色。建议让每个码点至少有两道喷嘴宽，检查切片预览中的细小笔画。','Use 3MF for a two-material build. Check both part assignments. For a single extruder, use STL and change filament above the base. Aim for two nozzle widths per module and inspect fine text in the slicer.')}</p>
+      <p>{t('单喷头选单体 STL，在底板完成后换色。导出 3MF 时，PrusaSlicer 用户请选择对应选项。检查两部分的材料和位置，确保凸起在底板上。建议让每个码点至少有两道喷嘴宽，检查切片预览中的细小笔画。','For a single extruder, use STL and change filament above the base. For two-material prints, select Standard 3MF or PrusaSlicer. Check both assignments and make sure the relief stays above its base. Aim for two nozzle widths per module and inspect fine text in the slicer.')}</p>
       <p>{t('激光用 SVG 的黑色区域用于雕刻，红线用于切割。纸样选 PDF，关闭自动缩放，核对底部 20 mm 标尺。','In Cut SVG, engrave black and cut red. For a paper proof, print the PDF at 100% and measure its 20 mm scale.')}</p></section>
     <section><h3><FileSpreadsheet/>{t('从一件做到一百件','From one to a hundred')}</h3>
       <p>{t('导入 UTF-8 CSV、粘贴表格或按 {n} 连续编号。每行一件，可使用「链接,标签」表头。批量 3MF 和激光 SVG 自动分版，附带位置表。PNG、彩色 SVG 和 STL 以原始行序编号。','Import UTF-8 CSV, paste columns, or use {n} for a sequence. Use one tag per row with the header url,label. Batch 3MF and Cut SVG include a plate map. PNG, color SVG and STL files use row numbers.')}</p></section>
@@ -40,10 +41,11 @@ const batchStart=()=>({...groupExample})
 const settingsStart=()=>({...defaults})
 function Studio({lang,toggle}:{lang:Language,toggle:()=>void}){
   const t=useCopy()
-  const [many,batch]=useState(false)
-  const [single,one]=useState<Single>(singleStart)
-  const [multi,multiple]=useState<Multiple>(batchStart)
-  const [settings,set]=useState<Settings>(settingsStart)
+  const [start]=useState(()=>template(new URLSearchParams(location.search).get('template')))
+  const [many,batch]=useState(start.many)
+  const [single,one]=useState<Single>(start.single)
+  const [multi,multiple]=useState<Multiple>(start.multi)
+  const [settings,set]=useState<Settings>(start.settings)
   const [position,select]=useState(0),[dialog,show]=useState<Panel>(null)
   const [scan,verify]=useState<{plan:Plan,ok:boolean}|null>(null)
   const [plate,setPlate]=useState(220)
@@ -129,7 +131,7 @@ function Studio({lang,toggle}:{lang:Language,toggle:()=>void}){
       </section>
     </main>
     {dialog==='plates'&&p&&<PlateDialog plate={plate} setPlate={setPlate} settings={settings} jobs={jobs} close={close} select={select} resize={width=>patch({width})} send={()=>show('export')}/>}
-    {dialog==='export'&&p&&<ExportDialog plate={plate} setPlate={setPlate} jobs={jobs} settings={settings} close={close} support={()=>show('support')}/>}
+    {dialog==='export'&&p&&<ExportDialog plan={p} index={index} plate={plate} setPlate={setPlate} jobs={jobs} settings={settings} close={close} support={()=>show('support')}/>}
     {dialog==='guide'&&<Modal title={t('使用指南','Maker guide')} size="wide" close={close}><Guide/></Modal>}
     {dialog==='support'&&<Modal title={t('支持 QRKiln','Support QRKiln')} close={close}><SupportBox/></Modal>}
     {dialog==='reset'&&<Modal title={t('恢复示例','Restore example')} close={close}><p class="format-tip">{t('当前模式的内容和设计参数会替换成示例。','This replaces the current mode’s content and design settings with the example.')}</p>

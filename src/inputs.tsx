@@ -65,6 +65,7 @@ export function SingleInput({value:v,patch}:InputProps<Single>){
           <label><input type="checkbox" checked={v.open} onChange={e=>patch({open:e.currentTarget.checked,password:''})}/>{t('开放网络','Open network')}</label>
           <label><input type="checkbox" checked={v.hidden} onChange={e=>patch({hidden:e.currentTarget.checked})}/>{t('隐藏网络','Hidden SSID')}</label>
         </div>
+        {(v.network==='Example Guest'||v.password==='example-only')&&<p class="note"><Info/><span>{t('示例网络，请替换网络名称和密码。','Demo network. Replace the name and password.')}</span></p>}
         <p class="note"><LockKeyhole/><span>{t('仅在本机生成。拿到二维码的人可以读出网络信息，请使用访客网络。','Generated locally. Anyone with the code can recover the network details. Use a guest network.')}</span></p>
       </div>}
     <div class="caption-field">
