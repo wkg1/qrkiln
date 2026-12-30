@@ -1,4 +1,4 @@
-<a href="https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/2662f40556275003c0b00932d546f5b2e622c9c4/demo.html">
+<a href="https://qrkiln.deed.page/">
   <picture>
     <source media="(prefers-reduced-motion: no-preference)" srcset="docs/demo-en.webp" type="image/webp">
     <img src="public/share.png" alt="Turn one CSV into 12 QR tags, compare the number of plates and scan the sliced paths before printing. Try QRKiln." width="100%">
@@ -7,11 +7,17 @@
 
 # QRKiln
 
-[Try the demo](https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/2662f40556275003c0b00932d546f5b2e622c9c4/demo.html) · [Download the offline studio](https://github.com/wkg1/qrkiln/releases/latest) · [See a finished order](examples) · [Command line](docs/cli.md) · [简体中文](README.zh-CN.md) · [Fund the project](https://app.royalty.dev/wkg1/qrkiln)
+[Edit 12 table tags](https://qrkiln.deed.page/studio.html?template=tables&lang=en&from=workshop) · [Download the offline studio](https://github.com/wkg1/qrkiln/releases/latest) · [See a finished order](examples) · [Command line](docs/cli.md) · [简体中文](README.zh-CN.md) · [Fund the project](https://app.royalty.dev/wkg1/qrkiln)
 
 Turn a list of table links, inventory IDs or guest network details into finished QR tags. Get two-color **3MF** plates, watertight **STL** solids, outlined **SVG** files, transparent **PNG** proofs or actual-size **PDF** sheets. The whole job runs in your browser.
 
-Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkiln/releases/latest) and open it in a modern browser. The studio includes fonts, geometry tools and a QR decoder. Non-Latin lettering uses available system fonts. The [public preview](https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/2662f40556275003c0b00932d546f5b2e622c9c4/demo.html) uses GitHub HTML Preview. Use sample data only. For customer jobs or Wi-Fi settings, work in the standalone file. [LiveCodes](https://livecodes.io/?mode=result&raw=html&x=https://cdn.jsdelivr.net/gh/wkg1/qrkiln@bcebb50f09fb5d059d519f96b2f4db582c01b972/studio.html) offers another demo if needed, though that sandbox can block downloads.
+Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkiln/releases/latest) and open it in a modern browser. The studio includes fonts, geometry tools and a QR decoder. Non-Latin lettering uses available system fonts. Use only sample data in the [online demo](https://qrkiln.deed.page/studio.html?template=tables&lang=en&from=workshop), hosted by [deed.page](https://deed.page/privacy). Use the standalone file for customer jobs and Wi-Fi credentials.
+
+**Start with a sample job**
+
+- [Fit 12 table tags on one 220 mm plate](https://qrkiln.deed.page/). Switch widths and compare the top layer after slicing.
+- [Fit 20 inventory labels in a nine-slot jig](https://qrkiln.deed.page/jig.html). See which slots stay empty, download the SVGs or edit the layout.
+- [Estimate a 12-piece order](https://qrkiln.deed.page/studio.html?template=estimate&lang=en&from=workshop). Adjust sample material and machine rates before exporting a customer proof.
 
 For the complete set of examples, get the **workshop.zip** from [Releases](https://github.com/wkg1/qrkiln/releases/latest). Extract it and open `workshop/index.html`. Switch between 47 and 48 mm to see the actual plate count. Try the editable 12-table order, a 20-bin laser sheet or a guest Wi-Fi arch. The archive includes the studio and works offline.
 

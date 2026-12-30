@@ -1,4 +1,4 @@
-<a href="https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/2662f40556275003c0b00932d546f5b2e622c9c4/demo.html">
+<a href="https://qrkiln.deed.page/zh.html">
   <picture>
     <source media="(prefers-reduced-motion: no-preference)" srcset="docs/demo-zh.webp" type="image/webp">
     <img src="public/share.png" alt="用一张表做出 12 个二维码桌牌，比较排版和切片结果。点击试用。" width="100%">
@@ -7,13 +7,19 @@
 
 # QRKiln 码窑
 
-[在线试用](https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/2662f40556275003c0b00932d546f5b2e622c9c4/demo.html) · [下载离线工作台及样品](https://github.com/wkg1/qrkiln/releases/latest) · [看整套示例订单](examples) · [命令行](docs/cli.md) · [English](README.md) · [赞助项目](https://app.royalty.dev/wkg1/qrkiln)
+[在线编辑 12 件桌牌](https://qrkiln.deed.page/studio.html?template=tables&lang=zh&from=workshop) · [下载离线工作台及样品](https://github.com/wkg1/qrkiln/releases/latest) · [看整套示例订单](examples) · [命令行](docs/cli.md) · [English](README.md) · [赞助项目](https://app.royalty.dev/wkg1/qrkiln)
 
 输入一个链接，或粘贴一整张表，生成能交给 3D 打印机、激光切割机或印刷店的二维码牌。支持钥匙牌、方牌、拱牌和圆牌。每批最多 100 件。
 
-在线试用由第三方 GitHub HTML Preview 加载，请只用示例数据。处理客户资料和真实 Wi-Fi 信息请用离线版。另有 [LiveCodes 备用演示](https://livecodes.io/?mode=result&raw=html&x=https://cdn.jsdelivr.net/gh/wkg1/qrkiln@bcebb50f09fb5d059d519f96b2f4db582c01b972/studio.html)，部分浏览器会限制沙盒下载。
+[在线工作台](https://qrkiln.deed.page/studio.html?template=tables&lang=zh&from=workshop)由第三方 [deed.page](https://deed.page/privacy) 托管，请只用示例数据。处理客户资料和真实 Wi-Fi 信息请用离线版。
 
-首次体验推荐下载[发布页](https://github.com/wkg1/qrkiln/releases/latest)的 **workshop.zip**。完整解压后打开 `workshop/zh.html`，可以对比两种尺寸的排版，并用示例内容改做餐厅桌牌、20 件激光库存标签或访客 Wi-Fi 拱牌。压缩包已含完整离线工作台。
+**先挑一份样单**
+
+- [12 个桌号放上 220 毫米平台](https://qrkiln.deed.page/zh.html)。切换牌宽看排版，再比较切片后的顶层扫码效果。
+- [用九宫格夹具做 20 件库存牌](https://qrkiln.deed.page/jig-zh.html)。查看每次装料的空槽，下载雕刻图，或直接修改夹具参数。
+- [试算 12 件的报价](https://qrkiln.deed.page/studio.html?template=estimate&lang=zh&from=workshop)。调整模拟材料和机时费率，再导出给客户核对的校样单。
+
+离线使用时下载[发布页](https://github.com/wkg1/qrkiln/releases/latest)的 **workshop.zip**。完整解压后打开 `workshop/zh.html`，可以对比两种尺寸的排版，并用示例内容改做餐厅桌牌、20 件激光库存标签或访客 Wi-Fi 拱牌。压缩包已含完整离线工作台。
 
 ## 做一批餐厅桌牌
 

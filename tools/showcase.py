@@ -71,6 +71,17 @@ studio=studio.replace('https://wkg1.github.io/qrkiln/',public+'studio.html')
 studio=studio.replace('</style>','\n@media(min-width:921px){.work{height:calc(100dvh - var(--header) - 84px)}}body{padding-bottom:48px}\n</style>',1)
 assert 'noindex' in studio and 'Third-party preview' in studio and 'SIL OPEN FONT LICENSE' in studio
 assets['studio.html']=studio.encode()
+# The unchanged offline module links from Help to ./workshop/{index,zh}.html.
+# Keep those routes usable on a host serving the guides at the site root.
+aliases=[]
+for page in ('index.html','zh.html'):
+    assert './workshop/'+page in studio
+    alias='workshop/'+page
+    html=assets[page].decode()
+    html=re.sub(r'\b(src|href)="(?!https:|#)([^"]+)"',r'\1="../\2"',html)
+    html=html.replace('<head>','<head>\n  <meta name="robots" content="noindex">')
+    assets[alias]=html.encode()
+    aliases.append(alias)
 assets['workshop.css']+=b'\nfooter .hosted{margin-top:2.5rem;font:500 .86rem/1.6 var(--mono)}footer .hosted a{text-decoration:underline}footer{padding-bottom:4.4rem}\n'
 assets['robots.txt']=('User-agent: *\nAllow: /\nSitemap: '+public+'sitemap.xml\n').encode()
 sitemap=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
@@ -93,9 +104,9 @@ assets['llms.txt']=('\n'.join([
    '- [Offline CLI]('+repo+'/blob/main/docs/cli.md)',
    ''
 ])).encode()
-for name in documents:
+for name in documents+aliases:
     html=assets[name].decode()
-    assert 'wkg1.github.io' not in html and 'noindex' not in html
+    assert 'wkg1.github.io' not in html and ('noindex' in html)==(name in aliases)
     for raw in re.findall(r'\b(?:src|href)="([^"]+)"',html):
         url=urlparse(urljoin(public+name,unescape(raw)))
         assert url.scheme=='https'
