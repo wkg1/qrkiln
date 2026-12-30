@@ -1,21 +1,29 @@
-import {useRef,useState} from 'preact/hooks'
-import {Check,Layers3,Box,FileImage,Image,Scissors,Printer,Download,TriangleAlert,Heart,LoaderCircle,CircleCheckBig} from 'lucide-preact'
+import {useContext,useRef,useState} from 'preact/hooks'
+import {Check,Layers3,Box,FileImage,Image,Scissors,Printer,Download,TriangleAlert,Heart,LoaderCircle,CircleCheckBig,ClipboardList,Camera} from 'lucide-preact'
 import type {Plan,Job,Settings} from './types'
 import {diagnose,makePlan} from './plan'
 import {lettering} from './lettering'
 import {readBack} from './check'
 import {buildFile,formats,saveFile} from './output'
 import type {ExportFile,Format,Paper} from './output'
-import {explain,useCopy,mm} from './locale'
+import {Locale,explain,useCopy,mm} from './locale'
 import type {PlateProps} from './plateDialog'
 import {beds} from './plates'
 import {Modal} from './ui'
+import {photoFile,toQuote,ProofFields,PhotoFields} from './merchant'
+import type {ProofForm,PhotoOptions} from './merchant'
+import {proofSheet} from './proof'
+import type {Slicer} from './print'
 
 const symbols={ '3mf':Layers3,stl:Box,svg:FileImage,cut:Scissors,png:Image,pdf:Printer }
 const pause=()=>new Promise<void>(done=>setTimeout(done,0))
-export function ExportDialog({jobs,settings,close,support,plate,setPlate}:PlateProps & {jobs:Job[],settings:Settings,close:()=>void,support:()=>void}){
+export function ExportDialog({jobs,settings,close,support,plate,setPlate,index,plan}:PlateProps & {jobs:Job[],settings:Settings,index:number,plan:Plan,close:()=>void,support:()=>void}){
   const t=useCopy()
-  const [format,setFormat]=useState<Format>('3mf')
+  const lang=useContext(Locale)
+  const [format,setFormat]=useState<Format|'proof'|'mock'>(jobs.length===1?'stl':'3mf')
+  const [draft,edit]=useState<ProofForm>({shop:'',reference:'',currency:lang==='zh'?'CNY':'USD',showPrice:false,unit:'',shipping:''})
+  const [photo,setPhoto]=useState<PhotoOptions>({surface:'light',ring:true})
+  const [slicer,setSlicer]=useState<Slicer>('core')
   const [paper,setPaper]=useState<Paper>('a4')
 
   const [phase,setPhase]=useState<'check'|'build'|'idle'>('idle')
@@ -23,13 +31,15 @@ export function ExportDialog({jobs,settings,close,support,plate,setPlate}:PlateP
   const [file,setFile]=useState<ExportFile|null>(null)
   const [warning,setWarning]=useState('')
   const cache=useRef<Plan[]|null>(null),stop=useRef(false)
-  const titles={'3mf':'3MF',stl:'STL',svg:'SVG',cut:t('激光 SVG','Cut SVG'),png:'PNG',pdf:'PDF'}
+  const titles={'3mf':'3MF',stl:'STL',svg:'SVG',cut:t('激光 SVG','Cut SVG'),png:'PNG',pdf:'PDF',proof:t('校样 PDF','Proof PDF'),mock:'PNG'}
   const subtitles={
     '3mf':t('双材质','Two materials'),stl:t('单一实体','One solid'),svg:t('矢量图','Vector art'),
     cut:t('分色轮廓','Laser layers'),png:t('透明背景','Transparent'),pdf:t('实尺寸排版','Print sheet')
   }
   const hints={
-    '3mf':t('每件包含底板和凸起两个实体。导入切片软件后，请核对耗材槽位。','Each tag has two parts for base and relief. Check the filament assignments in your slicer.'),
+    proof:t('校样单按序列出每件图案和尺寸，供客户核对。请仅与有权读取这些码的人分享。','A customer proof with numbered designs and dimensions. Share only with people who may read the codes.'),
+    mock:t('只导出当前一件的 2000 × 2000 像素渲染图，便于展示设计。','A 2,000 × 2,000 px product rendering of the current tag only.'),
+    '3mf':(slicer==='core'?t('PrusaSlicer 用户请选专用格式。','For PrusaSlicer, use the dedicated option. '):t('底板为耗材 1，凸起为耗材 2。','Base uses slot 1, relief uses slot 2. '))+t('底板和凸起须对齐，分别指定耗材。确认凸起从 '+mm(settings.base)+' mm 开始，切片总高 '+mm(settings.base+settings.relief)+' mm。两部分同时落到平台时请改用 STL。','Assign filaments and check that the relief starts above '+mm(settings.base)+' mm and reaches '+mm(settings.base+settings.relief)+' mm. If both parts drop to the bed, use STL.'),
     stl:t('单体模型不含颜色。用单喷头打印时，在 '+mm(settings.base)+' mm 底板完成后切换深色耗材。','STL carries no color. Swap to dark filament immediately after the '+mm(settings.base)+' mm base.'),
     svg:t('成品矢量图，单位为毫米。所有文字都已转为轮廓。','Millimeter-scale vector art with all lettering converted to paths.'),
     cut:t('黑色填充用于雕刻，红线用于切割。导入后请设置工艺并检查切割顺序。','Engrave the black fill and cut the red outlines. Set the process and order in your software.'),
@@ -38,9 +48,9 @@ export function ExportDialog({jobs,settings,close,support,plate,setPlate}:PlateP
   }
   const batch=jobs.length>1
   const busy=phase!=='idle'
-  const count=jobs.length
+  const count=format==='mock'?1:jobs.length
   const plated=batch&&(format==='3mf'||format==='cut')
-  const zip=batch&&format!=='pdf'
+  const zip=batch&&format!=='pdf'&&format!=='proof'&&format!=='mock'
   function cancel(){stop.current=true}
   async function generate(){
     if(busy)return
@@ -48,6 +58,14 @@ export function ExportDialog({jobs,settings,close,support,plate,setPlate}:PlateP
     setFailed('');setPct(0)
     let row=0
     try{
+      if(format==='proof')toQuote(draft,lang)
+      if(format==='mock'){
+        setPhase('build');await pause()
+        if(stop.current)return
+        const mock=await photoFile(plan,photo,index)
+        if(!stop.current){saveFile(mock);setFile(mock)}
+        return
+      }
       if(!cache.current){
         setPhase('check')
         const plans:Plan[]=[],bad:number[]=[],risk:number[]=[]
@@ -74,7 +92,9 @@ export function ExportDialog({jobs,settings,close,support,plate,setPlate}:PlateP
       setPhase('build');setPct(0)
       await pause()
       if(stop.current)return
-      const result=await buildFile(cache.current,{format,paper,plate},(done,total)=>{
+      const result:ExportFile=format==='proof'?
+        {name:'qrkiln-proof.pdf',mime:'application/pdf',data:proofSheet(cache.current,toQuote(draft,lang))}:
+        await buildFile(cache.current,{format,paper,plate,slicer},(done,total)=>{
         if(stop.current)throw Error('Canceled')
         setPct(Math.floor(100*done/total))
       })
@@ -88,7 +108,7 @@ export function ExportDialog({jobs,settings,close,support,plate,setPlate}:PlateP
     {file?<div class="done">
       <span class="success-icon"><CircleCheckBig size={36}/></span>
       <h3>{file.name}</h3>
-      <p>{count} {t('件','tag'+(batch?'s':''))} · {file.data.byteLength>1048576?(file.data.byteLength/1048576).toFixed(1)+' MB':Math.ceil(file.data.byteLength/1024)+' KB'}</p>
+      <p>{count} {t('件',count===1?'tag':'tags')} · {file.data.byteLength>1048576?(file.data.byteLength/1048576).toFixed(1)+' MB':Math.ceil(file.data.byteLength/1024)+' KB'}</p>
       <button class="text-btn" onClick={()=>saveFile(file)}><Download/>{t('再次下载','Download again')}</button>
       <div class="tip-card">
         <h3>{t('帮你省下了建模时间？','Saved a bit of workshop time?')}</h3>
@@ -105,20 +125,30 @@ export function ExportDialog({jobs,settings,close,support,plate,setPlate}:PlateP
           </button>
         })}
       </div>
+      <div class="extras">
+        <button disabled={busy} aria-pressed={format==='proof'} onClick={()=>{setFormat('proof');setFailed('')}}><ClipboardList/>{t('客户校样单','Customer proof')}</button>
+        <button disabled={busy} aria-pressed={format==='mock'} onClick={()=>{setFormat('mock');setFailed('')}}><Camera/>{t('商品效果图','Product render')}</button>
+      </div>
+      {format==='proof'&&<ProofFields data={draft} set={v=>{edit(v);setFailed('')}} count={count} locked={busy}/>}
+      {format==='mock'&&<PhotoFields plan={plan} photo={photo} set={setPhoto} locked={busy}/>}
+      {format==='3mf'&&<div class="switch slicers" role="group" aria-label={t('切片软件','Slicer')}>
+        <button disabled={busy} aria-pressed={slicer==='core'} onClick={()=>setSlicer('core')}>{t('通用 3MF','Standard 3MF')}</button>
+        <button disabled={busy} aria-pressed={slicer==='prusa'} onClick={()=>setSlicer('prusa')}>PrusaSlicer</button>
+      </div>}
       {plated&&<div class="row pack"><b>{t('方形平台','Square bed')}</b>
         <div class="switch">{beds.map(n=><button key={n} aria-pressed={n===plate} onClick={()=>{setPlate(n);setFailed('')}} disabled={busy}>{n}</button>)}</div><span>mm</span>
       </div>}
       {format==='pdf'&&<div class="row pack"><b>{t('纸张','Paper')}</b>
         <div class="switch">{(['a4','letter'] as const).map(k=><button key={k} aria-pressed={k===paper} onClick={()=>{setPaper(k);setFailed('')}} disabled={busy}>{k==='a4'?'A4':'US Letter'}</button>)}</div>
       </div>}
-      <p class="format-tip">{hints[format]}{settings.shape==='keytag'?t(' 金属环仅用于展示。',' The metal ring is for preview only.'):''}{plated?t(' 自动分版，间距 3 mm，四周至少留 4 mm。',' Packed with 3 mm gaps and 4 mm margins.'):''}</p>
-      {warning&&<p class="advisory"><TriangleAlert/><span>{warning}</span></p>}
+      <p class="format-tip">{hints[format]}{settings.shape==='keytag'&&format!=='mock'?t(' 金属环仅用于展示。',' The metal ring is for preview only.'):''}{plated?t(' 自动分版，间距 3 mm，四周至少留 4 mm。',' Packed with 3 mm gaps and 4 mm margins.'):''}</p>
+      {warning&&format!=='mock'&&<p class="advisory"><TriangleAlert/><span>{warning}</span></p>}
       {failed&&<p class="error" role="alert">{failed}</p>}
       {busy?<div role="status" class="progress">
-        <div class="row"><LoaderCircle class="spinning"/><span>{phase==='check'?t('逐件回读二维码','Checking every QR code'):t('正在生成文件','Building files')} · {pct}%</span><button class="text-btn" onClick={cancel}>{t('取消','Cancel')}</button></div>
-        <progress max={100} value={pct}/>
+        <div class="row"><LoaderCircle class="spinning"/><span>{phase==='check'?t('逐件回读二维码','Checking every QR code'):t('正在生成文件','Building files')}{pct>0?' · '+pct+'%':''}</span><button class="text-btn" onClick={cancel}>{t('取消','Cancel')}</button></div>
+        <progress max={100} value={pct||undefined}/>
       </div>:
-        <button class="primary wide-btn" onClick={generate}><Download/>{warning?t('仍要下载','Download anyway'):t('下载 ','Download ')+(zip?'ZIP':titles[format])}{batch?' · '+count+t(' 件',' tags'):''}</button>}
+        <button class="primary wide-btn" onClick={generate}><Download/>{warning&&format!=='mock'?t('仍要下载','Download anyway'):t('下载 ','Download ')+(zip?'ZIP':titles[format])}{count>1?' · '+count+t(' 件',' tags'):''}</button>}
     </>}
   </Modal>
 }

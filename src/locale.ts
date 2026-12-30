@@ -38,6 +38,8 @@ export function explain(e:unknown,t:Copy):string {
   }
   if(e instanceof BatchError)return (e.row?t('第 '+e.row+' 行 · ','Row '+e.row+' · '):'')+messages[e.code]
   if(e instanceof PlanError)return messages[e.code]
+  if(e instanceof RangeError&&e.message==='price')return t('请填写有效单价及运费，最多两位小数。','Enter valid prices with up to two decimal places.')
+  if(e instanceof RangeError&&['shop','reference'].includes(e.message))return t('请检查店名或订单编号。','Check the shop name and reference.')
   if(e instanceof RangeError)return t('文件过大，请缩小批量后重试。','This export is too large. Try a smaller batch.')
   return t('无法生成文件，请缩短内容或更换文字后重试。','Could not build the file. Try shorter content or another caption.')
 }
