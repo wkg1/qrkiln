@@ -140,3 +140,44 @@ test('existing files are never overwritten and missing folders are not created',
   invoke(['--out', path('missing/result.3mf')], 1)
   assert.deepEqual(readdirSync(path('.')), [marker + '.3mf'])
 })
+test('G-code review is plate-specific, read-only and excludes file contents', t => {
+  const path = files(t)
+  const slice = path('工作台 ' + marker + '.gcode')
+  writeFileSync(slice, '; ' + marker + '\nG21\nG90\nM83\n;TYPE:Perimeter\n;WIDTH:0.45\n' +
+    'G0 Z2.4\nG0 X10 Y10\nG1 X14 E0.1\nT1\nG0 Z3\nG1 X18 E0.1\nG0 Z3.2\nG1 X20 E0.1\n')
+  const args = ['-', '--check', '--gcode', slice, '--plate', '90', '--plate-index', '2']
+  const result = JSON.parse(invoke(args, 3, two))
+  assert.equal(result.verified, 2)
+  assert.equal(result.written, false)
+  assert.equal(result.slice.review, true)
+  assert.equal(result.slice.heightRisk, true)
+  assert.equal(result.slice.checkTools, false)
+  assert.equal(result.slice.plate, 2)
+  assert.equal(result.slice.plates, 2)
+  assert.deepEqual(result.slice.above, [2])
+  assert.deepEqual(result.slice.noBase, [])
+  assert.deepEqual(result.slice.rows, [{row: 2, match: 'unreadable', top: false, stack: false, tools: [1]}])
+  const shifted = JSON.parse(invoke([...args, '--centered'], 3, two))
+  assert.deepEqual(shifted.slice.noBase, [2])
+  assert.equal(shifted.slice.rows[0].match, 'missing')
+  assert.equal(shifted.slice.reliefTop, null)
+  assert.equal(readdirSync(path('.')).length, 1)
+})
+
+test('invalid G-code options, data and nonexistent plate fail without exporting or leaking values', t => {
+  const path = files(t)
+  const slice = path(marker + '.gcode')
+  const args = ['-', '--check', '--gcode', slice]
+  const out = path('out.3mf')
+  for (const call of [
+    ['-', '--check', '--centered'], ['-', '--check', '--plate-index', '1'],
+    ['-', '--out', out, '--gcode', slice], ['-', '--check', '--gcode', '-'],
+    [...args, '--plate-index', '2'], [...args, '--plate-index', '0'], [...args, '--format', 'pdf'],
+  ]) invoke(call, 2)
+  invoke(args, 1)
+  for (const text of ['; ' + marker, 'G2 X1 Y2\n; ' + marker, 'GCDE\0' + marker]) {
+    writeFileSync(slice, text)
+    invoke(args, 2)
+  }
+  assert.equal(readdirSync(path('.')).length, 1)
+})

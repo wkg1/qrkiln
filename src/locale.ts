@@ -11,7 +11,7 @@ export function useCopy():Copy {
 }
 export const repo='https://github.com/wkg1/qrkiln'
 export const funding='https://app.royalty.dev/wkg1/qrkiln'
-export const appUrl='https://wkg1.github.io/qrkiln/'
+export const appUrl=repo
 export const mm=(v:number)=>String(+v.toFixed(2))
 
 export function explain(e:unknown,t:Copy):string {

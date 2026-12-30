@@ -13,7 +13,7 @@ const folder=process.argv[2]||'release/samples'
 mkdirSync(folder,{recursive:true})
 let i=0
 const rows=[
-  ['https://wkg1.github.io/qrkiln/','STUDIO 08'],
+  ['https://github.com/wkg1/qrkiln','STUDIO 08'],
   ['WIFI:T:WPA;S:Cafe;P:example123;;','Guest Wi-Fi'],
   ['https://example.org/tea/17','茶室 17'],
   ['Box 018','BOX 018']

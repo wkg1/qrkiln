@@ -13,14 +13,17 @@ import {BatchInput,SingleInput,singleJob,batchJobs,example,groupExample} from '.
 import type {Single,Multiple} from './inputs'
 import {StylePick,Finish,Advisory} from './design'
 import {PlateDialog} from './plateDialog'
+import {SliceDialog} from './sliceDialog'
 import {ExportDialog} from './exportDialog'
 import {template} from './templates'
 import './style.css'
 
 function Guide(){
   const t=useCopy()
+  const canVisit=location.hostname==='wkg1.github.io'||(location.pathname.endsWith('/studio.html')&&new URLSearchParams(location.search).get('from')==='workshop')
   return <div class="guide">
     <div class="intro">{t('选好牌型，填入内容。下载前会用独立扫码器检查每件的平面图。','Choose a shape and enter your content. A separate decoder checks each flat design before export.')}</div>
+    {canVisit&&<a class="text-btn" href={t('./workshop/zh.html','./workshop/index.html')} target="_blank" rel="noopener noreferrer"><Layers/>{t('打开桌牌、库存标签和 Wi-Fi 样品册','Browse table, inventory and Wi-Fi templates')}<ExternalLink/></a>}
     <section><h3><ScanLine/>{t('先核对扫码结果','Scan before production')}</h3>
       <p>{t('切换到平面图，用手机核对实际内容。保留二维码四周的留白，使用浅色底和深色图案。预检只验证图案能否还原内容，不会访问链接。','Switch to 2D and scan with your phone. Keep the clear border, a light base and a dark pattern. The check compares the encoded data locally. It never opens the link.')}</p></section>
     <section><h3><Printer/>{t('先试打一件','Print one sample first')}</h3>
@@ -28,6 +31,8 @@ function Guide(){
       <p>{t('激光用 SVG 的黑色区域用于雕刻，红线用于切割。纸样选 PDF，关闭自动缩放，核对底部 20 mm 标尺。','In Cut SVG, engrave black and cut red. For a paper proof, print the PDF at 100% and measure its 20 mm scale.')}</p></section>
     <section><h3><FileSpreadsheet/>{t('从一件做到一百件','From one to a hundred')}</h3>
       <p>{t('导入 UTF-8 CSV、粘贴表格或按 {n} 连续编号。每行一件，可使用「链接,标签」表头。批量 3MF 和激光 SVG 自动分版，附带位置表。PNG、彩色 SVG 和 STL 以原始行序编号。','Import UTF-8 CSV, paste columns, or use {n} for a sequence. Use one tag per row with the header url,label. Batch 3MF and Cut SVG include a plate map. PNG, color SVG and STL files use row numbers.')}</p></section>
+    <section><h3><ScanLine/>{t('切片后再回读','Check the sliced paths')}</h3>
+      <p>{t('在 PrusaSlicer 中保持原位，导出文本 G-code。回到本页，选「切片回读」，核对平台、版号和摆放方式。若只有叠加图可读，可以尝试 0° 填充角度。切片中应保留多层深色凸起。','Keep the original layout in PrusaSlicer and export text G-code. Choose G-code here and match the bed, plate and position. If only the combined layers read back, try a fill angle of 0°. Leave several layers for the dark relief.')}</p></section>
     <section><h3><Wifi/>{t('隐私和使用许可','Privacy and permission')}</h3>
       <p>{t('输入和文件只在本机处理。二维码直接保存你填的内容，任何拿到二维码的人都能读出。请仅分享有权公开的内容。你可以销售用自己内容制作的成品。','Inputs and files are processed on this device. Anyone with a code can read its contents. Only share data you are entitled to share. You may sell pieces you make with your own content.')}</p>
       <a href={repo} class="text-btn" target="_blank" rel="noopener noreferrer"><Code2/>{t('源代码与离线版','Source & offline edition')}<ExternalLink/></a>
@@ -35,7 +40,7 @@ function Guide(){
   </div>
 }
 
-type Panel='guide'|'support'|'export'|'plates'|'reset'|null
+type Panel='guide'|'support'|'export'|'plates'|'slice'|'reset'|null
 const singleStart=()=>({...example})
 const batchStart=()=>({...groupExample})
 const settingsStart=()=>({...defaults})
@@ -49,6 +54,8 @@ function Studio({lang,toggle}:{lang:Language,toggle:()=>void}){
   const [position,select]=useState(0),[dialog,show]=useState<Panel>(null)
   const [scan,verify]=useState<{plan:Plan,ok:boolean}|null>(null)
   const [plate,setPlate]=useState(220)
+  const [sheet,chooseSheet]=useState(0)
+  function openSlice(page=0){chooseSheet(page);show('slice')}
   const fields=useRef<HTMLDivElement>(null)
   const dataset=useMemo(()=>{
     try{return {jobs:many?batchJobs(multi):[singleJob(single)],error:null}}
@@ -96,6 +103,7 @@ function Studio({lang,toggle}:{lang:Language,toggle:()=>void}){
         <nav aria-label={t('制作方式','Studio mode')} class="mode-nav">
           <button aria-pressed={!many} onClick={()=>mode(false)}><QrCode/>{t('单件制作','Single tag')}</button>
           <button aria-pressed={many} onClick={()=>mode(true)}><Layers/>{t('批量制作','Batch')}</button>
+          <button class="check-link" aria-haspopup="dialog" disabled={!p} onClick={()=>openSlice()}><ScanLine/>{t('切片回读','G-code')}</button>
         </nav>
         <div class="top-tools">
           <button class="help" aria-label={t('使用指南','Guide')} onClick={()=>show('guide')}><BookOpen/><span>{t('使用指南','Guide')}</span></button>
@@ -130,8 +138,9 @@ function Studio({lang,toggle}:{lang:Language,toggle:()=>void}){
         </footer>
       </section>
     </main>
-    {dialog==='plates'&&p&&<PlateDialog plate={plate} setPlate={setPlate} settings={settings} jobs={jobs} close={close} select={select} resize={width=>patch({width})} send={()=>show('export')}/>}
-    {dialog==='export'&&p&&<ExportDialog plan={p} index={index} plate={plate} setPlate={setPlate} jobs={jobs} settings={settings} close={close} support={()=>show('support')}/>}
+    {dialog==='slice'&&p&&<SliceDialog plate={plate} settings={settings} jobs={jobs} start={sheet} close={close}/>}
+    {dialog==='plates'&&p&&<PlateDialog inspect={openSlice} plate={plate} setPlate={setPlate} settings={settings} jobs={jobs} close={close} select={select} resize={width=>patch({width})} send={()=>show('export')}/>}
+    {dialog==='export'&&p&&<ExportDialog inspect={openSlice} plan={p} index={index} plate={plate} setPlate={setPlate} jobs={jobs} settings={settings} close={close} support={()=>show('support')}/>}
     {dialog==='guide'&&<Modal title={t('使用指南','Maker guide')} size="wide" close={close}><Guide/></Modal>}
     {dialog==='support'&&<Modal title={t('支持 QRKiln','Support QRKiln')} close={close}><SupportBox/></Modal>}
     {dialog==='reset'&&<Modal title={t('恢复示例','Restore example')} close={close}><p class="format-tip">{t('当前模式的内容和设计参数会替换成示例。','This replaces the current mode’s content and design settings with the example.')}</p>

@@ -10,10 +10,10 @@ import {pathData} from './art'
 
 export type PlateProps={plate:number,setPlate:(p:number)=>void}
 interface Props extends PlateProps {
-  settings:Settings, jobs:Job[], close:()=>void, select:(i:number)=>void, resize:(width:number)=>void, send:()=>void
+  settings:Settings, jobs:Job[], close:()=>void, select:(i:number)=>void, resize:(width:number)=>void, send:()=>void, inspect:(page:number)=>void
 }
 
-export function PlateDialog({plate,setPlate,settings,jobs,select,resize,close,send}:Props){
+export function PlateDialog({plate,setPlate,settings,jobs,select,resize,close,send,inspect}:Props){
   const t=useCopy()
   const [page,turn]=useState(0)
   const [idea,suggest]=useState<ReturnType<typeof saveRun>>(null)
@@ -63,7 +63,7 @@ export function PlateDialog({plate,setPlate,settings,jobs,select,resize,close,se
         <Sparkles/><span>{t('宽度调整至 '+idea.width+' mm，可少用 '+idea.saved+' 版。','Use '+idea.width+' mm width to save '+idea.saved+' plate'+(idea.saved===1?'':'s')+'.')}</span>
         <button onClick={()=>{resize(idea.width);turn(0);suggest(null)}}>{t('应用','Apply')}</button>
       </div>:<p class="note"><ScanLine/><span>{t('点选任意一件查看详情。3MF 和激光 SVG 采用此排版，间距 3 mm，边距至少 4 mm。','Pick a tag to inspect it. 3MF and Cut SVG use this layout with 3 mm gaps and at least 4 mm at the edges.')}</span></p>}
-      <button class="primary wide-btn" onClick={send}>{t('导出这批文件','Export batch')}</button>
+      <div class="plate-actions"><button class="secondary-action" onClick={()=>inspect(sheet.i)}><ScanLine/>{t('切片回读','Check G-code')}</button><button class="primary" onClick={send}>{t('导出这批文件','Export batch')}</button></div>
     </>}
   </Modal>
 }

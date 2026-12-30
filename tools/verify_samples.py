@@ -49,7 +49,7 @@ class Example:
 # SHA-256 of each public fixture's original UTF-8 bytes, pinned independently
 # of the QR generator. Keep the input strings out of the verifier and its logs.
 EXAMPLES = (
-    Example("keytag", 48, 68.88, "945930ac1053110e3165999c437d081fd4355bef39f42aa034ee40538dcc0b39"),
+    Example("keytag", 48, 68.88, "d592aeae1e3f311fb22e155bc5482e64c0b27fd6d4007b5d345851f709f4a0cb"),
     Example("tile", 56, 67.48, "57da98aa4fdf31a8bcfa85abf44199978286d99f2cd1b9a0d87f9efb9e855bac"),
     Example("arch", 56, 85.176, "7df3e47347aed404ace63294eec619f0c3eb71c2e50ad7f93f7c8c45ee779662"),
     Example("disc", 56, 56, "b9ee483bb370420caed44bcf2ebb9bc6f84deb0724b4da3db0f8150424da7790"),

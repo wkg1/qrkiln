@@ -8,6 +8,8 @@ Turn a list of table links, inventory IDs or guest network details into finished
 
 Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkiln/releases/latest) and open it in a modern browser. The studio includes fonts, geometry tools and a QR decoder. Non-Latin lettering uses available system fonts. The demo runs in a third-party LiveCodes sandbox. Use sample data there. For customer jobs, Wi-Fi settings and reliable downloads, use the standalone file.
 
+For all three examples, get the **workshop.zip** from [Releases](https://github.com/wkg1/qrkiln/releases/latest). Extract it and open `workshop/index.html`. Switch between 47 and 48 mm to see the actual plate count. Try the editable 12-table order, a 20-bin laser sheet or a guest Wi-Fi arch. The archive includes the studio and works offline.
+
 ### A sample order for 12 tables
 
 [See the CSV](public/tables.csv) · [Rotate the first STL](examples/table-01.stl) · [Review the proof](examples/sample-proof-en.pdf) · [Download both 3MF variants](examples)
@@ -18,6 +20,14 @@ Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkil
 
 In **Batch → Series**, replace the sample URL with your own pattern. Keep `{n}` in the URL and caption. Use **Plates** to check the print run. Here, reducing the width from 48 to 47 mm lets 12 pieces fit on one 220 mm plate instead of two. The ZIP includes coordinates matched to each input row. Confirm the final size with your customer.
 
+### Check the sliced plate before printing
+
+A clean QR drawing can change in the slicer. In **G-code**, drop a PrusaSlicer text export and keep the same bed size and positions. QRKiln reconstructs the nozzle paths on this device, reads each code twice and compares both reads with its original row. A CSV report flags problems by number without copying customer data.
+
+[![Simulated jsQR matches on twelve tags. Top layer 0/12 at 45° and 12/12 at 0°. All three relief layers together match at both angles.](docs/slice-check.png)](docs/slicer-test.md)
+
+The [test settings and reader comparison](docs/slicer-test.md) explain why the two projections can disagree. Filament, glare and phone cameras still need a physical test. Keep a copy of the table, use the original arrangement and export plain text without arcs. QRKiln never sends instructions to a printer.
+
 ### What you get
 
 - Key tags with a hanging hole, rounded tiles, arches and discs. The metal ring is preview hardware.
@@ -25,7 +35,7 @@ In **Batch → Series**, replace the sample URL with your own pattern. Keep `{n}
 - A local scan check on the rendered design and warnings for small modules, narrow lettering and low contrast. The check never visits the link.
 - Artwork with outlined text, including CJK when the device has a suitable font. No font installation at the cutter.
 - Customer proofs with optional unit price and shipping in USD, EUR, GBP or CNY. Download a 2,000 px square product rendering for your listings.
-- A [local CLI](docs/cli.md) and [agent skill](skills/qrkiln/SKILL.md) for turning recurring lists into checked files.
+- A [downloadable CLI](docs/npm.md) with [scan and export options](docs/cli.md) and [agent skill](skills/qrkiln/SKILL.md) for turning recurring lists into checked files.
 - English and Chinese interfaces. No account, analytics script or remote QR API.
 
 | Job | Output | Workshop note |
@@ -63,12 +73,12 @@ npm run bundle
 npm test
 ```
 
-To regenerate the [twelve-table files](examples) with your local fonts, use `npm run workshop`. The web build is in `dist/`, and the portable files are in `release/`. For the optional independent checks, install the packages in [tools/requirements-qa.txt](tools/requirements-qa.txt) in an isolated Python environment and run `python tools/verify_samples.py`. The sample generator needs a CJK system font for the Chinese caption.
+To regenerate the [twelve-table files](examples) with your local fonts, use `npm run workshop`. The web build is in `dist/`, and the portable files are in `release/`. For the optional independent checks, install the packages in [tools/requirements-qa.txt](tools/requirements-qa.txt) in an isolated Python environment and run `python tools/verify_samples.py`. Run `python tools/verify_workshop.py release/QRKiln-1.2.0-workshop.zip` for independent checks of the guide assets. Substitute the current archive name if needed. The sample generator needs a CJK system font for the Chinese caption.
 
 ### Use and support
 
 The code is [MIT licensed](LICENSE). You may sell pieces you make with your own content. Use links, names and designs you have permission to reproduce. Third-party licenses are included in the offline file and in the generated `dist/notices.txt`.
 
-If QRKiln saved you a setup fee or helped finish an order, [support its contributors on Royalty](https://app.royalty.dev/wkg1/qrkiln). Contributions are optional. Royalty adds its own fee at checkout, collects funds for the repository and distributes them under its [funding rules](https://royalty.dev/docs/funding). Every export format stays free.
+If QRKiln saved you a setup fee or helped finish an order, [consider a one-time $5 contribution on Royalty](https://app.royalty.dev/wkg1/qrkiln). Contributions are optional. Royalty adds its own fee at checkout, collects funds for the repository and distributes them under its [funding rules](https://royalty.dev/docs/funding). Every export format stays free.
 
 Developed with OpenAI Codex. Problems and reproducible examples are welcome in [Issues](https://github.com/wkg1/qrkiln/issues). Replace real passwords and customer data with dummy values before sharing.

@@ -1,5 +1,5 @@
 QRKiln   /   Sample pack
-https://wkg1.github.io/qrkiln/
+https://github.com/wkg1/qrkiln/releases/latest
 https://github.com/wkg1/qrkiln
 
 Each shape comes as a two-part 3MF, a fused STL, a vector SVG, a PNG and
