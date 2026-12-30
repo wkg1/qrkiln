@@ -8,6 +8,8 @@ import { lettering } from '../src/lettering'
 import { buildFile, formats } from '../src/output'
 import { defaults, diagnose, makePlan, PlanError } from '../src/plan'
 import { onBed } from '../src/plates'
+import { assess, expectedSheets, offsetSheet } from '../src/sliceReport'
+import { inspectSlice } from '../src/sliceScan'
 import type { Plan, Settings } from '../src/types'
 
 const help = `QRKiln  |  Turn a local CSV or TSV into QR tags
@@ -20,6 +22,9 @@ Use a payload column and an optional label column. A header is optional.
 Pass data through files or stdin only. Never put passwords in arguments.
 
   --check            Scan the rendered tags without writing anything
+  --gcode FILE       With --check, read a PrusaSlicer text plate (max 64 MiB)
+  --plate-index N    One-based plate from the same input and settings (default 1)
+  --centered         Treat the entire G-code plate as centered on the bed
   --out PATH         Create a new file in an existing folder, never overwrite
   --strict           Also fail for small modules, small labels or low contrast
   --format TYPE      3mf (default), stl, svg, cut, png or pdf
@@ -39,10 +44,11 @@ Pass data through files or stdin only. Never put passwords in arguments.
 Use .pdf for any PDF, .zip for other batches and the format extension for
 one tag (.svg for cut). Scan failures block export. The JSON summary uses
 one-based tag numbers only. Exit codes 0 success, 1 I/O or export failure,
-2 invalid arguments or input, 3 failed checks.
+2 invalid arguments or input, 3 failed checks or slice needs review.
 
   node --import tsx tools/cli.ts public/tables.csv --out plates.zip
-  node --import tsx tools/cli.ts public/tables.csv --format pdf --out proof.pdf`
+  node --import tsx tools/cli.ts public/tables.csv --format pdf --out proof.pdf
+  node --import tsx tools/cli.ts public/tables.csv --width 47 --check --gcode plate.gcode`
 
 class Problem extends Error {
   constructor(message: string, readonly status = 2) { super(message) }
@@ -53,7 +59,7 @@ const flag = { type: 'boolean' } as const
 function options(args: string[]) {
   try {
     return parseArgs({ args, strict: true, allowPositionals: true, tokens: true, options: {
-      check: flag, strict: flag, prusa: flag, out: option, format: option, shape: option,
+      check: flag, gcode: option, 'plate-index': option, centered: flag, strict: flag, prusa: flag, out: option, format: option, shape: option,
       width: option, base: option, relief: option, nozzle: option, ecc: option,
       background: option, ink: option, plate: option, paper: option,
     } })
@@ -96,9 +102,10 @@ function localPath(path: string) {
   return path
 }
 
-async function readTable(source: string) {
+async function readLocalText(source: string, gcode = false) {
   if (source === '-' && process.stdin.isTTY) throw new Problem('Pass a table path or pipe a UTF-8 table to stdin.')
-  const limit = 1024 * 1024
+  if (gcode && source === '-') throw new Problem('Use a local file for --gcode.')
+  const limit = (gcode ? 64 : 1) * 1024 * 1024
   const chunks: Buffer[] = []
   let bytes = 0
   try {
@@ -106,7 +113,8 @@ async function readTable(source: string) {
     const stream = source === '-' ? process.stdin : createReadStream(source)
     for await (const chunk of stream) {
       bytes += chunk.length
-      if (bytes > limit) throw new Problem('The input exceeds 1 MiB. Split the list.')
+      if (bytes > limit) throw new Problem(gcode ? 'The slice exceeds 64 MiB. Use a smaller plate.' :
+        'The input exceeds 1 MiB. Split the list.')
       chunks.push(chunk)
     }
   } catch (error) {
@@ -133,6 +141,14 @@ async function run(args: string[]) {
   if (positionals.length > 1) throw new Problem('Pass a single CSV or TSV file or - for stdin.')
   if (Boolean(v.check) === (v.out !== undefined)) throw new Problem('Use exactly one of --check or --out PATH.')
   const format = choice('format', v.format ?? '3mf', formats)
+  if (v.gcode !== undefined && (!v.check || format !== '3mf')) {
+    throw new Problem('Use --gcode with --check and 3mf design settings only.')
+  }
+  if (v.gcode === undefined && (v.centered || v['plate-index'] !== undefined)) {
+    throw new Problem('--plate-index and --centered require --gcode.')
+  }
+  const indexText = v['plate-index'] ?? '1'
+  if (!/^[1-9]\d{0,2}$/.test(indexText)) throw new Problem('Use a one-based --plate-index.')
   if (v.prusa && format !== '3mf') throw new Problem('--prusa applies to 3mf only.')
   const paper = choice('paper', v.paper ?? 'a4', ['a4', 'letter'] as const)
   const plate = mm('plate', v.plate, 220, 40, 2000)
@@ -147,7 +163,7 @@ async function run(args: string[]) {
     ecc: choice('ecc', v.ecc ?? defaults.ecc, ['L', 'M', 'Q', 'H'] as const),
     paper: color(v.background, defaults.paper), ink: color(v.ink, defaults.ink),
   }
-  const jobs = parseList(await readTable(positionals[0] ?? '-'))
+  const jobs = parseList(await readLocalText(positionals[0] ?? '-'))
   const suffix = format === 'pdf' ? '.pdf' : jobs.length > 1 ? '.zip' : format === 'cut' ? '.svg' : '.' + format
   if (v.out !== undefined) {
     if (extname(localPath(v.out)).toLowerCase() !== suffix) {
@@ -185,7 +201,33 @@ async function run(args: string[]) {
     }
   }
   if (v.plate !== undefined) onBed(plans, plate)
-  const blocked = failed.length > 0 || (v.strict && smallModules.length + smallLabels.length + lowContrast.length > 0)
+  let slice
+  if (v.gcode !== undefined) {
+    const sheets = expectedSheets(jobs, settings, plate)
+    const index = Number(indexText) - 1
+    if (index >= sheets.length) throw new Problem('The plate number exceeds the ' + sheets.length + ' available.')
+    const targets = offsetSheet(sheets[index], plate, !!v.centered)
+    const gcode = await readLocalText(v.gcode, true)
+    try {
+      const result = await inspectSlice(gcode, targets, settings)
+      const { review, matched, checkTools, heightRisk, z, expected } = assess(result, settings)
+      slice = {
+        plate: index + 1, plates: sheets.length, centered: !!v.centered, review, matched,
+        checkTools, heightRisk, expectedTop: expected, reliefTop: z || null, layers: result.layers,
+        baseTools: result.baseTools, reliefTools: result.tools, estimatedWidth: result.estimatedWidth,
+        above: result.above.map(i => i + 1), highestExtra: result.highestExtra || null,
+        noBase: result.noBase.map(i => i + 1),
+        rows: result.rows.map(({ index, match, top, stack, tools }) =>
+          ({ row: index + 1, match, top, stack, tools })),
+      }
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw new Problem('Could not render G-code paths.', 1)
+      throw new Problem(error.message === 'limit' ? 'The slice exceeds the inspection limits.' :
+        error.message === 'empty' ? 'No model extrusions in the slice.' :
+        'Invalid or unsupported G-code. Export PrusaSlicer text in millimetres without arcs.')
+    }
+  }
+  const blocked = slice?.review || failed.length > 0 || (v.strict && smallModules.length + smallLabels.length + lowContrast.length > 0)
   let written = false
   if (!blocked && v.out !== undefined) {
     const file = await buildFile(plans, { format, paper, plate, slicer: v.prusa ? 'prusa' : 'core' })
@@ -201,7 +243,7 @@ async function run(args: string[]) {
     }
   }
   console.log(JSON.stringify({ tags: jobs.length, verified: jobs.length - failed.length,
-    failed, smallModules, smallLabels, lowContrast, written }))
+    failed, smallModules, smallLabels, lowContrast, written, slice }))
   if (blocked) process.exitCode = 3
 }
 

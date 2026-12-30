@@ -70,7 +70,7 @@ export function SupportBox() {
   return <div class="support-box">
     <div class="support-heart"><Heart size={26}/></div>
     <h3>{t('一枚小牌，一点支持','Help keep QRKiln free')}</h3>
-    <p>{t('QRKiln 开源免费。你可以将自己设计的成品用于销售。如果它帮你省下了排版或建模时间，欢迎自愿赞助项目。','You can sell the tags you design here. If QRKiln saved you a round of modeling or layout work, consider funding the open-source project.')}</p>
+    <p>{t('QRKiln 开源免费。你可以将自己设计的成品用于销售。如果它帮你省下了排版或建模时间，可以在赞助页选择一次性支持 5 美元，也可以自定金额。','You can sell the tags you design here. If QRKiln saved you a round of modeling or layout work, consider a one-time $5 contribution or choose your own amount.')}</p>
     <a class="primary" href={funding} target="_blank" rel="noopener noreferrer">{t('去 Royalty 赞助','Support on Royalty')}<ExternalLink size={18}/></a>
     <p class="note"><Info size={16}/><span>{t('赞助由第三方 Royalty 收取并计入项目贡献者资金池。平台另收费用，以其结账页为准。赞助不会解锁额外功能。','Royalty handles payment into the project’s contributor pool and adds a fee shown at checkout. All features are free, with or without support.')}</span></p>
   </div>

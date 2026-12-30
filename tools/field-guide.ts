@@ -1,0 +1,122 @@
+/** Build a self-contained workshop tour from real QRKiln plans and public fixtures.
+ * The pages use plain HTML, CSS radio controls and local assets. No analytics. */
+import { createCanvas } from './canvas'
+import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs'
+import { strict as assert } from 'node:assert'
+import { strToU8, zipSync } from 'fflate'
+import { template } from '../src/templates'
+import { batchJobs, singleJob } from '../src/inputs'
+import { makePlan, diagnose } from '../src/plan'
+import { onBed } from '../src/plates'
+import { lettering } from '../src/lettering'
+import { paintPaths, cutSheet, svg } from '../src/art'
+import { printSheet } from '../src/pdf'
+import { readBack } from '../src/check'
+import { makeSolid } from '../src/mesh'
+import { stl } from '../src/print'
+import { studioPhoto } from '../src/merchant'
+import { parseList } from '../src/batch'
+import { guide } from './guide-page'
+
+const version = JSON.parse(readFileSync('package.json','utf8')).version
+const dir = 'dist/workshop/'
+mkdirSync(dir,{recursive:true})
+const archive:Record<string,Uint8Array> = {}
+const file = (name:string,data:string|Uint8Array)=>{
+  archive['workshop/'+name]=typeof data==='string'?strToU8(data):data
+  writeFileSync(dir+name,data)
+}
+const from = (name:string,source:string)=>file(name,readFileSync(source))
+const list = (name:'guest'|'tables'|'inventory', w?:number)=>{
+  const s=template(name)
+  const jobs=s.many?batchJobs(s.multi):[singleJob(s.single)]
+  const plans=jobs.map(job=>{
+    const plan=makePlan(job,{...s.settings,width:w??s.settings.width},lettering)
+    const d=diagnose(plan)
+    assert.ok(readBack(plan,job.payload)&&!d.small&&!d.smallText&&!d.lowContrast)
+    return plan
+  })
+  return {jobs,plans}
+}
+for(const name of ['guest','inventory'] as const){
+  const {jobs,plans}=list(name)
+  const p=plans[0]
+  const c=createCanvas(960,960)
+  studioPhoto(c as unknown as HTMLCanvasElement,p,{surface:'dark',ring:false})
+  file(name+'.jpg',c.toBuffer('image/jpeg',94))
+  file(name+'.pdf',printSheet(plans,'a4'))
+  if(name==='guest'){
+    assert.equal(jobs.length,1)
+    assert.equal(jobs[0].payload,'WIFI:T:WPA;S:Example Guest;P:example-only;;')
+    file('guest.stl',stl(makeSolid(p)))
+    file('guest.svg',svg(p))
+  }else{
+    const plates=onBed(plans,220)
+    assert.equal(plates.length,1)
+    assert.equal(plans.length,20)
+    const csv=['payload,label',...jobs.map(j=>[j.payload,j.label].join(','))].join('\r\n')+'\r\n'
+    assert.deepEqual(parseList(csv),jobs)
+    file('inventory.csv',csv)
+    file('inventory-cut.svg',cutSheet(plans,plates[0],220,220))
+  }
+}
+
+const twelve=list('tables',47)
+assert.deepEqual(parseList(readFileSync('public/tables.csv','utf8')),twelve.jobs)
+assert.equal(onBed(twelve.plans,220).length,1)
+const wide=list('tables',48)
+const plates=onBed(wide.plans,220)
+assert.deepEqual(plates.map(p=>p.length),[8,4])
+for(const [i,items] of plates.entries()){
+  const c=createCanvas(880,880)
+  const ctx=c.getContext('2d') as unknown as CanvasRenderingContext2D
+  ctx.scale(4,4)
+  ctx.fillStyle='#343834'
+  ctx.fillRect(0,0,220,220)
+  for(let n=0;n<=220;n+=10){
+    ctx.strokeStyle=n%50===0?'#50554f':'#40453f'
+    ctx.lineWidth=.16
+    ctx.beginPath();ctx.moveTo(n,0);ctx.lineTo(n,220);ctx.moveTo(0,n);ctx.lineTo(220,n);ctx.stroke()
+  }
+  for(const {index,x,y} of items){
+    const p=wide.plans[index]
+    ctx.save()
+    ctx.translate(x,220-y-p.height)
+    for(const [color,rings] of [[p.paper,p.body],[p.ink,p.marks]] as const){
+      ctx.fillStyle=color
+      paintPaths(ctx,rings);ctx.fill('evenodd')
+    }
+    ctx.restore()
+  }
+  file('wide-'+(i+1)+'.png',c.toBuffer('image/png'))
+}
+for(const f of ['plate.png','sample-proof-zh.pdf','sample-proof-en.pdf','table-01.jpg','actual-size.pdf',
+  '12-tables-prusa.3mf','12-tables-standard.3mf','table-01.stl','12-tables-cut.svg','placement.csv']){
+  from(f,'examples/'+f)
+}
+from('tables.csv','public/tables.csv')
+from('slice-check.png','docs/slice-check.png')
+from('icon.svg','public/icon.svg')
+from('workshop.css','tools/guide.css')
+from('manrope.woff2','node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2')
+from('mono.woff2','node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2')
+from('notices.txt','dist/notices.txt')
+for(const lang of ['en','zh'] as const)file(lang==='en'?'index.html':'zh.html',guide(lang,version))
+
+const offline='release/QRKiln-'+version+'-offline.html'
+archive['studio.html']=readFileSync(offline)
+copyFileSync(offline,'dist/studio.html')
+archive['START.txt']=strToU8([
+  'QRKiln '+version+'  /  MIT','',
+  'Unzip the complete folder. Open workshop/index.html for the guided samples, or studio.html for the editor.',
+  'Everything needed to make a tag is included. The GitHub and support links need an internet connection.',
+  'The sample data and quotes are fictional. Use the PrusaSlicer variant with PrusaSlicer and inspect each part.',
+  'Check the 20 mm paper scale. Print one sample and scan it before making the rest.','',
+  '请完整解压，再用浏览器打开 workshop/zh.html 查看中文样品册，或打开 studio.html 开始制作。',
+  '制作与导出可以离线使用。访问项目仓库和自愿赞助页面需要联网。示例内容与报价均为虚构。',
+  '使用 PrusaSlicer 请选择专用 3MF 并检查分色。纸样按 100% 打印，测量 20 毫米标尺。先试打一件并扫码。',
+  '','https://github.com/wkg1/qrkiln',''
+].join('\r\n'))
+const name='QRKiln-'+version+'-workshop.zip'
+writeFileSync('release/'+name,zipSync(archive,{level:6,mtime:new Date(2026,0,1)}))
+console.log(name+' · '+Object.keys(archive).length+' local files, three checked samples.')

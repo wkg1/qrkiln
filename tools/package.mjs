@@ -2,6 +2,7 @@ import {readFileSync,writeFileSync,existsSync,mkdirSync,readdirSync} from 'node:
 import {join} from 'node:path'
 import {strToU8,zipSync} from 'fflate'
 import {createHash} from 'node:crypto'
+import {execFileSync} from 'node:child_process'
 
 const text=path=>readFileSync(path,'utf8')
 const pack=JSON.parse(text('package.json'))
@@ -19,7 +20,9 @@ for(const [root,meta] of Object.entries(lock.packages)){
 const licenses=licenseLines.join('\n')
 writeFileSync('dist/notices.txt',licenses)
 const index=text('dist/index.html')
-let html=index.replace(/<script type="module" crossorigin src="\.\/(assets\/[^"]+)"><\/script>/g,(_,file)=>{
+// The offline file may be saved alone in any directory. Only the
+// separate field guide package includes neighboring HTML pages.
+let html=index.replace(/ +<p><a href="\.\/workshop\/".*<\/p>\r?\n/,'').replace(/<script type="module" crossorigin src="\.\/(assets\/[^"]+)"><\/script>/g,(_,file)=>{
   const script=text('dist/'+file)
   return '<script type="module">'+script.replace(/<\/script/gi,'<\\/script')+'</script>'
 }).replace(/<link rel="stylesheet" crossorigin href="\.\/(assets\/[^"]+)">/g,(_,file)=>'<style>'+text('dist/'+file)+'</style>')
@@ -29,7 +32,7 @@ if(/(?:src|href)="\.\/assets|url\(\.?\/?assets/i.test(html)||!html.includes('<sc
 const name='QRKiln-'+version+'-offline.html'
 writeFileSync('release/'+name,html)
 writeFileSync('dist/.nojekyll','')
-const names=[name]
+const names=[name,`qrkiln-cli-${version}.tgz`]
 if(existsSync('release/samples/proof.pdf')){
   const kit={}
   for(const part of ['keytag','arch','disc','tile']){
@@ -56,6 +59,8 @@ if(existsSync('examples/12-tables-prusa.3mf')){
   writeFileSync('release/'+order,zipSync(contents,{level:6,mtime:new Date(2026,0,1)}))
   names.push(order)
 }
+execFileSync(process.execPath,['--import','tsx','tools/field-guide.ts'],{stdio:'inherit',windowsHide:true})
+names.push('QRKiln-'+version+'-workshop.zip')
 function digest(file){
   return createHash('sha256').update(readFileSync('release/'+file)).digest('hex')+'  '+file
 }

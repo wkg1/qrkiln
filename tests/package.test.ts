@@ -25,7 +25,7 @@ test('portable HTML has exactly the production assets, no external dependencies 
 })
 test('checksums match, and the kit includes the four source samples plus instructions',{skip:!existsSync(zipName)},()=>{
   const sums=readFileSync('release/SHA256SUMS.txt','utf8')
-  for(const name of [zipName,htmlName]){
+  for(const name of [zipName,htmlName,`release/qrkiln-cli-${version}.tgz`]){
     const hash=createHash('sha256').update(readFileSync(name)).digest('hex')
     assert.ok(sums.includes(hash+'  '+name.replace('release/','')))
   }
@@ -35,5 +35,40 @@ test('checksums match, and the kit includes the four source samples plus instruc
     assert.match(name,/^[a-zA-Z0-9_.-]+$/)
     const path=name==='tables.csv'?'public/tables.csv':name==='README.txt'?'docs/examples.txt':'release/samples/'+name
     assert.equal(Buffer.compare(kit[name],readFileSync(path)),0)
+  }
+})
+const guideName='release/QRKiln-'+version+'-workshop.zip'
+test('the local field guide has working relative resources and no printer code or remote dependencies',
+  {skip:!existsSync(guideName)},()=>{
+  const files=unzipSync(readFileSync(guideName))
+  const text=(name:string)=>new TextDecoder().decode(files[name])
+  assert.equal(Object.keys(files).length,31)
+  for(const name of Object.keys(files)){
+    assert.match(name,/^(?:workshop\/)?[a-zA-Z0-9_.-]+$/)
+    assert.doesNotMatch(name,/\.(?:g|gcode|bgcode|gco|exe|bat|cmd)$/i)
+    if(name!=='START.txt')assert.equal(Buffer.compare(files[name],readFileSync('dist/'+name)),0)
+  }
+  assert.equal(text('studio.html'),readFileSync(htmlName,'utf8'))
+  for(const name of ['workshop/index.html','workshop/zh.html']){
+    const html=text(name)
+    assert.doesNotMatch(html,/<(?:script|iframe|object)\b|(?:src|action)="https?:/i)
+    for(const item of html.matchAll(/\b(?:src|href)="([^"]+)"/g)){
+      const url=new URL(item[1].replaceAll('&amp;','&'),'https://example.org/'+name)
+      if(url.origin==='https://example.org') assert.ok(files[url.pathname.slice(1)],item[1])
+      else assert.ok(['https://wkg1.github.io','https://github.com','https://app.royalty.dev'].includes(url.origin))
+    }
+    for(const preset of ['tables','guest','inventory']) assert.ok(html.includes('template='+preset))
+    assert.ok(html.includes('id="w48"')&&html.includes('id="w47" checked'))
+  }
+  const cut=text('workshop/inventory-cut.svg')
+  assert.equal(cut.match(/stroke="#ff0000"/g)?.length,20)
+  assert.equal(cut.match(/fill="#000000"/g)?.length,20)
+  assert.doesNotMatch(cut,/<(?:text|script|image)\b/i)
+  const sums=readFileSync('release/SHA256SUMS.txt','utf8').trim().split('\n')
+  assert.equal(sums.length,5)
+  for(const line of sums){
+    const [hash,filename]=line.split('  ')
+    assert.ok(filename.includes(version)&&/^[a-zA-Z0-9_.-]+$/.test(filename))
+    assert.equal(createHash('sha256').update(readFileSync('release/'+filename)).digest('hex'),hash)
   }
 })

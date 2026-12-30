@@ -36,6 +36,22 @@ The two-perimeter setting first looked promising when we rasterized the paths di
 
 At 0° fill, both readers also decoded all 12 at 95% and 105% simulated line width. This makes **0° fill** worth testing on this design. Always inspect a physical sample. The model assumes the relief is dark regardless of actual filament, lighting or extrusion.
 
+### Check the sliced result in QRKiln
+
+![The top-layer simulation improved from 0 of 12 at 45 degrees to 12 of 12 at 0 degrees. Three layers together matched all 12 at either angle.](slice-check.png)
+
+The zoomed areas use the paths of tag 01 in a **browser export** of the same 12 rows. Font outlines can vary between the downloadable sample and a browser. With jsQR the top layer alone matched 0/12 at 45° and 12/12 at 0°. The combined layers matched 12/12 in both. The gray strokes trace the center of the extrusion. Yellow highlights gaps. These measurements do not predict a physical success rate.
+
+To reproduce, keep the [sample table](../public/tables.csv) in QRKiln with 47 mm key tags and the default heights. Export a PrusaSlicer 3MF on a 220 mm plate. In PrusaSlicer keep all XY positions, use the table of settings above, three perimeters, **45° fill angle** and then **0° fill angle**. Export each as plain G-code with arc fitting off. Use **G-code → As exported** in QRKiln and check both files separately. In the CSV, row is the one-based tag number in the original batch, excluding the header. A check that flags the slice is a prompt to inspect it and run a first article.
+
+From a local checkout with dependencies installed, these commands read both files and rebuild the comparison graphic. The first check is expected to exit 3 with this test case. The image command replaces `docs/slice-check.png`. Use the two matching demonstration files only.
+
+```sh
+node --import tsx tools/cli.ts public/tables.csv --width 47 --check --gcode standard.gcode
+node --import tsx tools/cli.ts public/tables.csv --width 47 --check --gcode fill0.gcode
+node --import tsx tools/compare-slices.ts standard.gcode fill0.gcode
+```
+
 ### Other import and layer checks
 
 - OrcaSlicer 2.5.5 kept two parts per tag for the **standard** 3MF. With the PrusaSlicer variant it kept only one part per tag. In six CLI tests the output used filament 1 only, even with both colors available. Choose standard, assign materials to parts manually and verify the sliced preview.

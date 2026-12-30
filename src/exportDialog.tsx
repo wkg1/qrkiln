@@ -1,5 +1,5 @@
 import {useContext,useRef,useState} from 'preact/hooks'
-import {Check,Layers3,Box,FileImage,Image,Scissors,Printer,Download,TriangleAlert,Heart,LoaderCircle,CircleCheckBig,ClipboardList,Camera} from 'lucide-preact'
+import {Check,Layers3,Box,FileImage,Image,Scissors,Printer,Download,TriangleAlert,Heart,LoaderCircle,CircleCheckBig,ClipboardList,Camera,ScanLine} from 'lucide-preact'
 import type {Plan,Job,Settings} from './types'
 import {diagnose,makePlan} from './plan'
 import {lettering} from './lettering'
@@ -17,7 +17,7 @@ import type {Slicer} from './print'
 
 const symbols={ '3mf':Layers3,stl:Box,svg:FileImage,cut:Scissors,png:Image,pdf:Printer }
 const pause=()=>new Promise<void>(done=>setTimeout(done,0))
-export function ExportDialog({jobs,settings,close,support,plate,setPlate,index,plan}:PlateProps & {jobs:Job[],settings:Settings,index:number,plan:Plan,close:()=>void,support:()=>void}){
+export function ExportDialog({jobs,settings,close,support,plate,setPlate,index,plan,inspect}:PlateProps & {jobs:Job[],settings:Settings,index:number,plan:Plan,close:()=>void,support:()=>void,inspect:()=>void}){
   const t=useCopy()
   const lang=useContext(Locale)
   const [format,setFormat]=useState<Format|'proof'|'mock'>(jobs.length===1?'stl':'3mf')
@@ -39,7 +39,7 @@ export function ExportDialog({jobs,settings,close,support,plate,setPlate,index,p
   const hints={
     proof:t('校样单按序列出每件图案和尺寸，供客户核对。请仅与有权读取这些码的人分享。','A customer proof with numbered designs and dimensions. Share only with people who may read the codes.'),
     mock:t('只导出当前一件的 2000 × 2000 像素渲染图，便于展示设计。','A 2,000 × 2,000 px product rendering of the current tag only.'),
-    '3mf':(slicer==='core'?t('PrusaSlicer 用户请选专用格式。','For PrusaSlicer, use the dedicated option. '):t('底板为耗材 1，凸起为耗材 2。','Base uses slot 1, relief uses slot 2. '))+t('底板和凸起须对齐，分别指定耗材。确认凸起从 '+mm(settings.base)+' mm 开始，切片总高 '+mm(settings.base+settings.relief)+' mm。两部分同时落到平台时请改用 STL。','Assign filaments and check that the relief starts above '+mm(settings.base)+' mm and reaches '+mm(settings.base+settings.relief)+' mm. If both parts drop to the bed, use STL.'),
+    '3mf':(slicer==='core'?t('PrusaSlicer 用户请选专用格式。OrcaSlicer 请在通用版手动分配耗材。','Choose the dedicated variant for PrusaSlicer. In OrcaSlicer, assign the standard parts manually. '):t('底板为耗材 1，凸起为耗材 2。','Base uses slot 1, relief uses slot 2. '))+t('底板和凸起须对齐，分别指定耗材。确认凸起从 '+mm(settings.base)+' mm 开始，切片总高 '+mm(settings.base+settings.relief)+' mm。两部分同时落到平台时请改用 STL。','Assign filaments and check that the relief starts above '+mm(settings.base)+' mm and reaches '+mm(settings.base+settings.relief)+' mm. If both parts drop to the bed, use STL.'),
     stl:t('单体模型不含颜色。用单喷头打印时，在 '+mm(settings.base)+' mm 底板完成后切换深色耗材。','STL carries no color. Swap to dark filament immediately after the '+mm(settings.base)+' mm base.'),
     svg:t('成品矢量图，单位为毫米。所有文字都已转为轮廓。','Millimeter-scale vector art with all lettering converted to paths.'),
     cut:t('黑色填充用于雕刻，红线用于切割。导入后请设置工艺并检查切割顺序。','Engrave the black fill and cut the red outlines. Set the process and order in your software.'),
@@ -110,6 +110,7 @@ export function ExportDialog({jobs,settings,close,support,plate,setPlate,index,p
       <h3>{file.name}</h3>
       <p>{count} {t('件',count===1?'tag':'tags')} · {file.data.byteLength>1048576?(file.data.byteLength/1048576).toFixed(1)+' MB':Math.ceil(file.data.byteLength/1024)+' KB'}</p>
       <button class="text-btn" onClick={()=>saveFile(file)}><Download/>{t('再次下载','Download again')}</button>
+      {(format==='3mf'||format==='stl'&&!batch)&&<button class="text-btn" onClick={()=>inspect()}><ScanLine/>{t('检查切片后的 G-code','Check sliced G-code')}</button>}
       <div class="tip-card">
         <h3>{t('帮你省下了建模时间？','Saved a bit of workshop time?')}</h3>
         <p>{t('可自行销售做出的成品。欢迎赞助开源工具，让更多人免费制作。','Sell your own finished pieces. Optional contributions help support the open-source tool.')}</p>

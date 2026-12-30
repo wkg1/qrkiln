@@ -20,6 +20,8 @@ Use a **new output filename** in an existing folder. The CLI never overwrites a 
 node --import tsx tools/cli.ts "C:\Orders\Table list.tsv" --shape tile --width 54 --plate 256 --out "C:\Orders\Table plates.zip"
 ```
 
+Prefer a packaged command? See [using the downloadable CLI](npm.md) for the Node 24 package. It accepts the same options as the source commands here.
+
 ## Input
 
 Supply one regular local UTF-8 CSV or TSV file, or use `-` for piped standard input. A UTF-8 BOM is accepted. The limit is 100 data rows and 1 MiB per run. An optional caption becomes part of the artwork.
@@ -89,6 +91,19 @@ Completed checks print one JSON line to standard output. The arrays contain one-
 | 0 | Checks passed. For export, `written` is true. |
 | 1 | File, renderer or export error. Check that the destination is new and writable. |
 | 2 | Invalid options, table, tag data or plate fit. Check the diagnostic on standard error. |
-| 3 | A scan failed or strict checks found a warning. No file was written. |
+| 3 | A scan failed, a slice needs review or strict checks found a warning. No file was written. |
 
 If a scan fails, try a shorter payload, a wider tag or darker ink on a light background. For large exports, split the input into smaller jobs. Before sending a job downstream, check the exit code and `written`.
+## Check a sliced plate
+
+After slicing the [12-tag example](../examples) with **PrusaSlicer**, export plain text G-code in millimetres with arcs and binary output disabled. Keep the original plate arrangement. Supply the same rows, dimensions, shape and bed used in the export.
+
+```sh
+node --import tsx tools/cli.ts public/tables.csv --width 47 --plate 220 --check --gcode plate.gcode
+```
+
+Only `--check` accepts `--gcode`. If the whole plate was centered by the slicer, add `--centered`. Select a later plate with `--plate-index 2` or the appropriate one-based number. For a single item, the original 3MF starts at the origin and a centered import needs `--centered`. Individual rearrangement, rotation, mixed heights and other G-code dialects are outside this check.
+
+The top-level `verified` count covers **designs in the table**. Within `slice`, `matched` counts the **tags on the selected plate** that match in both projections. A row marked `fragile` gives one matching projection, `wrong` decodes to different data, `unreadable` yields no read and `missing` has no detected relief. A tool or height discrepancy, missing base, extra layer or estimated line width can also set `slice.review` and exit 3 even with readable codes. The `above` and `noBase` lists use original tag numbers. No source values, filenames or machine comments are printed.
+
+This reads files only. It never runs G-code or connects to hardware. It supports up to 64 MiB, 4,096 layers and a million model extrusion segments. It assumes dark relief on a light base. Inspect actual materials, tool changes, machine instructions and the first print separately. See the [reader comparison](slicer-test.md) for limitations.
