@@ -1,0 +1,8 @@
+# Optional offline release checks only. The web app never imports these.
+# Tested with CPython 3.13 (64-bit).
+numpy==2.2.1
+Pillow==11.1.0
+PyMuPDF==1.27.2.3
+trimesh==5.2.6
+manifold3d==4.0.0
+zxing-cpp==3.2.3
