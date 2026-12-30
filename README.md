@@ -2,11 +2,11 @@
 
 # QRKiln
 
-[Try the demo](https://livecodes.io/?mode=result&raw=html&x=https://cdn.jsdelivr.net/gh/wkg1/qrkiln@23f1c8676d650a42ee8c6a9ac6567d538f380290/studio.html) · [Download the offline studio](https://github.com/wkg1/qrkiln/releases/latest) · [See a finished order](examples) · [Command line](docs/cli.md) · [简体中文](README.zh-CN.md) · [Fund the project](https://app.royalty.dev/wkg1/qrkiln)
+[Try the demo](https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/a070c7c1123b1170f3495dca6cc4dbf7775ed0cd/demo.html) · [Download the offline studio](https://github.com/wkg1/qrkiln/releases/latest) · [See a finished order](examples) · [Command line](docs/cli.md) · [简体中文](README.zh-CN.md) · [Fund the project](https://app.royalty.dev/wkg1/qrkiln)
 
 Turn a list of table links, inventory IDs or guest network details into finished QR tags. Get two-color **3MF** plates, watertight **STL** solids, outlined **SVG** files, transparent **PNG** proofs or actual-size **PDF** sheets. The whole job runs in your browser.
 
-Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkiln/releases/latest) and open it in a modern browser. The studio includes fonts, geometry tools and a QR decoder. Non-Latin lettering uses available system fonts. The demo runs in a third-party LiveCodes sandbox. Use sample data there. For customer jobs, Wi-Fi settings and reliable downloads, use the standalone file.
+Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkiln/releases/latest) and open it in a modern browser. The studio includes fonts, geometry tools and a QR decoder. Non-Latin lettering uses available system fonts. The [public preview](https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/a070c7c1123b1170f3495dca6cc4dbf7775ed0cd/demo.html) uses GitHub HTML Preview. Use sample data only. For customer jobs or Wi-Fi settings, work in the standalone file. [LiveCodes](https://livecodes.io/?mode=result&raw=html&x=https://cdn.jsdelivr.net/gh/wkg1/qrkiln@bcebb50f09fb5d059d519f96b2f4db582c01b972/studio.html) offers another demo if needed, though that sandbox can block downloads.
 
 For all three examples, get the **workshop.zip** from [Releases](https://github.com/wkg1/qrkiln/releases/latest). Extract it and open `workshop/index.html`. Switch between 47 and 48 mm to see the actual plate count. Try the editable 12-table order, a 20-bin laser sheet or a guest Wi-Fi arch. The archive includes the studio and works offline.
 
