@@ -1,0 +1,5 @@
+interface:
+  display_name: "QRKiln"
+  short_description: "Turn CSV rows into QR tags and printable 3MF plates"
+  brand_color: "#FFCF36"
+  default_prompt: "Use $qrkiln to check the codes in this CSV and produce an A4 proof and a PrusaSlicer plate."
