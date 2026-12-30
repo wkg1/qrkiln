@@ -1,12 +1,22 @@
-[![QRKiln makes printable QR tags from a CSV](public/share.png)](https://wkg1.github.io/qrkiln/)
+[![QRKiln makes printable QR tags from a CSV](public/share.png)](https://github.com/wkg1/qrkiln/releases/latest)
 
 # QRKiln
 
-[Open the studio](https://wkg1.github.io/qrkiln/) · [Offline download and sample files](https://github.com/wkg1/qrkiln/releases/latest) · [简体中文](README.zh-CN.md) · [Fund the project](https://app.royalty.dev/wkg1/qrkiln)
+[Download the offline studio](https://github.com/wkg1/qrkiln/releases/latest) · [See a finished order](examples) · [Command line](docs/cli.md) · [简体中文](README.zh-CN.md) · [Fund the project](https://app.royalty.dev/wkg1/qrkiln)
 
 Turn a list of table links, inventory IDs or guest network details into finished QR tags. Get two-color **3MF** plates, watertight **STL** solids, outlined **SVG** files, transparent **PNG** proofs or actual-size **PDF** sheets. The whole job runs in your browser.
 
-**Try a twelve-table order.** Open **Batch → Series**. Replace `https://example.com/menu?t={n}` with your own URL pattern. Use `TABLE {n}` for the caption and choose two digits. Preview each tag, then export 3MF for a 220 mm bed. The ZIP includes plate coordinates matched to the input rows. You can also import [this CSV](public/tables.csv).
+Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkiln/releases/latest) and open it in a modern browser. All fonts, geometry tools and the decoder are included.
+
+### A sample order for 12 tables
+
+[See the CSV](public/tables.csv) · [Rotate the first STL](examples/table-01.stl) · [Review the proof](examples/sample-proof-en.pdf) · [Download both 3MF variants](examples)
+
+<table>
+<tr><td width="50%"><img src="examples/table-01.jpg" alt="Product rendering of yellow QR key tag TABLE 01"></td><td width="50%"><img src="examples/plate.png" alt="Twelve QR tags on one square build plate"></td></tr>
+</table>
+
+In **Batch → Series**, replace the sample URL with your own pattern. Keep `{n}` in the URL and caption. Use **Plates** to check the print run. Here, reducing the width from 48 to 47 mm lets 12 pieces fit on one 220 mm plate instead of two. The ZIP includes coordinates matched to each input row. Confirm the final size with your customer.
 
 ### What you get
 
@@ -14,21 +24,26 @@ Turn a list of table links, inventory IDs or guest network details into finished
 - Up to 100 entries per batch. Paste one value per line, two spreadsheet columns, or UTF-8 CSV with `url,label` or `label,url` headers. Quote values containing commas. Each payload can be up to 512 UTF-8 bytes.
 - A local scan check on the rendered design and warnings for small modules, narrow lettering and low contrast. The check never visits the link.
 - Artwork with outlined text, including CJK when the device has a suitable font. No font installation at the cutter.
+- Customer proofs with optional unit price and shipping in USD, EUR, GBP or CNY. Download a 2,000 px square product rendering for your listings.
+- A [local CLI](docs/cli.md) and [agent skill](skills/qrkiln/SKILL.md) for turning recurring lists into checked files.
 - English and Chinese interfaces. No account, analytics script or remote QR API.
 
 | Job | Output | Workshop note |
 | --- | --- | --- |
-| Two materials | 3MF | Each tag is a two-part assembly. Check filament slots after import. |
+| Two materials | 3MF | Check both parts and filament slots after import. |
+| PrusaSlicer | 3MF → PrusaSlicer | Select this variant to keep the relief above the base. Standard 3MF can flatten both parts in PrusaSlicer 2.9.8. |
 | One extruder | Binary STL | Switch to the darker color after the base, 2.4 mm by default. |
 | Laser | Cut SVG | Black fill for engraving, red hairline for cutting. Set the process order in your machine software. |
 | Artwork | Color SVG or PNG | True-size vector paths or 2,400 px on the long side. |
 | Print shop | A4 or US Letter PDF | Print at 100% and measure the 20 mm calibration line. |
 
-The code contains the data itself. Anyone with a tag can read it, including Wi-Fi credentials. Use a guest network. For sensitive lists, open the standalone HTML file offline. The hosted page is served by GitHub Pages. External sites only receive a visit when you follow a link to them.
+The code contains the data itself. Anyone with a tag can read it, including Wi-Fi credentials. Use a guest network. For sensitive lists, open the standalone HTML file offline. The offline edition has no runtime network dependency. External sites only receive a visit when you follow a link to them.
 
 ### What has been checked
 
-A decoder reads the rendered contours back before export. The separate [sample verifier](tools/verify_samples.py) also reconstructs QR artwork from the **actual top triangles** of the exported STL and 3MF files. It checks dimensions, mesh validity, two-part alignment, flat artwork and the A4 sheet. The four reference designs passed 24 digital reads. No physical print has been tested here. Print and scan a single sample with your material, surface finish and lighting before running a batch.
+A decoder reads the rendered contours back before export. The separate [sample verifier](tools/verify_samples.py) also reconstructs QR artwork from the **actual top triangles** of the exported STL and 3MF files. It checks dimensions, mesh validity, two-part alignment, flat artwork and the A4 sheet. The four reference designs passed 24 digital reads.
+
+[The 12-table PrusaSlicer test](docs/slicer-test.md) produced 15 layers at 0.2 mm and preserved all 12 positions. Some scans of the simulated paths failed depending on the reader and resolution. No physical print has been tested here. Print and scan a single sample with your material, surface finish and lighting before running a batch.
 
 ### Build locally
 
@@ -42,16 +57,16 @@ npm run dev
 For a full build, tests, standalone HTML and sample ZIP, run
 
 ```sh
-npm test
 npm run samples
 npm run bundle
+npm test
 ```
 
-The web build is in `dist/`, and the portable files are in `release/`. For the optional independent checks, install the packages in [tools/requirements-qa.txt](tools/requirements-qa.txt) in an isolated Python environment and run `python tools/verify_samples.py`. The sample generator needs a CJK system font for the Chinese caption.
+To regenerate the [twelve-table files](examples) with your local fonts, use `npm run workshop`. The web build is in `dist/`, and the portable files are in `release/`. For the optional independent checks, install the packages in [tools/requirements-qa.txt](tools/requirements-qa.txt) in an isolated Python environment and run `python tools/verify_samples.py`. The sample generator needs a CJK system font for the Chinese caption.
 
 ### Use and support
 
-The code is [MIT licensed](LICENSE). You may sell pieces you make with your own content. Use links, names and designs you have permission to reproduce. Third-party licenses are included in the offline file and in [notices.txt](https://wkg1.github.io/qrkiln/notices.txt).
+The code is [MIT licensed](LICENSE). You may sell pieces you make with your own content. Use links, names and designs you have permission to reproduce. Third-party licenses are included in the offline file and in the generated `dist/notices.txt`.
 
 If QRKiln saved you a setup fee or helped finish an order, [support its contributors on Royalty](https://app.royalty.dev/wkg1/qrkiln). Contributions are optional. Royalty adds its own fee at checkout, collects funds for the repository and distributes them under its [funding rules](https://royalty.dev/docs/funding). Every export format stays free.
 

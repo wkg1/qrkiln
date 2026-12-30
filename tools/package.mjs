@@ -45,6 +45,17 @@ if(existsSync('release/samples/proof.pdf')){
   writeFileSync('release/'+zipped,zipSync(kit,{level:6,mtime:new Date(2026,0,1)}))
   names.push(zipped)
 }
+if(existsSync('examples/12-tables-prusa.3mf')){
+  const contents={'tables.csv':readFileSync('public/tables.csv')}
+  for(const file of ['README.md','table-01.stl','table-01.jpg','plate.png','placement.csv','actual-size.pdf',
+    '12-tables-standard.3mf','12-tables-prusa.3mf','12-tables-cut.svg','sample-proof-en.pdf','sample-proof-zh.pdf']){
+    const bytes=readFileSync('examples/'+file)
+    contents[file]=file==='README.md'?strToU8(bytes.toString().replace('../public/tables.csv','tables.csv').replace('../docs/cli.md','https://github.com/wkg1/qrkiln/blob/main/docs/cli.md')):bytes
+  }
+  const order='QRKiln-'+version+'-12-tables.zip'
+  writeFileSync('release/'+order,zipSync(contents,{level:6,mtime:new Date(2026,0,1)}))
+  names.push(order)
+}
 function digest(file){
   return createHash('sha256').update(readFileSync('release/'+file)).digest('hex')+'  '+file
 }

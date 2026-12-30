@@ -10,7 +10,11 @@ an order.
 
 Use light filament for the base and dark for the raised pattern. For
 single-extruder STL, switch after the 2.4 mm base. Check the relief in
-the slicer and test one print first. Print proof.pdf at actual size.
+the slicer and test one print first. The 3MF samples in this pack use
+standard assemblies. PrusaSlicer users should export the PrusaSlicer
+variant from QRKiln or use the fused STL. Verify 3.0 mm total height.
+
+Print proof.pdf at actual size.
 Its 20 mm calibration line should measure 20 mm on paper.
 
 To start a batch, import tables.csv into QRKiln. The sample includes
@@ -22,5 +26,7 @@ QRKiln 码窑  /  样品包
 展示。样品中的网址、网络和编号仅作演示，正式生产前请换成自己的内容。
 
 浅色做底，深色打印图案。使用单喷头打印 STL 时，在 2.4 毫米底板完成后
-换色。请检查切片并先打一件扫码。试印 proof.pdf 时选 100% 实际大小，
+换色。样品包中的 3MF 采用通用格式。PrusaSlicer 用户请在工作台选专用
+格式重新导出，或用单体 STL。检查总高 3 毫米，并先打一件扫码。
+试印 proof.pdf 时选 100% 实际大小，
 核对纸上 20 毫米标尺。将 tables.csv 导入批量模式即可体验 12 张桌牌的排版。
