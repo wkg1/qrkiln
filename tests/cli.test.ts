@@ -70,6 +70,18 @@ test('3MF and cut SVG batches include placement maps and respect the requested b
   }
 })
 
+test('the CLI keeps PrusaSlicer volume hints exclusive to 3MF', t => {
+  const path = files(t)
+  const out = path('prusa.3mf')
+  invoke(['--prusa', '--out', out])
+  const packageFiles=unzipSync(readFileSync(out))
+  const config=strFromU8(packageFiles['Metadata/Slic3r_PE_model.config'])
+  assert.ok(!config.includes(marker))
+  assert.equal(config.match(/<volume /g)?.length, 2)
+  assert.match(config,/key="extruder" value="2"/)
+  invoke(['--prusa','--format','svg','--check'],2)
+})
+
 test('STL, SVG, PNG and multi-tag PDF use their advertised file types', t => {
   const path = files(t)
   function create(format: string, input: string, extra: string[] = []) {

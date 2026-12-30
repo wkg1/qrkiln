@@ -1,6 +1,6 @@
 import {layout} from './batch'
 import {diagnose,makePlan,profile} from './plan'
-import type {Plan, Job,Settings} from './types'
+import type {Job,Settings} from './types'
 import type {Labeler} from './plan'
 
 export const spacing=3
@@ -34,8 +34,4 @@ export function saveRun(jobs:Job[],settings:Settings,bed:number,initial:number,o
     return {width,sheets,saved:initial-sheets}
   }
   return null
-}
-
-export function firstItem(plans:Pick<Plan,'width'|'height'>[],bed:number,index:number) {
-  return onBed(plans,bed)[index]?.[0]?.index??0
 }

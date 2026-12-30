@@ -7,12 +7,12 @@ Check a whole customer list before you cut or print. The CLI runs on your own ma
 Use Node 24 and npm from the repository root. Install the locked dependencies once with `npm ci`, including development dependencies. After installation the commands run offline.
 
 ```sh
-node --import tsx tools/cli.ts public/tables.csv --check
-node --import tsx tools/cli.ts public/tables.csv --out plates.zip
-node --import tsx tools/cli.ts public/tables.csv --format pdf --out proof.pdf
+node --import tsx tools/cli.ts public/tables.csv --width 47 --strict --check
+node --import tsx tools/cli.ts public/tables.csv --width 47 --strict --prusa --out plates.zip
+node --import tsx tools/cli.ts public/tables.csv --width 47 --strict --format pdf --out proof.pdf
 ```
 
-These examples use the [sample table](../public/tables.csv). The first command writes no file. The second packs 3MF assemblies onto 220 mm square beds. The last command creates an A4 print sheet. Print the PDF at 100% and measure its 20 mm scale before producing a batch.
+These examples use the [sample table](../public/tables.csv). The first command writes no file. The second packs 12 PrusaSlicer 3MF tags onto one 220 mm square bed. The last command creates an A4 print sheet. Print the PDF at 100% and measure its 20 mm scale before producing a batch.
 
 Use a **new output filename** in an existing folder. The CLI never overwrites a file and never creates directories. Quote paths with spaces. A Windows example is
 
@@ -69,6 +69,8 @@ Use `node --import tsx tools/cli.ts --help` for a compact reference. All sizes a
 | `--background`, `--ink` | Six hexadecimal digits each | `FFCF36`, `22231F` |
 | `--plate` | Square bed side, 40–2000, for `3mf` or `cut` | 220 |
 | `--paper` | `a4` or `letter`, PDF only | `a4` |
+
+**For PrusaSlicer use `--prusa` with `--format 3mf`.** It groups each tag into one object with two parts for slots 1 and 2. Standard 3MF uses assemblies that PrusaSlicer 2.9.8 may flatten onto the bed. With a 2.4 mm base and 0.6 mm relief, verify the full height reaches 3.0 mm. This is geometry only. Choose your own machine, bed and material settings.
 
 The color settings affect the scan check and full-color formats. Check filament assignments after importing 3MF. With single-color STL, plan a material change immediately after the base layer stack. Check your laser's process order before running cut SVG.
 

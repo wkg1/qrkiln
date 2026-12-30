@@ -3,7 +3,7 @@ import {cutSheet,png,svg} from './art'
 import {onBed} from './plates'
 import {makeSolid} from './mesh'
 import {printSheet} from './pdf'
-import {stl,threeMF} from './print'
+import {stl,threeMF,type Slicer} from './print'
 import type {Plan} from './types'
 
 export const formats=['3mf','stl','svg','cut','png','pdf'] as const
@@ -13,6 +13,7 @@ export interface ExportOptions {
   format: Format
   paper: Paper
   plate: number
+  slicer?:Slicer
 }
 export interface ExportFile {
   data:Uint8Array
@@ -26,7 +27,8 @@ const nextTask=()=>new Promise<void>(done=>setTimeout(done,0))
 /** Jobs are identified by row number, never with untrusted labels or QR values. */
 export async function buildFile(plans:Plan[],options:ExportOptions,
   checkpoint: (current:number,total:number)=>void=()=>{}):Promise<ExportFile> {
-  const {format,plate,paper}=options
+  const {format,plate,paper,slicer}=options
+  const suffix=format==='3mf'&&slicer==='prusa'?'-prusa':''
   if(!plans.length) throw Error('No parts')
   const batch=plans.length>1
   const all:Record<string,Uint8Array>={}
@@ -49,7 +51,7 @@ export async function buildFile(plans:Plan[],options:ExportOptions,
       const s=sheets[i],name='qrkiln-plate-'+id(i)
       if(format==='3mf'){
         const print=s.map(({index,x,y})=>({plan:plans[index],x,y,name:'Tag '+id(index)}))
-        add(name+'.3mf',threeMF(print))
+        add(name+suffix+'.3mf',threeMF(print,slicer))
       }else add(name+'-cut.svg',strToU8(cutSheet(plans,s,plate,plate)))
     }
     const positions=sheets.flatMap((s,i)=>s.map(t=>[t.index+1,i+1,+t.x.toFixed(4),+t.y.toFixed(4)].join(',')))
@@ -60,7 +62,7 @@ export async function buildFile(plans:Plan[],options:ExportOptions,
       await nextTask()
       const plan=plans[i]
       const prefix='qrkiln-'+plan.shape+(batch?'-'+id(i):'')
-      if(format==='3mf') add(prefix+'.3mf',threeMF([{plan,x:0,y:0,name:'QRKiln'}]))
+      if(format==='3mf') add(prefix+suffix+'.3mf',threeMF([{plan,x:0,y:0,name:'QRKiln'}],slicer))
       else if(format==='stl') add(prefix+'.stl',stl(makeSolid(plan)))
       else if(format==='png') add(prefix+'.png',await png(plan))
       else if(format==='svg') add(prefix+'.svg',strToU8(svg(plan)))
@@ -72,7 +74,7 @@ export async function buildFile(plans:Plan[],options:ExportOptions,
     const [name,data]=Object.entries(all)[0]
     return {name,data,mime:mime[format]}
   }
-  return {name:'qrkiln-'+plans.length+'-'+format+'.zip',mime:'application/zip',
+  return {name:'qrkiln-'+plans.length+'-'+format+suffix+'.zip',mime:'application/zip',
     data:zipSync(all,{level: format==='3mf'||format==='png'?0:5})}
 }
 

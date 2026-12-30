@@ -59,17 +59,36 @@ function coordinate(value: number) {
   return Math.fround(rounded) === value ? rounded : Number(value.toPrecision(9))
 }
 
-function writeMesh(write: (chunk: string) => void, { positions, indices }: Mesh) {
-  write('<mesh><vertices>')
+type Writer = (chunk: string) => void
+
+function vertices(write: Writer, { positions }: Mesh, left = 0, bottom = 0) {
   for (let i = 0; i < positions.length; i += 3) {
-    const x = coordinate(positions[i]), y = coordinate(positions[i + 1]), z = coordinate(positions[i + 2])
+    const x = coordinate(positions[i] + left), y = coordinate(positions[i + 1] + bottom), z = coordinate(positions[i + 2])
     write('<vertex x="' + x + '" y="' + y + '" z="' + z + '"/>')
   }
-  write('</vertices><triangles>')
+}
+
+function triangles(write: Writer, { indices }: Mesh, offset = 0, material?: number) {
+  const props = material === undefined ? '' : ' pid="1" p1="' + material + '"'
   for (let i = 0; i < indices.length; i += 3) {
-    write('<triangle v1="' + indices[i] + '" v2="' + indices[i + 1] + '" v3="' + indices[i + 2] + '"/>')
+    write('<triangle v1="' + (indices[i] + offset) + '" v2="' + (indices[i + 1] + offset) +
+      '" v3="' + (indices[i + 2] + offset) + '"' + props + '/>')
   }
+}
+
+function writeMesh(write: Writer, mesh: Mesh) {
+  write('<mesh><vertices>')
+  vertices(write, mesh)
+  write('</vertices><triangles>')
+  triangles(write, mesh)
   write('</triangles></mesh>')
+}
+
+function prusaVolume(first: number, stop: number, name: string, slot: number) {
+  return '<volume firstid="' + first + '" lastid="' + (stop - 1) + '">' +
+    '<metadata type="volume" key="name" value="' + name + '"/>' +
+    '<metadata type="volume" key="volume_type" value="ModelPart"/>' +
+    '<metadata type="volume" key="extruder" value="' + slot + '"/></volume>'
 }
 
 export interface PrintItem {
@@ -81,9 +100,12 @@ export interface PrintItem {
   name: string
 }
 
-/** Core 3MF, with two named material parts in each movable assembly.
- * The material hints are portable. Extruder selection stays with the slicer. */
-export function threeMF(items: readonly PrintItem[]): Uint8Array<ArrayBuffer> {
+export type Slicer = 'core' | 'prusa'
+
+/** Core 3MF uses two movable components. PrusaSlicer treats the components
+ * as independent objects, so its variant stores one mesh per tag with
+ * volume ranges and explicit filament slots, without a printer profile. */
+export function threeMF(items: readonly PrintItem[], slicer: Slicer = 'core'): Uint8Array<ArrayBuffer> {
   if (!items.length) throw Error('Empty build plate')
   const chunks: Uint8Array[] = []
   const zip = new Zip((error, chunk) => {
@@ -96,7 +118,9 @@ export function threeMF(items: readonly PrintItem[]): Uint8Array<ArrayBuffer> {
     zip.add(file)
     return file
   }
-  entry('[Content_Types].xml').push(strToU8(contentTypes), true)
+  const prusa = slicer === 'prusa'
+  const types = prusa ? contentTypes.replace('</Types>', '<Default Extension="config" ContentType="application/xml"/></Types>') : contentTypes
+  entry('[Content_Types].xml').push(strToU8(types), true)
   entry('_rels/.rels').push(strToU8(relationships), true)
   const model = entry('3D/3dmodel.model')
   // Stream the XML so even a full bed of detailed tags only needs one
@@ -125,12 +149,30 @@ export function threeMF(items: readonly PrintItem[]): Uint8Array<ArrayBuffer> {
   }
   const assignments = items.map(({ plan }) => [material('Base', plan.paper), material('Relief', plan.ink)])
   write('</basematerials>')
-  const build: string[] = []
+  const build: string[] = [], config: string[] = []
   items.forEach(({ plan, x, y, name }, i) => {
     if (!Number.isFinite(x) || !Number.isFinite(y)) throw Error('Invalid build position')
     const first = 2 + i * 3
     const title = attribute(name.trim() || 'Tag ' + (i + 1))
     const { base, marks } = makeMeshes(plan)
+    if (prusa) {
+      const id = i + 2
+      // Keep both volumes in bed space. Some importers apply a build item's
+      // transform to just the first volume, displacing the upper artwork.
+      write('<object id="' + id + '" type="model" name="' + title + '" pid="1" pindex="' + assignments[i][0] + '"><mesh><vertices>')
+      vertices(write, base, x, y)
+      vertices(write, marks, x, y)
+      write('</vertices><triangles>')
+      triangles(write, base, 0, assignments[i][0])
+      triangles(write, marks, base.positions.length / 3, assignments[i][1])
+      write('</triangles></mesh></object>')
+      const split = base.indices.length / 3
+      config.push('<object id="' + id + '" instances_count="1"><metadata type="object" key="name" value="' + title + '"/>',
+        prusaVolume(0, split, title + ' - Base', 1),
+        prusaVolume(split, split + marks.indices.length / 3, title + ' - Relief', 2), '</object>')
+      build.push('<item objectid="' + id + '"/>')
+      return
+    }
     function object(id: number, role: string, index: number, mesh: Mesh) {
       write('<object id="' + id + '" type="model" name="' + title + ' - ' + role + '" pid="1" pindex="' + index + '">')
       writeMesh(write, mesh)
@@ -145,6 +187,7 @@ export function threeMF(items: readonly PrintItem[]): Uint8Array<ArrayBuffer> {
   })
   write('</resources><build>' + build.join('') + '</build></model>')
   model.push(strToU8(buffer), true)
+  if (prusa) entry('Metadata/Slic3r_PE_model.config').push(strToU8(header + '<config>' + config.join('') + '</config>'), true)
   zip.end()
   const result = new Uint8Array(chunks.reduce((total, chunk) => total + chunk.length, 0))
   let offset = 0

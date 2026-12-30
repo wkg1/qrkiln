@@ -23,6 +23,7 @@ Pass data through files or stdin only. Never put passwords in arguments.
   --out PATH         Create a new file in an existing folder, never overwrite
   --strict           Also fail for small modules, small labels or low contrast
   --format TYPE      3mf (default), stl, svg, cut, png or pdf
+  --prusa            PrusaSlicer 3MF with one object and two parts per tag
   --shape TYPE       keytag (default), tile, arch or disc
   --width MM         Width from 32 to 160 (default 48)
   --base MM          Base thickness from 1 to 8 (default 2.4)
@@ -52,7 +53,7 @@ const flag = { type: 'boolean' } as const
 function options(args: string[]) {
   try {
     return parseArgs({ args, strict: true, allowPositionals: true, tokens: true, options: {
-      check: flag, strict: flag, out: option, format: option, shape: option,
+      check: flag, strict: flag, prusa: flag, out: option, format: option, shape: option,
       width: option, base: option, relief: option, nozzle: option, ecc: option,
       background: option, ink: option, plate: option, paper: option,
     } })
@@ -132,6 +133,7 @@ async function run(args: string[]) {
   if (positionals.length > 1) throw new Problem('Pass a single CSV or TSV file or - for stdin.')
   if (Boolean(v.check) === (v.out !== undefined)) throw new Problem('Use exactly one of --check or --out PATH.')
   const format = choice('format', v.format ?? '3mf', formats)
+  if (v.prusa && format !== '3mf') throw new Problem('--prusa applies to 3mf only.')
   const paper = choice('paper', v.paper ?? 'a4', ['a4', 'letter'] as const)
   const plate = mm('plate', v.plate, 220, 40, 2000)
   if (v.paper !== undefined && format !== 'pdf') throw new Problem('--paper applies to PDF only.')
@@ -186,7 +188,7 @@ async function run(args: string[]) {
   const blocked = failed.length > 0 || (v.strict && smallModules.length + smallLabels.length + lowContrast.length > 0)
   let written = false
   if (!blocked && v.out !== undefined) {
-    const file = await buildFile(plans, { format, paper, plate })
+    const file = await buildFile(plans, { format, paper, plate, slicer: v.prusa ? 'prusa' : 'core' })
     if (extname(file.name) !== suffix) throw new Problem('Unexpected export format.', 1)
     try {
       // Exclusive creation also protects an existing file reached through a
