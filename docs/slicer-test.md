@@ -24,7 +24,22 @@ We projected 113,671 dark-material extrusion segments onto a white background, u
 | Three relief layers combined | 12/12 | 12/12 | 9/12 |
 | Top layer alone | 0/12 | 12/12 | 1/12 |
 
-One follow-up used two perimeters instead of three on the same test plate. ZXing then read all 12 isolated top layers at both resolutions. This is a result for the stated test, and other setups may differ.
+### Follow-up at higher precision
+
+The two-perimeter setting first looked promising when we rasterized the paths directly at 20 px/mm. That improvement depended on how we rounded line widths. We repeated the top layer test by rasterizing at **80 px/mm** and downsampling, with the same 12 payloads in both a browser export and a CLI export. At nominal extrusion widths the two files gave matching results.
+
+| Top surface settings | ZXing at 20 px/mm | ZXing at 5 px/mm | OpenCV at 20 px/mm | OpenCV at 5 px/mm |
+| --- | --- | --- | --- | --- |
+| 3 perimeters, 45° fill | 0/12 | 0/12 | 0/12 | 0/12 |
+| 2 perimeters, 45° fill | 10/12 | 12/12 | 0/12 | 10/12 |
+| 3 perimeters, 0° fill | 12/12 | 12/12 | 12/12 | 12/12 |
+
+At 0° fill, both readers also decoded all 12 at 95% and 105% simulated line width. This makes **0° fill** worth testing on this design. Always inspect a physical sample. The model assumes the relief is dark regardless of actual filament, lighting or extrusion.
+
+### Other import and layer checks
+
+- OrcaSlicer 2.5.5 kept two parts per tag for the **standard** 3MF. With the PrusaSlicer variant it kept only one part per tag. In six CLI tests the output used filament 1 only, even with both colors available. Choose standard, assign materials to parts manually and verify the sliced preview.
+- A separate test with a 2.2 mm base and a 0.2 mm relief at 0.3 mm layer height lost the entire relief without a warning. At 0.2 mm layer height it reappeared. Check that the relief survives slicing and reserve several layers for it.
 
 Reader choice and resolution matter. Print one sample, then check with the intended phones and lighting. If needed, make the tag wider or shorten the encoded content so each QR module is larger.
 
@@ -32,4 +47,4 @@ Reader choice and resolution matter. Print one sample, then check with the inten
 
 测试文件为专用版 3MF。PrusaSlicer 2.9.8 使用双 0.4 毫米喷嘴和 0.2 毫米层高时，导入了 12 个对象，每件含两个部件。位置与排版表一致，共 15 层，底板在 2.4 毫米结束，2.6 毫米开始打印深色图案，总高 3 毫米。切片过程中没有报警。通用版在这次测试中将凸起放到了平台上，使用此软件请选专用版。
 
-将三层深色路径叠加后，ZXing 在两种分辨率下都读对了全部 12 个码，OpenCV 读对了 9 个。默认设置下单独取最上层高分辨率图像时，ZXing 未成功读取。另一次在相同条件下将轮廓圈数从三圈改为两圈，ZXing 在两种分辨率下都读回了顶层的 12 个码。材料、光照和手机型号均会影响实物识别。请先试打并扫码。
+将三层深色路径叠加后，ZXing 在两种分辨率下都读对了全部 12 个码，OpenCV 读对了 9 个。默认设置下单独取最上层高分辨率图像时，ZXing 未成功读取。调整轮廓圈数后的改善受模拟精度影响。用更高精度复核后，保留三圈并将填充角度改为 0° 的样品，在两种分辨率以及正负 5% 的线宽变化下，两个扫码器都读回了 12 个码。此结果只适用于本组模拟。OrcaSlicer 2.5.5 建议选通用 3MF 后手动分配耗材。凸起高度应覆盖多层，务必确认切片中仍有图案。材料、光照和手机型号均会影响实物识别。请先试打并扫码。

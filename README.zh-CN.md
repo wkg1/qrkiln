@@ -2,9 +2,11 @@
 
 # QRKiln 码窑
 
-[下载离线工作台及样品](https://github.com/wkg1/qrkiln/releases/latest) · [看整套示例订单](examples) · [命令行](docs/cli.md) · [English](README.md) · [赞助项目](https://app.royalty.dev/wkg1/qrkiln)
+[在线试用](https://livecodes.io/?mode=result&raw=html&x=https://cdn.jsdelivr.net/gh/wkg1/qrkiln@23f1c8676d650a42ee8c6a9ac6567d538f380290/studio.html) · [下载离线工作台及样品](https://github.com/wkg1/qrkiln/releases/latest) · [看整套示例订单](examples) · [命令行](docs/cli.md) · [English](README.md) · [赞助项目](https://app.royalty.dev/wkg1/qrkiln)
 
 输入一个链接，或粘贴一整张表，生成能交给 3D 打印机、激光切割机或印刷店的二维码牌。支持钥匙牌、方牌、拱牌和圆牌。每批最多 100 件。
+
+在线试用使用第三方 LiveCodes 沙盒，适合用示例数据体验，部分浏览器会阻止下载。处理客户资料、真实 Wi-Fi 信息或保存文件请用离线版。
 
 ## 做一批餐厅桌牌
 
@@ -29,6 +31,7 @@
 | --- | --- | --- |
 | 多材料打印 | 3MF | 底板和凸起分为两个实体，导入后检查耗材分配。 |
 | PrusaSlicer | 3MF → PrusaSlicer | 2.9.8 可能把通用格式的两部分都放到平台上。专用格式保留部件位置，导入后请核对切片总高。 |
+| OrcaSlicer | 3MF → 通用 3MF | 手动给两个部件分配耗材，核对分色与层高。 |
 | 单喷头打印 | STL | 用浅色打底，底板完成后换成深色，默认换色高度 2.4 mm。 |
 | 激光加工 | 激光 SVG | 黑色填充为雕刻区，红色轮廓为切割线。核对顺序与设备参数。 |
 | 发给客户校样 | PNG、彩色 SVG | 透明 PNG 长边 2400 像素，SVG 的文字已转成路径。 |

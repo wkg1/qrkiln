@@ -2,11 +2,11 @@
 
 # QRKiln
 
-[Download the offline studio](https://github.com/wkg1/qrkiln/releases/latest) · [See a finished order](examples) · [Command line](docs/cli.md) · [简体中文](README.zh-CN.md) · [Fund the project](https://app.royalty.dev/wkg1/qrkiln)
+[Try the demo](https://livecodes.io/?mode=result&raw=html&x=https://cdn.jsdelivr.net/gh/wkg1/qrkiln@23f1c8676d650a42ee8c6a9ac6567d538f380290/studio.html) · [Download the offline studio](https://github.com/wkg1/qrkiln/releases/latest) · [See a finished order](examples) · [Command line](docs/cli.md) · [简体中文](README.zh-CN.md) · [Fund the project](https://app.royalty.dev/wkg1/qrkiln)
 
 Turn a list of table links, inventory IDs or guest network details into finished QR tags. Get two-color **3MF** plates, watertight **STL** solids, outlined **SVG** files, transparent **PNG** proofs or actual-size **PDF** sheets. The whole job runs in your browser.
 
-Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkiln/releases/latest) and open it in a modern browser. All fonts, geometry tools and the decoder are included.
+Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkiln/releases/latest) and open it in a modern browser. The studio includes fonts, geometry tools and a QR decoder. Non-Latin lettering uses available system fonts. The demo runs in a third-party LiveCodes sandbox. Use sample data there. For customer jobs, Wi-Fi settings and reliable downloads, use the standalone file.
 
 ### A sample order for 12 tables
 
@@ -32,6 +32,7 @@ In **Batch → Series**, replace the sample URL with your own pattern. Keep `{n}
 | --- | --- | --- |
 | Two materials | 3MF | Check both parts and filament slots after import. |
 | PrusaSlicer | 3MF → PrusaSlicer | Select this variant to keep the relief above the base. Standard 3MF can flatten both parts in PrusaSlicer 2.9.8. |
+| OrcaSlicer | 3MF → Standard | Assign light and dark filaments to the two parts manually. Check the sliced layers. |
 | One extruder | Binary STL | Switch to the darker color after the base, 2.4 mm by default. |
 | Laser | Cut SVG | Black fill for engraving, red hairline for cutting. Set the process order in your machine software. |
 | Artwork | Color SVG or PNG | True-size vector paths or 2,400 px on the long side. |

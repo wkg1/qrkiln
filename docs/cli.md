@@ -1,6 +1,6 @@
 # QRKiln command line
 
-Check a whole customer list before you cut or print. The CLI runs on your own machine, uses the same outlines and file writers as the [studio](https://wkg1.github.io/qrkiln/), and works without a browser or a local server.
+Check a whole customer list before you cut or print. The CLI runs on your own machine, uses the same outlines and file writers as the [studio](https://github.com/wkg1/qrkiln/releases/latest), and works without a browser or a local server.
 
 ## Try a twelve-table order
 
