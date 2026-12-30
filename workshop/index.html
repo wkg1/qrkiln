@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>3D print 12 QR table tags from a CSV, with 3MF, laser SVG and proofs · QRKiln</title>
+  <meta name="description" content="Try free, editable QR keychains, a guest Wi-Fi sign and a 20-label laser sheet. Compare two real plate layouts and inspect sliced QR paths locally.">
+  <link rel="canonical" href="https://wkg1.github.io/qrkiln/workshop/">
+  <link rel="alternate" hreflang="en" href="https://wkg1.github.io/qrkiln/workshop/">
+  <link rel="alternate" hreflang="zh-CN" href="https://wkg1.github.io/qrkiln/workshop/zh.html">
+  <meta property="og:title" content="3D print 12 QR table tags from a CSV, with 3MF, laser SVG and proofs">
+  <meta property="og:description" content="Try free, editable QR keychains, a guest Wi-Fi sign and a 20-label laser sheet. Compare two real plate layouts and inspect sliced QR paths locally.">
+  <meta property="og:image" content="https://wkg1.github.io/qrkiln/workshop/table-01.jpg">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="workshop.css">
+</head>
+<body>
+<header><div class="wrap"><a href="../studio.html?template=tables&amp;lang=en&amp;from=workshop" class="brand"><img width="36" height="36" alt="" src="icon.svg">QRKiln</a>
+  <nav><a href="#more">More templates</a><a href="zh.html" lang="zh-CN">简体中文</a>
+    <a class="compact" href="https://github.com/wkg1/qrkiln/releases/latest">Download <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main>
+  <section class="wrap hero">
+    <div class="copy">
+      <div class="eyebrow"><i></i>QRKILN  /  WORKSHOP NOTES</div>
+      <h1>12 table tags.<br>One plate.</h1>
+      <p>Turn a CSV of menu links into numbered QR key tags, a customer proof and a two-color 3MF. Edit this sample and export it all on your device.</p>
+      <div class="buttons"><a class="primary" href="../studio.html?template=tables&amp;lang=en&amp;from=workshop">Edit the 12 tags <b aria-hidden="true">→</b></a>
+      <a class="under" href="sample-proof-en.pdf">View sample proof <span aria-hidden="true">↗</span></a></div>
+      <small>Free and open source · No sign-in · Illustrative prices</small>
+    </div>
+    <figure><img src="table-01.jpg" alt="A rendering of a yellow TABLE 01 QR tag on a metal key ring" width="960" height="960">
+      <figcaption>01 / 12 <span>47 × 67.445 mm</span></figcaption></figure>
+  </section>
+
+  <section class="wrap paper" id="layout">
+    <div class="copy">
+      <p class="kicker">01 &nbsp; / &nbsp; LAYOUT</p>
+      <h2>One millimeter saves a print run</h2>
+      <p>A 220 mm bed with a 4 mm margin leaves 212 mm. At 48 mm wide, three rows with 3 mm gaps need 212.64 mm. Shrink each tag to 47 mm and those rows need just 208.335 mm.</p>
+      <p>Switch widths to see the actual layout. Confirm size and scan quality before changing an order.</p>
+      <div class="links"><a href="tables.csv" download>Menu CSV <span aria-hidden="true">↓</span></a><a href="placement.csv" download>47 mm positions <span aria-hidden="true">↓</span></a><a href="actual-size.pdf" download>Actual-size PDF <span aria-hidden="true">↓</span></a></div>
+    </div>
+    <fieldset class="bed">
+      <legend>Compare tag widths</legend>
+      <input type="radio" name="width" id="w48"><input type="radio" name="width" id="w47" checked>
+      <div class="selector"><label for="w48">48 mm</label><label for="w47">47 mm</label></div>
+      <div class="layout before"><div class="beds"><img loading="lazy" src="wide-1.png" width="880" height="880" alt="Eight tags on the first plate"><img loading="lazy" src="wide-2.png" width="880" height="880" alt="Four on the second plate"></div><p>2 PLATES · 8 + 4 TAGS</p></div>
+      <div class="layout after"><div class="beds"><img src="plate.png" width="1100" height="1100" alt="Twelve tags on one plate"></div><p>1 PLATE · 12 TAGS</p></div>
+    </fieldset>
+  </section>
+
+  <section class="wrap article">
+    <div class="body">
+      <p class="kicker">02 &nbsp; / &nbsp; SLICING</p>
+      <h2>Check the QR after slicing</h2>
+      <p>For PrusaSlicer, choose its dedicated 3MF. Check the light base and dark relief are on separate filament slots. The 2.4 mm base and 0.6 mm relief should reach 3.0 mm. With one extruder use the solid STL and change filament above the base.</p>
+      <div class="links"><a href="12-tables-prusa.3mf" download>PrusaSlicer 3MF <span aria-hidden="true">↓</span></a><a href="12-tables-standard.3mf" download>Standard 3MF <span aria-hidden="true">↓</span></a><a href="table-01.stl" download>First STL <span aria-hidden="true">↓</span></a></div>
+    </div>
+    <figure class="test"><a href="slice-check.png"><img src="slice-check.png" loading="lazy" width="1800" height="934" alt="In simulation, top-layer matches rose from 0 to 12 at zero-degree fill. Both stacks matched all 12."></a></figure>
+    <div class="body">
+      <p>Preserve positions and export PrusaSlicer text G-code without arcs. In QRKiln, select G-code and check it against the same rows and plate. Yellow marks gaps on the first tag. At 45° fill all 12 needed the three-layer projection for a match. At 0° all 12 also matched on the top layer alone.</p>
+      <p class="note">These are simulated paths. Check one physical print with the intended phones, filament and lighting.</p>
+      <a class="under" href="https://github.com/wkg1/qrkiln/blob/main/docs/slicer-test.md">Test settings and reader comparison <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+
+  <section class="wrap picks" id="more">
+    <p class="kicker">03 &nbsp; / &nbsp; MORE TEMPLATES</p>
+    <h2>Start another job</h2>
+    <div class="samples">
+      <article>
+        <a href="../studio.html?template=inventory&amp;lang=en&amp;from=workshop"><img loading="lazy" width="960" height="960" src="inventory.jpg" alt="Render of a blue BIN 001 inventory label"></a>
+        <h3>20 inventory labels</h3>
+        <p>BIN 001 encodes BIN-001. In the laser SVG the black fill is engraving and red outlines are cuts. Lettering is outlined. Compare the numbers with the CSV and verify the operations in the laser software.</p>
+        <div class="links"><a href="inventory.csv" download>CSV <span aria-hidden="true">↓</span></a><a href="inventory-cut.svg" download>Cut SVG <span aria-hidden="true">↓</span></a><a href="inventory.pdf" download>Proof PDF <span aria-hidden="true">↓</span></a></div>
+        <a class="under" href="../studio.html?template=inventory&amp;lang=en&amp;from=workshop">Edit the numbering →</a>
+      </article>
+      <article>
+        <a href="../studio.html?template=guest&amp;lang=en&amp;from=workshop"><img loading="lazy" width="960" height="960" src="guest.jpg" alt="Render of a mint guest Wi-Fi arch"></a>
+        <h3>Guest Wi-Fi sign</h3>
+        <p>A 68 mm arch with a fictional network and password. Anyone who sees the code can read its contents. Enter guest credentials in the offline edition. Use only sample data in public listings.</p>
+        <div class="links"><a href="guest.stl" download>STL <span aria-hidden="true">↓</span></a><a href="guest.svg" download>Color SVG <span aria-hidden="true">↓</span></a><a href="guest.pdf" download>Proof PDF <span aria-hidden="true">↓</span></a></div>
+        <a class="under" href="../studio.html?template=guest&amp;lang=en&amp;from=workshop">Open sample network →</a>
+      </article>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><div><h2>Did QRKiln help ship an order?</h2>
+  <p>All exports are free. Sell pieces made with your own content. Optional funding goes to the contributor pool on Royalty, which adds a processing fee.</p></div>
+  <a class="primary" href="https://app.royalty.dev/wkg1/qrkiln">Support QRKiln <span aria-hidden="true">↗</span></a></div>
+  <div class="wrap fine"><span>QRKiln 1.2.0 · Sample</span><a href="notices.txt">Licenses</a><a href="https://github.com/wkg1/qrkiln">GitHub <span aria-hidden="true">↗</span></a></div></footer>
+</body>
+</html>
