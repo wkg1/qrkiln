@@ -4,13 +4,17 @@ import { extname } from 'node:path'
 import { parseArgs } from 'node:util'
 import { BatchError, parseList } from '../src/batch'
 import { readBack } from '../src/check'
+import { forPricing } from '../src/costSource'
 import { lettering } from '../src/lettering'
 import { buildFile, formats } from '../src/output'
 import { defaults, diagnose, makePlan, PlanError } from '../src/plan'
 import { onBed } from '../src/plates'
+import { proofSheet, type ProofOptions } from '../src/proof'
 import { assess, expectedSheets, offsetSheet } from '../src/sliceReport'
 import { inspectSlice } from '../src/sliceScan'
 import type { Plan, Settings } from '../src/types'
+import { readUsage } from '../src/usage'
+import { proofBytes, readProofOptions } from './quote-input'
 
 const help = `QRKiln  |  Turn a local CSV or TSV into QR tags
 
@@ -23,11 +27,13 @@ Pass data through files or stdin only. Never put passwords in arguments.
 
   --check            Scan the rendered tags without writing anything
   --gcode FILE       With --check, read a PrusaSlicer text plate (max 64 MiB)
+  --usage            With --gcode, include plate estimates and pricing eligibility
   --plate-index N    One-based plate from the same input and settings (default 1)
   --centered         Treat the entire G-code plate as centered on the bed
   --out PATH         Create a new file in an existing folder, never overwrite
   --strict           Also fail for small modules, small labels or low contrast
-  --format TYPE      3mf (default), stl, svg, cut, png or pdf
+  --format TYPE      3mf (default), stl, svg, cut, png, pdf or proof
+  --proof FILE.json  Required for proof. Local UTF-8 order settings, max 8 KiB
   --prusa            PrusaSlicer 3MF with one object and two parts per tag
   --shape TYPE       keytag (default), tile, arch or disc
   --width MM         Width from 32 to 160 (default 48)
@@ -38,7 +44,7 @@ Pass data through files or stdin only. Never put passwords in arguments.
   --background RGB   Base color as six hex digits (default FFCF36)
   --ink RGB          Raised color as six hex digits (default 22231F)
   --plate MM         Square 3mf or cut bed from 40 to 2000 (default 220)
-  --paper NAME       PDF paper, a4 (default) or letter
+  --paper NAME       Print sheets only, a4 (default) or letter. Proofs use A4
   --help, -h         Print this guide
 
 Use .pdf for any PDF, .zip for other batches and the format extension for
@@ -47,8 +53,13 @@ one-based tag numbers only. Exit codes 0 success, 1 I/O or export failure,
 2 invalid arguments or input, 3 failed checks or slice needs review.
 
   node --import tsx tools/cli.ts public/tables.csv --out plates.zip
-  node --import tsx tools/cli.ts public/tables.csv --format pdf --out proof.pdf
-  node --import tsx tools/cli.ts public/tables.csv --width 47 --check --gcode plate.gcode`
+  node --import tsx tools/cli.ts public/tables.csv --format pdf --out print-sheet.pdf
+  node --import tsx tools/cli.ts public/tables.csv --format proof --proof order.json --out proof.pdf
+  node --import tsx tools/cli.ts public/tables.csv --width 47 --check --gcode plate.gcode --usage
+
+Proof JSON requires shop, reference, lang (en or zh), currency (USD, EUR,
+GBP or CNY) and showPrice (boolean). With prices on, also provide unit and
+shipping as decimal strings. With prices off, omit both. Never include rates.`
 
 class Problem extends Error {
   constructor(message: string, readonly status = 2) { super(message) }
@@ -59,7 +70,8 @@ const flag = { type: 'boolean' } as const
 function options(args: string[]) {
   try {
     return parseArgs({ args, strict: true, allowPositionals: true, tokens: true, options: {
-      check: flag, gcode: option, 'plate-index': option, centered: flag, strict: flag, prusa: flag, out: option, format: option, shape: option,
+      check: flag, gcode: option, usage: flag, 'plate-index': option, centered: flag, strict: flag,
+      prusa: flag, out: option, format: option, proof: option, shape: option,
       width: option, base: option, relief: option, nozzle: option, ecc: option,
       background: option, ink: option, plate: option, paper: option,
     } })
@@ -102,19 +114,24 @@ function localPath(path: string) {
   return path
 }
 
-async function readLocalText(source: string, gcode = false) {
+async function readLocalText(source: string, kind: 'table' | 'gcode' | 'proof' = 'table') {
+  if (source === '-' && kind !== 'table') throw new Problem('Use a local file for --' + kind + '.')
   if (source === '-' && process.stdin.isTTY) throw new Problem('Pass a table path or pipe a UTF-8 table to stdin.')
-  if (gcode && source === '-') throw new Problem('Use a local file for --gcode.')
-  const limit = (gcode ? 64 : 1) * 1024 * 1024
+  const limit = kind === 'proof' ? proofBytes : (kind === 'gcode' ? 64 : 1) * 1024 * 1024
+  const tooLarge = kind === 'proof' ? 'The proof settings exceed 8 KiB.' :
+    kind === 'gcode' ? 'The slice exceeds 64 MiB. Use a smaller plate.' : 'The input exceeds 1 MiB. Split the list.'
   const chunks: Buffer[] = []
   let bytes = 0
   try {
-    if (source !== '-' && !(await stat(localPath(source))).isFile()) throw new Problem('Expected a regular file.')
+    if (source !== '-') {
+      const file = await stat(localPath(source))
+      if (!file.isFile()) throw new Problem('Expected a regular file.')
+      if (file.size > limit) throw new Problem(tooLarge)
+    }
     const stream = source === '-' ? process.stdin : createReadStream(source)
     for await (const chunk of stream) {
       bytes += chunk.length
-      if (bytes > limit) throw new Problem(gcode ? 'The slice exceeds 64 MiB. Use a smaller plate.' :
-        'The input exceeds 1 MiB. Split the list.')
+      if (bytes > limit) throw new Problem(tooLarge)
       chunks.push(chunk)
     }
   } catch (error) {
@@ -130,6 +147,19 @@ async function readLocalText(source: string, gcode = false) {
   }
 }
 
+async function orderSettings(source: string): Promise<ProofOptions> {
+  if (extname(localPath(source)).toLowerCase() !== '.json') throw new Problem('Use a local .json file for --proof.')
+  const text = await readLocalText(source, 'proof')
+  try {
+    return readProofOptions(text)
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error
+    throw new Problem(error.message === 'price' ? 'Enter approved unit and shipping amounts as decimal strings with up to two decimal places.' :
+      error.message === 'caption' ? 'Use up to 36 shop and 24 reference characters without control codes.' :
+      'Invalid proof JSON. Check required fields and remove duplicates or extra fields. See --help.')
+  }
+}
+
 async function run(args: string[]) {
   if (!args.length || (args.length === 1 && ['--help', '-h'].includes(args[0]))) {
     console.log(help)
@@ -140,19 +170,23 @@ async function run(args: string[]) {
   if (new Set(keys).size !== keys.length) throw new Problem('Supply each option only once.')
   if (positionals.length > 1) throw new Problem('Pass a single CSV or TSV file or - for stdin.')
   if (Boolean(v.check) === (v.out !== undefined)) throw new Problem('Use exactly one of --check or --out PATH.')
-  const format = choice('format', v.format ?? '3mf', formats)
+  const format = choice('format', v.format ?? '3mf', [...formats, 'proof'] as const)
+  if ((v.proof !== undefined) !== (format === 'proof')) {
+    throw new Problem('Use --format proof and --proof FILE.json together.')
+  }
   if (v.gcode !== undefined && (!v.check || format !== '3mf')) {
     throw new Problem('Use --gcode with --check and 3mf design settings only.')
   }
   if (v.gcode === undefined && (v.centered || v['plate-index'] !== undefined)) {
     throw new Problem('--plate-index and --centered require --gcode.')
   }
+  if (v.usage && v.gcode === undefined) throw new Problem('--usage requires --check and --gcode FILE.')
   const indexText = v['plate-index'] ?? '1'
   if (!/^[1-9]\d{0,2}$/.test(indexText)) throw new Problem('Use a one-based --plate-index.')
   if (v.prusa && format !== '3mf') throw new Problem('--prusa applies to 3mf only.')
   const paper = choice('paper', v.paper ?? 'a4', ['a4', 'letter'] as const)
   const plate = mm('plate', v.plate, 220, 40, 2000)
-  if (v.paper !== undefined && format !== 'pdf') throw new Problem('--paper applies to PDF only.')
+  if (v.paper !== undefined && format !== 'pdf') throw new Problem('--paper applies only to --format pdf. Proofs use A4.')
   if (v.plate !== undefined && !['3mf', 'cut'].includes(format)) throw new Problem('--plate applies to 3mf or cut only.')
   const settings: Settings = {
     shape: choice('shape', v.shape ?? defaults.shape, ['keytag', 'tile', 'arch', 'disc'] as const),
@@ -163,8 +197,10 @@ async function run(args: string[]) {
     ecc: choice('ecc', v.ecc ?? defaults.ecc, ['L', 'M', 'Q', 'H'] as const),
     paper: color(v.background, defaults.paper), ink: color(v.ink, defaults.ink),
   }
+  const proof = v.proof === undefined ? undefined : await orderSettings(v.proof)
   const jobs = parseList(await readLocalText(positionals[0] ?? '-'))
-  const suffix = format === 'pdf' ? '.pdf' : jobs.length > 1 ? '.zip' : format === 'cut' ? '.svg' : '.' + format
+  const suffix = format === 'pdf' || format === 'proof' ? '.pdf' :
+    jobs.length > 1 ? '.zip' : format === 'cut' ? '.svg' : '.' + format
   if (v.out !== undefined) {
     if (extname(localPath(v.out)).toLowerCase() !== suffix) {
       throw new Problem('For this format and tag count --out must end in ' + suffix)
@@ -201,16 +237,25 @@ async function run(args: string[]) {
     }
   }
   if (v.plate !== undefined) onBed(plans, plate)
+  const designBlocked = failed.length > 0 || (!!v.strict && smallModules.length + smallLabels.length + lowContrast.length > 0)
   let slice
   if (v.gcode !== undefined) {
     const sheets = expectedSheets(jobs, settings, plate)
     const index = Number(indexText) - 1
     if (index >= sheets.length) throw new Problem('The plate number exceeds the ' + sheets.length + ' available.')
     const targets = offsetSheet(sheets[index], plate, !!v.centered)
-    const gcode = await readLocalText(v.gcode, true)
+    const gcode = await readLocalText(v.gcode, 'gcode')
     try {
       const result = await inspectSlice(gcode, targets, settings)
       const { review, matched, checkTools, heightRisk, z, expected } = assess(result, settings)
+      let usage
+      if (v.usage) {
+        const quantities = readUsage(gcode)
+        const { seconds, grams, volumeCm3, needsDensity } = quantities
+        usage = { seconds, grams, volumeCm3, needsDensity,
+          tools: quantities.tools.map(({ index, grams, volumeCm3 }) => ({ index, grams, volumeCm3 })),
+          eligibleForPricing: !designBlocked && !!forPricing(result, quantities, settings, targets.map(t => t.index)) }
+      }
       slice = {
         plate: index + 1, plates: sheets.length, centered: !!v.centered, review, matched,
         checkTools, heightRisk, expectedTop: expected, reliefTop: z || null, layers: result.layers,
@@ -219,6 +264,7 @@ async function run(args: string[]) {
         noBase: result.noBase.map(i => i + 1),
         rows: result.rows.map(({ index, match, top, stack, tools }) =>
           ({ row: index + 1, match, top, stack, tools })),
+        usage,
       }
     } catch (error) {
       if (!(error instanceof RangeError)) throw new Problem('Could not render G-code paths.', 1)
@@ -227,15 +273,22 @@ async function run(args: string[]) {
         'Invalid or unsupported G-code. Export PrusaSlicer text in millimetres without arcs.')
     }
   }
-  const blocked = slice?.review || failed.length > 0 || (v.strict && smallModules.length + smallLabels.length + lowContrast.length > 0)
+  const blocked = slice?.review || designBlocked
   let written = false
-  if (!blocked && v.out !== undefined) {
+  let data: Uint8Array | undefined
+  if (!blocked && format === 'proof' && proof) {
+    // Preflight renders the same complete proof in memory, including captions.
+    data = proofSheet(plans, proof)
+  } else if (!blocked && format !== 'proof' && v.out !== undefined) {
     const file = await buildFile(plans, { format, paper, plate, slicer: v.prusa ? 'prusa' : 'core' })
     if (extname(file.name) !== suffix) throw new Problem('Unexpected export format.', 1)
+    data = file.data
+  }
+  if (data && v.out !== undefined) {
     try {
       // Exclusive creation also protects an existing file reached through a
       // path alias. Never follow a final symlink or truncate the CSV.
-      await writeFile(v.out, file.data, { flag: 'wx', mode: 0o600 })
+      await writeFile(v.out, data, { flag: 'wx', mode: 0o600 })
       written = true
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw new Problem('Output already exists. Choose a new file.', 1)

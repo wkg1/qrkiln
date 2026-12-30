@@ -37,6 +37,7 @@ test('CLI archive contains a relocatable executable, licensed font and public de
   assert.equal(manifest.name, 'qrkiln-cli')
   assert.equal(manifest.version, pkg.version)
   assert.equal(manifest.private, true)
+  assert.deepEqual(manifest.funding, {type: 'royalty', url: 'https://app.royalty.dev/wkg1/qrkiln'})
   assert.deepEqual(manifest.bin, { qrkiln: 'qrkiln.mjs' })
   assert.deepEqual(manifest.dependencies, { '@napi-rs/canvas': pkg.devDependencies['@napi-rs/canvas'] })
   assert.equal(manifest.scripts, undefined)
@@ -69,4 +70,12 @@ test('CLI archive contains a relocatable executable, licensed font and public de
   const summary = JSON.parse(run(['-', '--check', '--strict', '--width', '47'], 0))
   assert.equal(summary.verified, 12)
   assert.equal(summary.written, false)
+  const proof=join(dir,'demo.json'),file=join(dir,'demo.pdf')
+  writeFileSync(proof, JSON.stringify({
+    shop:'Sample workshop',reference:'DEMO-012',lang:'en',currency:'USD',unit:'2.98',shipping:'6.00',showPrice:true
+  }))
+  const result=JSON.parse(run(['-', '--format', 'proof','--proof',proof,'--width','47','--out',file],0))
+  assert.equal(result.verified,12)
+  assert.equal(result.written,true)
+  assert.ok(readFileSync(file).toString('ascii',0,5)==='%PDF-')
 })

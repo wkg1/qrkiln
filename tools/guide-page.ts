@@ -1,10 +1,17 @@
 import {funding,repo,type Language} from '../src/locale'
 
+import {exampleEstimate} from '../src/estimateExample'
+import {reviewPrice} from '../src/order'
+import {cents,money} from '../src/pricing'
+
 const base='https://wkg1.github.io/qrkiln/workshop/'
 const arrow='<span aria-hidden="true">↗</span>'
 const release=repo+'/releases/latest'
 
 export function guide(lang:Language,version:string){
+  const order=exampleEstimate(lang)
+  const price=reviewPrice(order,12)!
+  const orderShipping=cents(order.proof.shipping)
   const zh=lang==='zh', t=(a:string,b:string)=>zh?a:b
   const studio=(name:string)=>'../studio.html?template='+name+'&amp;lang='+lang+'&amp;from=workshop'
   const title=t('一次排好 12 张二维码桌牌，附 3MF、激光 SVG 和校样','3D print 12 QR table tags from a CSV, with 3MF, laser SVG and proofs')
@@ -33,7 +40,7 @@ export function guide(lang:Language,version:string){
 </head>
 <body>
 <header><div class="wrap"><a href="${studio('tables')}" class="brand"><img width="36" height="36" alt="" src="icon.svg">QRKiln</a>
-  <nav><a href="#more">${t('更多样品','More templates')}</a><a href="${t('index.html','zh.html')}" lang="${t('en','zh-CN')}">${t('English','简体中文')}</a>
+  <nav><a href="#pricing">${t('试算报价','Estimate')}</a><a href="#more">${t('更多样品','More templates')}</a><a href="${t('index.html','zh.html')}" lang="${t('en','zh-CN')}">${t('English','简体中文')}</a>
     <a class="compact" href="${release}">${t('下载','Download')} ${arrow}</a></nav>
 </div></header>
 <main>
@@ -82,8 +89,27 @@ export function guide(lang:Language,version:string){
     </div>
   </section>
 
+  <section class="wrap paper example-quote" id="pricing">
+    <div class="copy">
+      <p class="kicker">03 &nbsp; / &nbsp; ${t('模拟报价','SAMPLE QUOTE')}</p>
+      <h2>${t('算好成本，再给客户报价','Show the price. Keep your costs private.')}</h2>
+      <p>${t('这版预计要打 8 小时 56 分 31 秒。两种耗材只有体积，没有可靠重量。样单按演示密度和费率算出单价，试着改一项看看合计。','This plate took an estimated 8 h 56 min 31 s. The slicer gave two filament volumes but no reliable weights. Try changing a sample density, hourly rate or target margin.')}</p>
+      <p>${t('店内保留用量、机时与利润，客户只看到你确认的单价、运费和合计。','Keep usage, time and margin in the studio. Only your approved price, shipping and total appear on the proof.')}</p>
+      <div class="buttons"><a class="primary" href="${studio('estimate')}">${t('试算这笔报价','Try this quote')} <b aria-hidden="true">→</b></a>
+        <a class="under" href="sample-proof-${lang}.pdf">${t('核对校样 PDF','Check the PDF')} ${arrow}</a></div>
+    </div>
+    <div class="receipt">
+      <div><span>DEMO-012</span><span>${t('模拟','Sample')} · ${order.proof.currency}</span></div>
+      <div><span>${t('单价','Unit price')} × 12</span><b>${money(price.unit)} × 12</b></div>
+      <div><span>${t('商品小计','Items')}</span><b>${money(price.subtotal)}</b></div>
+      <div><span>${t('运费','Shipping')}</span><b>${money(orderShipping)}</b></div>
+      <div><strong>${t('合计','Total')}</strong><strong>${order.proof.currency} ${money(price.charge)}</strong></div>
+      <small>${t('仅供试算，未发生交易。','Illustrative prices. No sale took place.')}</small>
+    </div>
+  </section>
+
   <section class="wrap picks" id="more">
-    <p class="kicker">03 &nbsp; / &nbsp; ${t('更多样品','MORE TEMPLATES')}</p>
+    <p class="kicker">04 &nbsp; / &nbsp; ${t('更多样品','MORE TEMPLATES')}</p>
     <h2>${t('从样品开始下一单','Start another job')}</h2>
     <div class="samples">
       <article>

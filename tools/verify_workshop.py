@@ -75,6 +75,11 @@ def check(path):
                     assert not doc.is_repaired and not doc.embfile_count()
                     recovered = []
                     for page in doc:
+                        if name.startswith('sample-proof-'):
+                            amounts = (['CNY 6.40', 'CNY 8.00', 'CNY 84.80'] if name.endswith('zh.pdf')
+                                       else ['USD 2.98', 'USD 6.00', 'USD 41.76'])
+                            assert page.get_text().splitlines() == amounts, name
+                            assert not page.get_links() and not page.first_annot, name
                         pic = page.get_pixmap(dpi=dpi, colorspace=fitz.csGRAY)
                         image = np.frombuffer(pic.samples, dtype=np.uint8).reshape(pic.height,pic.width)
                         recovered.extend(i.bytes for i in zxingcpp.read_barcodes(image) if i.valid)

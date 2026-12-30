@@ -1,4 +1,4 @@
-<a href="https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/a070c7c1123b1170f3495dca6cc4dbf7775ed0cd/demo.html">
+<a href="https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/2662f40556275003c0b00932d546f5b2e622c9c4/demo.html">
   <picture>
     <source media="(prefers-reduced-motion: no-preference)" srcset="docs/demo-en.webp" type="image/webp">
     <img src="public/share.png" alt="Turn one CSV into 12 QR tags, compare the number of plates and scan the sliced paths before printing. Try QRKiln." width="100%">
@@ -7,11 +7,11 @@
 
 # QRKiln
 
-[Try the demo](https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/a070c7c1123b1170f3495dca6cc4dbf7775ed0cd/demo.html) · [Download the offline studio](https://github.com/wkg1/qrkiln/releases/latest) · [See a finished order](examples) · [Command line](docs/cli.md) · [简体中文](README.zh-CN.md) · [Fund the project](https://app.royalty.dev/wkg1/qrkiln)
+[Try the demo](https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/2662f40556275003c0b00932d546f5b2e622c9c4/demo.html) · [Download the offline studio](https://github.com/wkg1/qrkiln/releases/latest) · [See a finished order](examples) · [Command line](docs/cli.md) · [简体中文](README.zh-CN.md) · [Fund the project](https://app.royalty.dev/wkg1/qrkiln)
 
 Turn a list of table links, inventory IDs or guest network details into finished QR tags. Get two-color **3MF** plates, watertight **STL** solids, outlined **SVG** files, transparent **PNG** proofs or actual-size **PDF** sheets. The whole job runs in your browser.
 
-Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkiln/releases/latest) and open it in a modern browser. The studio includes fonts, geometry tools and a QR decoder. Non-Latin lettering uses available system fonts. The [public preview](https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/a070c7c1123b1170f3495dca6cc4dbf7775ed0cd/demo.html) uses GitHub HTML Preview. Use sample data only. For customer jobs or Wi-Fi settings, work in the standalone file. [LiveCodes](https://livecodes.io/?mode=result&raw=html&x=https://cdn.jsdelivr.net/gh/wkg1/qrkiln@bcebb50f09fb5d059d519f96b2f4db582c01b972/studio.html) offers another demo if needed, though that sandbox can block downloads.
+Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkiln/releases/latest) and open it in a modern browser. The studio includes fonts, geometry tools and a QR decoder. Non-Latin lettering uses available system fonts. The [public preview](https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/2662f40556275003c0b00932d546f5b2e622c9c4/demo.html) uses GitHub HTML Preview. Use sample data only. For customer jobs or Wi-Fi settings, work in the standalone file. [LiveCodes](https://livecodes.io/?mode=result&raw=html&x=https://cdn.jsdelivr.net/gh/wkg1/qrkiln@bcebb50f09fb5d059d519f96b2f4db582c01b972/studio.html) offers another demo if needed, though that sandbox can block downloads.
 
 For all three examples, get the **workshop.zip** from [Releases](https://github.com/wkg1/qrkiln/releases/latest). Extract it and open `workshop/index.html`. Switch between 47 and 48 mm to see the actual plate count. Try the editable 12-table order, a 20-bin laser sheet or a guest Wi-Fi arch. The archive includes the studio and works offline.
 
@@ -32,6 +32,12 @@ A clean QR drawing can change in the slicer. In **G-code**, drop a PrusaSlicer t
 [![Simulated jsQR matches on twelve tags. Top layer 0/12 at 45° and 12/12 at 0°. All three relief layers together match at both angles.](docs/slice-check.png)](docs/slicer-test.md)
 
 The [test settings and reader comparison](docs/slicer-test.md) explain why the two projections can disagree. Filament, glare and phone cameras still need a physical test. Keep a copy of the table, use the original arrangement and export plain text without arcs. QRKiln never sends instructions to a printer.
+
+### Quote the order without sharing your cost sheet
+
+Open **Guide → Try a sample quote for 12 tags**. Change a filament price or hourly rate, then download the [two-page customer proof](examples/sample-proof-en.pdf). With the example rates the tags cost USD 22.88 to make and the illustrative quote is USD 41.76 including shipping. [See the calculation](docs/pricing.md).
+
+For your own order, go to **Export → Quote & proof**. Enter the whole job manually or accept every checked PrusaSlicer plate. A missing weight needs a material density. Save rates locally for repeat jobs. The proof shows your agreed unit price, shipping and total. Material costs, machine time, fees and margin stay out of the PDF.
 
 ### What you get
 
@@ -78,7 +84,7 @@ npm run bundle
 npm test
 ```
 
-To regenerate the [twelve-table files](examples) with your local fonts, use `npm run workshop`. The web build is in `dist/`, and the portable files are in `release/`. For the optional independent checks, install the packages in [tools/requirements-qa.txt](tools/requirements-qa.txt) in an isolated Python environment and run `python tools/verify_samples.py`. Run `python tools/verify_workshop.py release/QRKiln-1.2.0-workshop.zip` for independent checks of the guide assets. Substitute the current archive name if needed. The sample generator needs a CJK system font for the Chinese caption.
+To regenerate the [twelve-table files](examples) with your local fonts, use `npm run workshop`. The web build is in `dist/`, and the portable files are in `release/`. For the optional independent checks, install the packages in [tools/requirements-qa.txt](tools/requirements-qa.txt) in an isolated Python environment and run `python tools/verify_samples.py`. Run `python tools/verify_workshop.py release/QRKiln-1.3.0-workshop.zip` for independent checks of the guide assets. Substitute the current archive name if needed. The sample generator needs a CJK system font for the Chinese caption.
 
 ### Use and support
 

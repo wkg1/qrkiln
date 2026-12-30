@@ -1,4 +1,4 @@
-<a href="https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/a070c7c1123b1170f3495dca6cc4dbf7775ed0cd/demo.html">
+<a href="https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/2662f40556275003c0b00932d546f5b2e622c9c4/demo.html">
   <picture>
     <source media="(prefers-reduced-motion: no-preference)" srcset="docs/demo-zh.webp" type="image/webp">
     <img src="public/share.png" alt="用一张表做出 12 个二维码桌牌，比较排版和切片结果。点击试用。" width="100%">
@@ -7,7 +7,7 @@
 
 # QRKiln 码窑
 
-[在线试用](https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/a070c7c1123b1170f3495dca6cc4dbf7775ed0cd/demo.html) · [下载离线工作台及样品](https://github.com/wkg1/qrkiln/releases/latest) · [看整套示例订单](examples) · [命令行](docs/cli.md) · [English](README.md) · [赞助项目](https://app.royalty.dev/wkg1/qrkiln)
+[在线试用](https://htmlpreview.github.io/?https://github.com/wkg1/qrkiln/blob/2662f40556275003c0b00932d546f5b2e622c9c4/demo.html) · [下载离线工作台及样品](https://github.com/wkg1/qrkiln/releases/latest) · [看整套示例订单](examples) · [命令行](docs/cli.md) · [English](README.md) · [赞助项目](https://app.royalty.dev/wkg1/qrkiln)
 
 输入一个链接，或粘贴一整张表，生成能交给 3D 打印机、激光切割机或印刷店的二维码牌。支持钥匙牌、方牌、拱牌和圆牌。每批最多 100 件。
 
@@ -27,7 +27,7 @@
 2. 第一行把示例域名替换成店里的真实菜单地址，保留用于编号的 `{n}`。第二行填 `TABLE {n}` 或自己的文字。起点填 1，数量填 12，补齐位数填 2。
 3. 选择牌型和配色，在预览区翻看各件。打开平面图，用手机核对网址和桌号。
 4. 在「整版预览」检查摆放。例子里将宽度从 48 毫米减到 47 毫米，12 件就能排进一张 220 毫米打印板。调整尺寸前先确认符合订单要求。
-5. 在「批量导出」中选「客户校样单」，可附单价与运费。还可以下载 2000 像素的方形商品效果图。演示报价仅用于说明，未发生交易。
+5. 在「批量导出」中选「报价与校样」，可附单价与运费。还可以下载 2000 像素的方形商品效果图。演示报价仅用于说明，未发生交易。
 6. 双材料打印选 3MF，按实际平台大小自动分版。解压后在 `placement.csv` 里查每件的版号和摆放坐标。先切片试打一件，确认扫码正确再批量生产。
 
 也可以导入[示例表格](public/tables.csv)。支持 UTF-8 CSV、从表格复制的两列和每行一条的纯文本。无表头时第一列是二维码内容，第二列是牌面文字。支持「链接,标签」或「标签,链接」表头。单件最多 512 个 UTF-8 字节，牌面文字最多 32 个字符。
@@ -39,6 +39,12 @@
 [![12 桌数字模拟，45° 与 0° 填充的顶层分别读对 0 和 12 件，叠加三层均读对 12 件](docs/slice-check.png)](docs/slicer-test.md)
 
 上图的灰线是喷头路线，黄色是空隙。示例换成 0° 后改善明显。不同机型、耗材和光线会影响实物结果，仍应试打一件。[查看参数和多种识别器的测试结果](docs/slicer-test.md)。切片回读不会连接打印机或执行指令。
+
+## 从切片算成本，给客户发校样
+
+先打开「使用指南 → 试算一份 12 桌样单」。试改耗材价格或时薪，再导出[模拟报价单](examples/sample-proof-zh.pdf)。这版预计用时 8 小时 56 分 31 秒。按演示费率计算，整批生产成本为 49.46 元，建议单价 6.40 元，含运费总计 84.80 元。两套中英文示例费率均为虚构。[查看逐项算法与限制](docs/pricing.md#中文操作)。
+
+实际接单时选「导出文件 → 报价与校样 → 核算整批成本」。可手填整批用量，也可逐版接受通过回读的 PrusaSlicer 数据。没有可靠重量时需填写密度。确认后只有单价、运费和合计出现在报价栏，机时、耗材成本、手续费和利润保留在店内。常用费率能单独保存在本机。
 
 ## 根据设备选格式
 

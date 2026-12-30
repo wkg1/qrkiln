@@ -87,6 +87,7 @@ const manifest = {
   name, version, private: true, type: 'module', license: pkg.license,
   description: 'Check QR tags and export 3MF, STL, SVG, PNG and PDF files from a local CSV or TSV.',
   repository: 'github:wkg1/qrkiln',
+  funding: {type:'royalty',url:'https://app.royalty.dev/wkg1/qrkiln'},
   engines: { node: '>=24' },
   bin: { qrkiln: bin },
   files: [bin, 'fonts/' + font, 'THIRD_PARTY_NOTICES.txt', 'tables.csv'],

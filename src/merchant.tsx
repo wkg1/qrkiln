@@ -3,6 +3,9 @@ import {drawModel,home} from './render'
 import type {Plan} from './types'
 import type {ProofOptions} from './proof'
 import type {Language} from './locale'
+import {Calculator,ChevronRight} from 'lucide-preact'
+import {cents,money} from './pricing'
+import {reviewPrice,type Order} from './order'
 import {useCopy} from './locale'
 import type {ExportFile} from './output'
 export interface PhotoOptions { surface:'light'|'dark'|'none',ring:boolean }
@@ -10,20 +13,18 @@ export interface ProofForm {
   shop:string,reference:string,currency:ProofOptions['currency'],unit:string,shipping:string,showPrice:boolean
 }
 export function toQuote(input:ProofForm,lang:Language):ProofOptions {
-  const price=(s:string,required:boolean)=>{
-    const raw=s.trim()
-    if(!raw&&!required)return 0
-    if(!/^\d{1,7}(?:\.\d{1,2})?$/.test(raw)) throw new RangeError('price')
-    return Number(raw)
-  }
+  // Whitelist the exact fields permitted to reach the PDF writer.
+  const {shop,reference,currency,showPrice}=input
   return {
-    ...input,lang,
-    unit:input.showPrice?price(input.unit,true):0,
-    shipping:input.showPrice?price(input.shipping,false):0
+    shop,reference,currency,showPrice,lang,
+    unit:showPrice?Number(cents(input.unit,true))/100:0,
+    shipping:showPrice?Number(cents(input.shipping))/100:0
   }
 }
 
-export function ProofFields({data,set,count,locked}:{data:ProofForm,set:(v:ProofForm)=>void,count:number,locked:boolean}){
+export function ProofFields({order,set,count,locked,calculate}:{order:Order,set:(v:ProofForm)=>void,count:number,locked:boolean,calculate:()=>void}){
+  const data=order.proof
+  const review=reviewPrice(order,count)
   const t=useCopy()
   let total='—'
   try{
@@ -35,16 +36,23 @@ export function ProofFields({data,set,count,locked}:{data:ProofForm,set:(v:Proof
       <label>{t('店铺名称','Shop name')}<input maxLength={36} value={data.shop} placeholder={t('选填','Optional')} autoComplete="off" onInput={e=>set({...data,shop:e.currentTarget.value})}/></label>
       <label>{t('订单编号','Reference')}<input maxLength={24} value={data.reference} placeholder={t('选填','Optional')} autoComplete="off" onInput={e=>set({...data,reference:e.currentTarget.value})}/></label>
     </div>
+    <button class="open-cost" onClick={calculate}><Calculator/><span><b>{t('核算整批成本','Estimate batch costs')}</b>
+      <small>{t('材料、机时和利润仅供店内查看','Materials, time and margin stay private')}</small></span><ChevronRight/></button>
     <div class="checks-row"><label><input type="checkbox" checked={data.showPrice} onChange={e=>set({...data,showPrice:e.currentTarget.checked})}/>{t('在校样单中附上报价','Include pricing in the proof')}</label></div>
     {data.showPrice&&<>
       <div class="switch">
-        {(['CNY','USD','EUR','GBP'] as const).map(currency=><button key={currency} aria-pressed={data.currency===currency} onClick={()=>set({...data,currency})}>{currency}</button>)}
+        {(['CNY','USD','EUR','GBP'] as const).map(currency=><button key={currency} aria-pressed={data.currency===currency} onClick={()=>{if(data.currency!==currency)set({...data,currency})}}>{currency}</button>)}
       </div>
+      {(data.unit||data.shipping||order.applied)&&<small class="currency-hint">{t('切换币种会清空金额与费率。','Changing currency clears prices and rates.')}</small>}
       <div class="proof-row">
         <label>{t('单价','Unit price')}<input inputMode="decimal" placeholder="0.00" autoComplete="off" maxLength={10} value={data.unit} onInput={e=>set({...data,unit:e.currentTarget.value})}/></label>
         <label>{t('运费','Shipping')}<input inputMode="decimal" placeholder="0.00" autoComplete="off" maxLength={10} value={data.shipping} onInput={e=>set({...data,shipping:e.currentTarget.value})}/></label>
       </div>
       <div class="row amount"><span>{count}{t(' 件 · 含运费',count===1?' item · Incl. shipping':' items · Incl. shipping')}</span><b>{total}</b></div>
+      {review&&<small class={'private-review'+(review.meets?'':' loss')} role="status">
+        {t('店内预估利润 ','Est. profit ')+data.currency+' '+money(review.profit)+' · '+(review.margin===null?'—':money(review.margin)+'%')}
+        {!review.meets&&t(' · 低于目标',' · Below target')}
+      </small>}
     </>}
   </fieldset>
 }

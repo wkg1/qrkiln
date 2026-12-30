@@ -13,7 +13,7 @@ The links go to example.com. Both quotes use fictitious prices. These are demons
 
 1. In [QRKiln](https://github.com/wkg1/qrkiln/releases/latest) choose **Batch → Series**. Keep `TABLE {n}` and start at 1 with two digits and 12 tags. Use your real menu URL with the same `{n}` placeholder.
 2. Open **Plates**. At 48 mm width the third row misses a 220 mm bed by 0.64 mm once gaps and margins are included. Change to 47 mm if the final dimensions suit the order. With the demo data and a 0.4 mm nozzle all twelve then fit on one plate. The arrangement reserves 3 mm gaps and at least 4 mm on each edge.
-3. Use **Customer proof** to check the lettering, codes and dimensions. The optional quote includes shipping once. For a physical size check, use [the A4 PDF](actual-size.pdf) instead. Print it at 100% and measure the 20 mm line.
+3. Use **Quote & proof** to check the lettering, codes and dimensions. The optional quote includes shipping once. Open **Guide → Try a sample quote for 12 tags** for the fictional USD 41.76 sample. For a physical size check, use [the A4 PDF](actual-size.pdf) instead. Print it at 100% and measure the 20 mm line.
 4. Send the plate to your own slicer and verify its coordinates against [placement.csv](placement.csv). The sample uses a 2.4 mm light base and 0.6 mm dark relief for a total of 3.0 mm. Check the first physical piece before making a batch.
 
 | Machine | File | What to check |
@@ -31,5 +31,5 @@ For regular orders, see the [command line guide](../docs/cli.md). If this exampl
 
 1. 在「批量制作」选择「连续编号」。保留内容模板和文字中的 `{n}`，从 1 开始，数量 12，补齐到 2 位。
 2. 打开「整版预览」。示例钥匙牌宽 48 毫米时，三排加间距和边距共需 220.64 毫米。订单允许的情况下调到 47 毫米，12 件就能排进 220 毫米方形平台。
-3. 用[客户校样单](sample-proof-zh.pdf)核对各码、文字和尺寸。量实物尺寸请用 [A4 纸样](actual-size.pdf)，按实际大小打印，核对 20 毫米标尺。
+3. 用[客户校样单](sample-proof-zh.pdf)核对各码、文字和尺寸。在「使用指南」里试算的中文示例合计 84.80 元，含 8 元演示运费。量实物尺寸请用 [A4 纸样](actual-size.pdf)，按实际大小打印，核对 20 毫米标尺。
 4. PrusaSlicer 请选择文件名带 `prusa` 的版本。导入后检查耗材、位置和切片，底板厚 2.4 毫米，凸起高 0.6 毫米，总高 3 毫米。单喷头可以使用单体 STL，在底板完成时换料。激光 SVG 黑色为雕刻区，红色为切割线。先做一件实物扫码，再批量制作。
