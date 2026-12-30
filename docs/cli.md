@@ -1,0 +1,92 @@
+# QRKiln command line
+
+Check a whole customer list before you cut or print. The CLI runs on your own machine, uses the same outlines and file writers as the [studio](https://wkg1.github.io/qrkiln/), and works without a browser or a local server.
+
+## Try a twelve-table order
+
+Use Node 24 and npm from the repository root. Install the locked dependencies once with `npm ci`, including development dependencies. After installation the commands run offline.
+
+```sh
+node --import tsx tools/cli.ts public/tables.csv --check
+node --import tsx tools/cli.ts public/tables.csv --out plates.zip
+node --import tsx tools/cli.ts public/tables.csv --format pdf --out proof.pdf
+```
+
+These examples use the [sample table](../public/tables.csv). The first command writes no file. The second packs 3MF assemblies onto 220 mm square beds. The last command creates an A4 print sheet. Print the PDF at 100% and measure its 20 mm scale before producing a batch.
+
+Use a **new output filename** in an existing folder. The CLI never overwrites a file and never creates directories. Quote paths with spaces. A Windows example is
+
+```powershell
+node --import tsx tools/cli.ts "C:\Orders\Table list.tsv" --shape tile --width 54 --plate 256 --out "C:\Orders\Table plates.zip"
+```
+
+## Input
+
+Supply one regular local UTF-8 CSV or TSV file, or use `-` for piped standard input. A UTF-8 BOM is accepted. The limit is 100 data rows and 1 MiB per run. An optional caption becomes part of the artwork.
+
+```csv
+payload,label
+https://example.org/menu?t=01,TABLE 01
+"Box 22, shelf 8",STOCK
+```
+
+- Without headers use `payload` or `payload,label` in that order. With headers you may reverse the columns. `url` also works as a payload header.
+- Quote CSV values containing commas, double quotes or line breaks. Double literal quotes inside a quoted field. Keep the column count consistent.
+- Each payload can contain up to 512 UTF-8 bytes. Keep captions to 32 characters or fewer. Install a local font covering any non-Latin characters and inspect a proof.
+- Data is encoded as supplied. No link is opened. Never put customer data or credentials in command arguments. For private jobs, use a protected input file or pipe data from a trusted local process. Anyone with a finished design can read its QR code.
+
+For a single tag, a POSIX shell can redirect a one-row table into the CLI.
+
+```sh
+node --import tsx tools/cli.ts - --shape arch --format stl --out counter.stl < single.csv
+```
+
+## File formats
+
+| `--format` | One tag | Two or more tags |
+| --- | --- | --- |
+| `3mf` (default) | `.3mf` with base and relief | `.zip` of packed plates and `placement.csv` |
+| `stl` | `.stl` with one solid | `.zip` with a solid per row |
+| `svg` | `.svg` with lettering as paths | `.zip` with artwork per row |
+| `cut` | `.svg` with black engraving and red cut paths | `.zip` of packed SVG sheets and `placement.csv` |
+| `png` | `.png` with transparent background | `.zip` with a proof per row |
+| `pdf` | `.pdf` print sheet | One `.pdf` with as many pages as needed |
+
+The output suffix must match the table. Placement coordinates are millimetres from the lower left corner of the bed. Packed plates have 3 mm gaps and 4 mm margins. One tag exports at its own dimensions. When you explicitly set `--plate`, the CLI also checks that a single tag fits.
+
+## Settings
+
+Use `node --import tsx tools/cli.ts --help` for a compact reference. All sizes are in millimetres.
+
+| Option | Values | Default |
+| --- | --- | --- |
+| `--shape` | `keytag`, `tile`, `arch`, `disc` | `keytag` |
+| `--width` | 32–160 | 48 |
+| `--base` | 1–8 | 2.4 |
+| `--relief` | 0.2–2 | 0.6 |
+| `--nozzle` | 0.2–1 | 0.4 |
+| `--ecc` | `L`, `M`, `Q`, `H` | `M` |
+| `--background`, `--ink` | Six hexadecimal digits each | `FFCF36`, `22231F` |
+| `--plate` | Square bed side, 40–2000, for `3mf` or `cut` | 220 |
+| `--paper` | `a4` or `letter`, PDF only | `a4` |
+
+The color settings affect the scan check and full-color formats. Check filament assignments after importing 3MF. With single-color STL, plan a material change immediately after the base layer stack. Check your laser's process order before running cut SVG.
+
+## Checks and automation
+
+Every export checks each rendered tag against its original payload. A failed scan blocks the entire output. Use `--check` instead of `--out` for a dry run. Add `--strict` to either mode to also block on small modules, small lettering or low contrast. These checks use a digital rendering. Test one physical sample with the intended material and lighting.
+
+Completed checks print one JSON line to standard output. The arrays contain one-based tag numbers, excluding headers and blank lines. The CLI does not echo source data, labels or file paths.
+
+```json
+{"tags":12,"verified":12,"failed":[],"smallModules":[],"smallLabels":[],"lowContrast":[],"written":false}
+```
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Checks passed. For export, `written` is true. |
+| 1 | File, renderer or export error. Check that the destination is new and writable. |
+| 2 | Invalid options, table, tag data or plate fit. Check the diagnostic on standard error. |
+| 3 | A scan failed or strict checks found a warning. No file was written. |
+
+If a scan fails, try a shorter payload, a wider tag or darker ink on a light background. For large exports, split the input into smaller jobs. Before sending a job downstream, check the exit code and `written`.
