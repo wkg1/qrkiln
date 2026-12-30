@@ -1,4 +1,4 @@
-QRKiln 1.0.0
+QRKiln 1.1.0
 
 MIT License
 
