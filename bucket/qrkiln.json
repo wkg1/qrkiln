@@ -1,0 +1,31 @@
+{
+    "version": "1.7.0",
+    "description": "Check QR codes in print proofs, compare label reprints and make offline artwork for print, laser engraving and 3D printing.",
+    "homepage": "https://github.com/wkg1/qrkiln",
+    "license": "MIT",
+    "url": "https://github.com/wkg1/qrkiln/releases/download/v1.7.0/QRKiln-1.7.0-workshop.zip",
+    "hash": "5c909dcda3eef2ab417a3ed4788c82404b1244179cd3c78aea693796fda6ff15",
+    "shortcuts": [
+        [
+            "proof.html",
+            "QRKiln Proof"
+        ],
+        [
+            "press.html",
+            "QRKiln Press"
+        ],
+        [
+            "studio.html",
+            "QRKiln Studio"
+        ],
+        [
+            "workshop\\index.html",
+            "QRKiln Samples"
+        ],
+        [
+            "workshop\\zh.html",
+            "QRKiln Samples - Chinese"
+        ]
+    ],
+    "notes": "Open QRKiln Proof, Press, Studio or Samples from the Start menu in a modern desktop browser. Save your work outside the app folder."
+}

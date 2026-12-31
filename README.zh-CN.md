@@ -7,7 +7,7 @@
 
 # QRKiln 码窑
 
-[在线编辑 12 件桌牌](https://qrkiln.deed.page/studio.html?template=tables&lang=zh&from=workshop) · [下载离线工作台及样品](https://github.com/wkg1/qrkiln/releases/latest) · [看整套示例订单](examples) · [命令行](docs/cli.md) · [English](README.md) · [赞助项目](https://app.royalty.dev/wkg1/qrkiln)
+[在线编辑 12 件桌牌](https://qrkiln.deed.page/studio.html?template=tables&lang=zh&from=workshop) · [下载离线工作台及样品](https://github.com/wkg1/qrkiln/releases/latest) · [Windows 安装](docs/windows.md#中文安装说明) · [看整套示例订单](examples) · [命令行](docs/cli.md) · [English](README.md) · [赞助项目](https://app.royalty.dev/wkg1/qrkiln)
 
 输入一个链接，或粘贴一整张表，生成能交给 3D 打印机、激光切割机或印刷店的二维码牌。支持钥匙牌、方牌、拱牌和圆牌。每批最多 100 件。
 

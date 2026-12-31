@@ -7,7 +7,7 @@
 
 # QRKiln
 
-[Edit 12 table tags](https://qrkiln.deed.page/studio.html?template=tables&lang=en&from=workshop) · [Download the offline studio](https://github.com/wkg1/qrkiln/releases/latest) · [See a finished order](examples) · [Command line](docs/cli.md) · [简体中文](README.zh-CN.md) · [Fund the project](https://app.royalty.dev/wkg1/qrkiln)
+[Edit 12 table tags](https://qrkiln.deed.page/studio.html?template=tables&lang=en&from=workshop) · [Download the offline studio](https://github.com/wkg1/qrkiln/releases/latest) · [Windows & Scoop](docs/windows.md) · [See a finished order](examples) · [Command line](docs/cli.md) · [简体中文](README.zh-CN.md) · [Fund the project](https://app.royalty.dev/wkg1/qrkiln)
 
 Turn a list of table links, inventory IDs or guest network details into finished QR tags. Get two-color **3MF** plates, watertight **STL** solids, outlined **SVG** files, transparent **PNG** proofs or actual-size **PDF** sheets. The whole job runs in your browser.
 
