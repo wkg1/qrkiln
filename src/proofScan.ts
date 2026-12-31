@@ -5,6 +5,8 @@ import {workerPdf,workerReader,pdfSupport} from 'proof:assets'
 import {MAX_CODES,MAX_PAGES,MAX_PDF,ProofFailure,renderPlan} from './proofCore'
 import type {Detection,Hit,RenderQuality} from './proofCore'
 import type {SheetSize} from './revisionTypes'
+import type {TallyFormat} from './tallyTypes'
+import {TALLY_LIMITS} from './tallyTypes'
 
 export function bytes64(text:string):Uint8Array<ArrayBuffer>{
   const src=atob(text),out=new Uint8Array(src.length)
@@ -61,7 +63,7 @@ export interface OpenPdf {
   pages:number
   close():void
   preview(page:number,zoom:boolean,signal:AbortSignal):Promise<HTMLCanvasElement>
-  scan(quality:'normal'|'fine',signal:AbortSignal,onProgress:(value:ScanProgress)=>void):Promise<ScanResult>
+  scan(quality:'normal'|'fine',signal:AbortSignal,onProgress:(value:ScanProgress)=>void,format?:TallyFormat):Promise<ScanResult>
 }
 
 export async function openPdf(file:Blob,signal:AbortSignal):Promise<OpenPdf>{
@@ -105,7 +107,7 @@ export async function openPdf(file:Blob,signal:AbortSignal):Promise<OpenPdf>{
   }
   const pages=pdf.numPages
 
-  async function render(n:number,quality:RenderQuality,stop:AbortSignal){
+  async function render(n:number,quality:RenderQuality,stop:AbortSignal,profile:'proof'|'tally'='proof'){
     failIfStopped(stop)
     if(closed)throw new ProofFailure('aborted')
     let page:PDFPageProxy|undefined
@@ -115,10 +117,10 @@ export async function openPdf(file:Blob,signal:AbortSignal):Promise<OpenPdf>{
       page=await within(pdf.getPage(n),stop,n)
       failIfStopped(stop)
       const basis=page.getViewport({scale:1})
-      const plan=renderPlan(basis.width,basis.height,quality,n)
+      const plan=renderPlan(basis.width,basis.height,quality,n,profile)
       const viewport=page.getViewport({scale:plan.scale})
-      canvas.width=Math.ceil(viewport.width)
-      canvas.height=Math.ceil(viewport.height)
+      canvas.width=Math.min(6000,Math.ceil(viewport.width))
+      canvas.height=Math.min(6000,Math.ceil(viewport.height))
       const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:quality==='normal'||quality==='fine'})
       if(!ctx)throw new ProofFailure('unsupported',n)
       job=page.render({viewport,canvas,canvasContext:ctx,background:'#ffffff',intent:'print'})
@@ -135,7 +137,7 @@ export async function openPdf(file:Blob,signal:AbortSignal):Promise<OpenPdf>{
     }finally{page?.cleanup()}
   }
 
-  async function scan(quality:'normal'|'fine',stop:AbortSignal,onProgress:(s:ScanProgress)=>void){
+  async function scan(quality:'normal'|'fine',stop:AbortSignal,onProgress:(s:ScanProgress)=>void,format?:TallyFormat){
     failIfStopped(stop)
     const hits:Hit[]=[],limited:number[]=[],sizes:SheetSize[]=[]
     let reader:Worker|undefined
@@ -148,7 +150,7 @@ export async function openPdf(file:Blob,signal:AbortSignal):Promise<OpenPdf>{
         active=page
         failIfStopped(stop)
         onProgress({page,pages,found:hits.length})
-        const {canvas,ctx,limited:reduced,size}=await render(page,quality,stop)
+        const {canvas,ctx,limited:reduced,size}=await render(page,quality,stop,format?'tally':'proof')
         sizes.push(size)
         let data:ImageData
         try{data=ctx.getImageData(0,0,canvas.width,canvas.height)}
@@ -161,10 +163,10 @@ export async function openPdf(file:Blob,signal:AbortSignal):Promise<OpenPdf>{
             else resolve(e.data.hits as Detection[])
           }
           reader!.onerror=reader!.onmessageerror=()=>{broken=true;reject(new ProofFailure('decoder',page))}
-          reader!.postMessage(data,[data.data.buffer])
+          reader!.postMessage({image:data,format},[data.data.buffer])
         })
         const result=await within(parse,stop,page)
-        if(result.length+hits.length>MAX_CODES)throw new ProofFailure('tooManyCodes',page)
+        if(result.length+hits.length>(format?TALLY_LIMITS.perFile:MAX_CODES))throw new ProofFailure('tooManyCodes',page)
         for(const mark of result)hits.push({...mark,page})
       }
       failIfStopped(stop)

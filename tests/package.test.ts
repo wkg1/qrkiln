@@ -25,7 +25,7 @@ test('portable HTML has exactly the production assets, no external dependencies 
 })
 test('checksums match, and the kit includes the four source samples plus instructions',{skip:!existsSync(zipName)},()=>{
   const sums=readFileSync('release/SHA256SUMS.txt','utf8')
-  for(const name of [zipName,htmlName,`release/qrkiln-cli-${version}.tgz`]){
+  for(const name of [zipName,htmlName,`release/qrkiln-cli-${version}.tgz`,`release/qrkiln-tally-${version}.tgz`,`release/QRKiln-${version}-tally.zip`]){
     const hash=createHash('sha256').update(readFileSync(name)).digest('hex')
     assert.ok(sums.includes(hash+'  '+name.replace('release/','')))
   }
@@ -42,7 +42,25 @@ test('the local field guide has working relative resources and no printer code o
   {skip:!existsSync(guideName)},()=>{
   const files=unzipSync(readFileSync(guideName))
   const text=(name:string)=>new TextDecoder().decode(files[name])
-  assert.equal(Object.keys(files).length,75)
+  assert.equal(Object.keys(files).length,105)
+  const kit=unzipSync(readFileSync('release/QRKiln-'+version+'-tally.zip'))
+  assert.equal(Object.keys(kit).length,31)
+  assert.deepEqual(kit['proof.html'],files['proof.html'])
+  assert.deepEqual(kit['notices.txt'],files['workshop/notices.txt'])
+  assert.deepEqual(kit['LICENSE.txt'],new Uint8Array(readFileSync('LICENSE')))
+  assert.match(new TextDecoder().decode(kit['START.txt']),/proof\.html[\s\S]*stock[\s\S]*批量对账/)
+  for(const part of ['order.csv','sheet-a.pdf','sheet-b.pdf','sheet-c.pdf','fixed-b.pdf','fixed-c.pdf',
+    'review.csv','review-en.html','review-zh.html','matched.csv','matched-zh.html','matched-en.html',
+    'ticket-02.png','ticket-07.png','ticket-11.png','tickets.png']){
+    assert.equal(Buffer.compare(files['workshop/tally-'+part],readFileSync('examples/tally/'+part)),0)
+    assert.deepEqual(kit['tickets/'+part],files['workshop/tally-'+part])
+  }
+  for(const part of ['order.csv','sheet-a.pdf','sheet-b.pdf','fixed-b.pdf','first.csv','fixed.csv',
+    'first.en.html','first.zh-CN.html','fixed.en.html','fixed.zh-CN.html','stock.png']){
+    const name=part==='stock.png'?'stock-labels.png':'stock-'+part
+    assert.equal(Buffer.compare(files['workshop/'+name],readFileSync('examples/stock/'+part)),0)
+    assert.deepEqual(kit['stock/'+part],files['workshop/'+name])
+  }
   assert.equal(text('proof.html'),readFileSync('release/QRKiln-'+version+'-proof.html','utf8'))
   for(const part of ['galley.pdf','fixed.pdf','expected.csv','pages.png','review-en.html','review-zh.html','review.csv']){
     assert.equal(Buffer.compare(files['workshop/proof-'+part],readFileSync('examples/proof/'+part)),0)
@@ -60,13 +78,27 @@ test('the local field guide has working relative resources and no printer code o
     if(name!=='START.txt')assert.equal(Buffer.compare(files[name],readFileSync('dist/'+name)),0)
   }
   assert.equal(text('studio.html'),readFileSync(htmlName,'utf8'))
-  for(const name of ['workshop/index.html','workshop/zh.html','workshop/jig.html','workshop/jig-zh.html','workshop/compare.html','workshop/compare-zh.html']){
+  for(const name of ['workshop/index.html','workshop/zh.html','workshop/jig.html','workshop/jig-zh.html','workshop/compare.html','workshop/compare-zh.html','workshop/tally.html','workshop/tally-zh.html']){
     const html=text(name)
     assert.doesNotMatch(html,/<(?:script|iframe|object)\b|(?:src|action)="https?:/i)
     for(const item of html.matchAll(/\b(?:src|href)="([^"]+)"/g)){
       const url=new URL(item[1].replaceAll('&amp;','&'),'https://example.org/'+name)
       if(url.origin==='https://example.org') assert.ok(files[url.pathname.slice(1)],item[1])
       else assert.ok(['https://wkg1.github.io','https://github.com','https://app.royalty.dev'].includes(url.origin)||url.href==='https://forum.lightburnsoftware.com/t/justified-svg-on-lightburn/168825')
+    }
+    if(name.includes('/tally')){
+      const lang=name.endsWith('zh.html')?'zh':'en'
+      assert.ok(html.includes('../proof.html?lang='+lang+'&amp;mode=tally&amp;from=workshop'))
+      assert.ok(html.includes('href="tally-review-'+lang+'.html"'))
+      assert.ok(html.includes('href="stock-first.'+(lang==='zh'?'zh-CN':'en')+'.html"'))
+      assert.ok(html.includes('mode=tally&amp;from=workshop&amp;sample=stock'))
+      assert.ok(html.includes('href="stock-order.csv"')&&html.includes('href="tally-order.csv"'))
+      assert.ok(html.includes('id="t07" checked')&&html.includes('id="t11"'))
+      assert.ok(html.includes('href="https://app.royalty.dev/wkg1/qrkiln"'))
+      assert.ok(html.includes('/v'+version+'/QRKiln-'+version+'-tally.zip"'))
+      assert.ok(html.includes('/blob/v'+version+'/docs/tally-cli'+(lang==='zh'?'.zh-CN':'')+'.md"'))
+      assert.ok(readFileSync('public/sitemap.xml','utf8').includes(name))
+      continue
     }
     if(name.includes('/compare')){
       const lang=name.endsWith('zh.html')?'zh':'en'
@@ -85,6 +117,7 @@ test('the local field guide has working relative resources and no printer code o
       assert.ok(html.includes('id="p3" checked'))
       continue
     }
+    assert.ok(html.includes('href="'+(name.endsWith('zh.html')?'tally-zh.html':'tally.html')+'"'))
     assert.ok(html.includes('../press.html?lang='+(name.endsWith('zh.html')?'zh':'en')+'&amp;from=workshop'))
     assert.ok(html.includes('../proof.html?lang='+(name.endsWith('zh.html')?'zh':'en')+'&amp;from=workshop'))
     assert.ok(html.includes(name.endsWith('zh.html')?'CNY 84.80':'USD 41.76'))
@@ -96,8 +129,8 @@ test('the local field guide has working relative resources and no printer code o
   assert.equal(cut.match(/fill="#000000"/g)?.length,20)
   assert.doesNotMatch(cut,/<(?:text|script|image)\b/i)
   const sums=readFileSync('release/SHA256SUMS.txt','utf8').trim().split('\n')
-  const expected=['offline.html','press.html','proof.html','press-60.zip','samples.zip','12-tables.zip','workshop.zip','laser-jig.zip']
-    .map(suffix=>'QRKiln-'+version+'-'+suffix).concat('qrkiln-cli-'+version+'.tgz')
+  const expected=['offline.html','press.html','proof.html','press-60.zip','samples.zip','12-tables.zip','workshop.zip','laser-jig.zip','tally.zip']
+    .map(suffix=>'QRKiln-'+version+'-'+suffix).concat('qrkiln-cli-'+version+'.tgz','qrkiln-tally-'+version+'.tgz')
   assert.deepEqual(sums.map(s=>s.split('  ')[1]).sort(),expected.sort())
   for(const line of sums){
     const [hash,filename]=line.split('  ')

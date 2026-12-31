@@ -6,7 +6,7 @@ Use the **workshop ZIP** for all three tools, two interactive samples and the ar
 
 | Open from the Start menu | Or open the file | Use it to |
 | --- | --- | --- |
-| QRKiln Proof | `proof.html` | Check a PDF against a page list or an approved PDF |
+| QRKiln Proof | `proof.html` | Check a page list, compare two PDFs or count barcodes across files |
 | QRKiln Press | `press.html` | Prepare numbered graphics and a scan checklist |
 | QRKiln Studio | `studio.html` | Make 3D tags, laser sheets and customer proofs |
 | QRKiln Samples | `workshop/index.html` | Try finished jobs in English |
@@ -14,7 +14,9 @@ Use the **workshop ZIP** for all three tools, two interactive samples and the ar
 
 ## Without a package manager
 
-Download the file ending in **-workshop.zip** and **SHA256SUMS.txt** from the [same release](https://github.com/wkg1/qrkiln/releases/latest). Compare the SHA-256 from PowerShell with the entry for that exact filename. For example, use `Get-FileHash .\QRKiln-1.7.0-workshop.zip -Algorithm SHA256`. If the values differ, stop. Select **Extract All** and open `workshop/index.html` in a modern desktop browser. This route adds no shortcuts.
+Download the file ending in **-workshop.zip** and **SHA256SUMS.txt** from the [same release](https://github.com/wkg1/qrkiln/releases/latest). Compare the SHA-256 from PowerShell with the entry for that exact filename. For example, use `Get-FileHash .\QRKiln-1.8.0-workshop.zip -Algorithm SHA256`. If the values differ, stop. Select **Extract All** and open `workshop/index.html` in a modern desktop browser. This route adds no shortcuts.
+
+For barcode counts alone, the smaller **-tally.zip** contains the same Proof file, two order lists and the original and corrected PDFs. Extract all files and open `proof.html`, then choose **Batch counts**. Try [the 100-label job](../examples/stock) without using a client PDF.
 
 ## With Scoop
 
@@ -37,7 +39,9 @@ scoop bucket rm qrkiln
 
 ## 中文安装说明
 
-**直接下载**　从[同一版发布页](https://github.com/wkg1/qrkiln/releases/latest)下载文件名以 **-workshop.zip** 结尾的完整离线包和 **SHA256SUMS.txt**。在下载目录用 PowerShell 运行 `Get-FileHash .\QRKiln-1.7.0-workshop.zip -Algorithm SHA256`，文件名以实际版本为准。核对同名文件的散列值，若不一致请停止。选择「全部提取」，用新版桌面浏览器打开 `workshop/zh.html`。直接解压不会添加快捷方式。
+**直接下载**　从[同一版发布页](https://github.com/wkg1/qrkiln/releases/latest)下载文件名以 **-workshop.zip** 结尾的完整离线包和 **SHA256SUMS.txt**。在下载目录用 PowerShell 运行 `Get-FileHash .\QRKiln-1.8.0-workshop.zip -Algorithm SHA256`，文件名以实际版本为准。核对同名文件的散列值，若不一致请停止。选择「全部提取」，用新版桌面浏览器打开 `workshop/zh.html`。直接解压不会添加快捷方式。
+
+**只需核对条码**　可选更小的 **-tally.zip**。解压后打开 `proof.html`，选择「批量对账」。内含[百枚标签](../examples/stock/README.zh-CN.md)和[十二张票](../examples/tally)两组样例、订量表和报告。
 
 **已在用 Scoop**　安装前请核对[本项目维护的第三方软件源清单](../bucket/qrkiln.json)。需已安装 Git 和 Scoop。在 PowerShell 运行以下命令。软件源锁定发布版本和文件散列值，安装时为五个网页添加快捷方式，无安装脚本。另有[命令行工具](npm.md)可单独下载。
 

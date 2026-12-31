@@ -5,6 +5,7 @@ import {bytes64,openPdf} from './proofScan'
 import type {OpenPdf,ScanProgress} from './proofScan'
 import {explain} from './proofCopy'
 import type {T} from './proofCopy'
+import type {ProofProps} from './proofShared'
 import {FileSlot,LicenseLinks,ModeSwitch,Panel,ProofFooter,ProofHeader,ProofSupport,csvBlob,isLocal,save} from './proofShared'
 import {compareRevision} from './revisionCompare'
 import {revisionSheet,revisionCsv} from './revisionSheet'
@@ -70,7 +71,7 @@ function Guide({t}:{t:T}){
   </div>
 }
 
-export function RevisionApp({zh,setZh,switchMode}:{zh:boolean;setZh:(v:boolean)=>void;switchMode:()=>void}){
+export function RevisionApp({zh,setZh,switchMode}:ProofProps){
   const t:T=(a,b)=>zh?a:b
   const [job,setJob]=useState(()=>sampleJob('reprint'))
   const before=useSource(job.before),after=useSource(job.after),slots={before,after}
@@ -173,7 +174,7 @@ export function RevisionApp({zh,setZh,switchMode}:{zh:boolean;setZh:(v:boolean)=
           choose={choose} t={t} back={clearResult} exportReport={()=>setPopup('report')}
           correct={sample==='reprint'?()=>load('corrected',true):undefined}/>:
         <section class="settings r-settings" aria-label={t('两稿比对设置','PDF comparison settings')}>
-          <ModeSwitch t={t} revision={true} busy={busy} edited={!sample&&!!(job.before||job.after)} onChange={switchMode}/>
+          <ModeSwitch t={t} mode="compare" busy={busy} edited={!sample&&!!(job.before||job.after)} onChange={switchMode}/>
           <h1>{t('再版对码','Compare two PDFs')}</h1>
           <p class="intro">{t('对照签样和修订稿，找出同一页上互换、移位或漏放的二维码。','Check an approved PDF against a revision. Catch QR codes that were swapped, moved or left out.')}</p>
           {sample&&!progress&&<button class="primary quick-run" disabled={!ready} onClick={()=>void run()}><ScanLine/>{t('比对六款茶标','Check six labels')} <ArrowRight/></button>}

@@ -9,18 +9,33 @@
 
 [在线编辑 12 件桌牌](https://qrkiln.deed.page/studio.html?template=tables&lang=zh&from=workshop) · [下载离线工作台及样品](https://github.com/wkg1/qrkiln/releases/latest) · [Windows 安装](docs/windows.md#中文安装说明) · [看整套示例订单](examples) · [命令行](docs/cli.md) · [English](README.md) · [赞助项目](https://app.royalty.dev/wkg1/qrkiln)
 
+[**印前核对**](https://qrkiln.deed.page/tally-zh.html)可以按货号核对多份 PDF 里的条码数量，对比签样和再版稿，也可以找出书稿中排错页的二维码。工具和导出免费，可离线使用。
+
 输入一个链接，或粘贴一整张表，生成能交给 3D 打印机、激光切割机或印刷店的二维码牌。支持钥匙牌、方牌、拱牌和圆牌。每批最多 100 件。
 
 [在线工作台](https://qrkiln.deed.page/studio.html?template=tables&lang=zh&from=workshop)由第三方 [deed.page](https://deed.page/privacy) 托管，请只用示例数据。处理客户资料和真实 Wi-Fi 信息请用离线版。
 
 **先挑一份样单**
 
+- [核对 100 枚仓储标签](https://qrkiln.deed.page/tally-zh.html#stock)。两张稿各 50 枚，按货号核对仍有一多一少。
 - [对比两份标签 PDF](https://qrkiln.deed.page/compare-zh.html)。两个稿件都能读出六个码，找出互换的两张茶标和左移 6 mm 的码。
 - [12 个桌号放上 220 毫米平台](https://qrkiln.deed.page/zh.html)。切换牌宽看排版，再比较切片后的顶层扫码效果。
 - [用九宫格夹具做 20 件库存牌](https://qrkiln.deed.page/jig-zh.html)。查看每次装料的空槽，下载雕刻图，或直接修改夹具参数。
 - [试算 12 件的报价](https://qrkiln.deed.page/studio.html?template=estimate&lang=zh&from=workshop)。调整模拟材料和机时费率，再导出给客户核对的校样单。
 
 离线使用时下载[发布页](https://github.com/wkg1/qrkiln/releases/latest)的 **workshop.zip**。完整解压后打开 `workshop/zh.html`，可以对比两种尺寸的排版，并用示例内容改做餐厅桌牌、20 件激光库存标签或访客 Wi-Fi 拱牌。压缩包已含完整离线工作台。
+
+## 跨文件查重，按货号核对条码数量
+
+[![两份稿各 50 枚，六角螺母少一枚、蝶形螺母多一枚](examples/stock/stock.png)](https://qrkiln.deed.page/tally-zh.html#stock)
+
+[**试查 100 枚标签**](https://qrkiln.deed.page/proof.html?lang=zh&mode=tally&sample=stock) · [试查十二张票](https://qrkiln.deed.page/proof.html?lang=zh&mode=tally) · [仓储稿件](examples/stock/README.zh-CN.md) · [命令行说明](docs/tally-cli.zh-CN.md)
+
+两份稿各有 50 枚，合计刚好 100 枚。与订量表核对才知道，六角螺母只读到 17 枚，蝶形螺母却读到 21 枚。点选异常项跳到原稿。按示例排版单复查 B-20，再换修正版对照。
+
+- 下载[发行附件](https://github.com/wkg1/qrkiln/releases/latest)中以 **-tally.zip** 结尾的工具和两套样例，或只用单文件 **-proof.html**，选择「批量对账」。
+- 每次选择 Code 128、EAN-13、QR 或 Data Matrix 中的一种。最多 50 份 PDF，清单为 UTF-8 CSV 或 TSV，表头是 `code,qty`。请按文本保存编号，保留前导零。[票样](examples/tally)展示如何查重复票号。没有订量表时只能查重。
+- 逐项 CSV 和可打印交接单省略文件名、图像和码值，须自行保存文件顺序和订量表。程序会统计可见整页，可能计入裁切线外的码。小码或相连条纹可能漏读。程序不核对印字或实物库存，须另做纸样实扫。
 
 ## 比对签样和重印稿
 
@@ -110,4 +125,4 @@
 
 项目用 OpenAI Codex 开发，采用 [MIT 许可](LICENSE)。你可以用自己的内容制作成品销售。[命令行工具包](docs/npm.md)支持用本地表格批量预检、导出和[核对切片文件](docs/cli.md)。也可以参考[代理技能](skills/qrkiln/SKILL.md)。源代码构建和样品验证见 [英文文档](README.md)。
 
-全部功能免费开放。如果它帮你完成了一笔订单，可以选择[一次性赞助 5 美元或自定金额](https://app.royalty.dev/wkg1/qrkiln)。资金先进入 Royalty 的项目贡献者资金池。平台另收费用，具体金额以结账页为准，分配遵循[平台规则](https://royalty.dev/docs/funding)。
+全部功能免费开放。如果它帮你完成了一笔订单，可以选择[一次性赞助 5 美元或自定金额](https://app.royalty.dev/wkg1/qrkiln)。资金先进入 Royalty 的项目贡献者资金池。在付款页选择金额。按现行费率，5 美元加 1 美元手续费，合计 6 美元。请先核对结账页总额。分配遵循[平台规则](https://royalty.dev/docs/funding)。
