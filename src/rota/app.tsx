@@ -8,6 +8,7 @@ import {before,changes,checkSheet,hasWork,home,identifier,matchCSV,off,offline,p
 import type {Sheet} from './share'
 import {cardsZip,png,save,slot,stamp} from './export'
 import {drawCard} from './cards'
+import {readRotaWorkbook} from './xlsx'
 
 const zhDefault=new URLSearchParams(location.search).get('lang')?.startsWith('zh')??navigator.language.startsWith('zh')
 const copy=(zh:boolean)=>(a:string,b:string)=>zh?a:b
@@ -124,8 +125,11 @@ function Editor(){
   async function read(file:File){
     const job=++session.current
     try{
-      if(file.size>100000)throw Error('File too large')
-      const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
+      const workbook=/\.xlsx$/i.test(file.name)
+      if(file.size>(workbook?1048576:100000))throw Error(t('文件过大，请使用未添加图片的原模板。','File too large. Use the original template without extra images.'))
+      const bytes=new Uint8Array(await file.arrayBuffer())
+      if(job!==session.current)return
+      const raw=workbook?await readRotaWorkbook(bytes):new TextDecoder('utf-8',{fatal:true}).decode(bytes)
       if(job!==session.current)return
       const next=/\.json$/i.test(file.name)?checkSheet(JSON.parse(raw)):matchCSV(fromCSV(raw,week,1),sheet,mode)
       if(commit(next))choose('')
@@ -235,7 +239,7 @@ function Editor(){
       </aside>
     </main>
     <footer>
-      <div class="flex foot"><div><a href={release} target="_blank" rel="noreferrer">QRKiln Rota 1.0</a>　·　MIT　·　<button class="txt" onClick={()=>open('sample')}>{t('恢复示例','Load example')}</button></div>
+      <div class="flex foot"><div><a href={release} target="_blank" rel="noreferrer">QRKiln Rota 1.1</a>　·　MIT　·　<button class="txt" onClick={()=>open('sample')}>{t('恢复示例','Load example')}</button></div>
       <Support t={t}/></div>
     </footer>
     {dialog==='cell'&&<Modal t={t} title={selected.name+' · '+names[day]+' '+dateAt(week,day).slice(5)} onClose={close}>
@@ -280,17 +284,18 @@ function Editor(){
     </Modal>}
 
     {dialog==='file'&&<Modal t={t} title={t('打开班表','Open a schedule')} onClose={close}>
-      <p>{t('打开保存的 JSON 恢复版本与日期。或导入 UTF-8 CSV，首行按下列格式，每格填 8-16 或留空。','Open a saved JSON to restore its week and history. For CSV, use this header and one shift per cell, such as 8-16, or leave it blank.')}</p>
+      <p>{t('先核对下方日期。Excel 仅读码窑模板首张表的姓名和班次。UTF-8 CSV 请使用下列标题行。打开保存的 JSON 可恢复日期和版本。','Check the week below. Excel import reads names and shifts from the first sheet of the QRKiln template. UTF-8 CSV uses the header below. Saved JSON restores dates and history.')}</p>
       <code>name,Mon,Tue,Wed,Thu,Fri,Sat,Sun</code>
+      <a class="btn plain" href={'https://qrkiln.deed.page/weekly-staff-schedule'+(zh?'-zh':'')+'.html'} target="_blank" rel="noreferrer"><ArrowDownToLine/>{t('获取 Excel 模板','Get the Excel template')} ↗</a>
       <button class="plain" onClick={()=>save(toCSV(sample(zh,week).plan),'sample.csv','text/csv')}><Download/>{t('下载示例 CSV','Get sample CSV')}</button>
-      <label>{t('CSV 导入方式','CSV for ')} · {range(week,zh)}
+      <label>{t('Excel / CSV 导入方式','Excel / CSV for ')} · {range(week,zh)}
         <select value={mode} onChange={e=>setMode(e.currentTarget.value==='start'?'start':'compare')}>
           <option value="start">{t('替换为第 1 版','Replace as version 1')}</option>
           <option value="compare">{t('按姓名与本版比对','Compare by name with current version')}</option>
         </select>
       </label>
       <p>{t('文件将替换当前排班。','Files replace the current schedule. ')}{extra}</p>
-      <label class="btn dark upload"><Upload/>{t('选择 CSV 或 JSON','Choose CSV or JSON')}<input type="file" accept=".csv,.json" onChange={e=>{const el=e.currentTarget,f=el.files?.[0];el.value='';if(f)read(f)}}/></label>
+      <label class="btn dark upload"><Upload/>{t('选择 XLSX、CSV 或 JSON','Choose XLSX, CSV or JSON')}<input type="file" accept=".xlsx,.csv,.json" onChange={e=>{const el=e.currentTarget,f=el.files?.[0];el.value='';if(f)read(f)}}/></label>
       <strong role="alert">{error}</strong>
     </Modal>}
     {dialog==='sample'&&<Modal t={t} title={t('恢复示例','Load example')} onClose={close}>
@@ -318,7 +323,7 @@ function Editor(){
     </Modal>}
     {dialog==='help'&&<Modal t={t} title={t('一周怎么排','Planning a week')} onClose={close}>
       <ol>
-        <li>{t('先点日期选择一周，点新建或导入。最多 20 人，每人每天一个班次。通过姓名预览卡片。','Pick the week, then start blank or import a CSV. Up to 20 people, one shift per day. Select a name to preview a card.')}</li>
+        <li>{t('先点日期选择一周，点新建或导入。最多 20 人，每人每天一个班次。通过姓名预览卡片。','Pick the week, then start blank or import an Excel template or CSV. Up to 20 people, one shift per day. Select a name to preview a card.')}</li>
         <li>{t('点击时间格可填 9-17 或 18-1，休息日留空。仅核对一周内的重叠，周日跨夜请与下一周另核。显示钟面时长，不扣休息，不校正夏令时。','Select a cell. Try 9-17 or 18-1. Leave days off blank. Check overnight shifts at week boundaries separately. Totals use clock time without breaks deducted or daylight-saving adjustments.')}</li>
         <li>{t('保存 JSON，另存个人图片或打包下载。改班前点新一版，以当前时间表作对照。要取消班次，请将时间格改为休。','Save the JSON and download the cards. Before editing a posted week, start a revision. Set a cancelled shift to Off.')}</li>
         <li>{snapshot(t)}</li>

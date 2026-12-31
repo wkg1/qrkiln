@@ -3,8 +3,8 @@ import type {Person,Plan} from './model'
 
 export const home='https://wkg1.github.io/qrkiln/rota.html'
 export const sponsor='https://app.royalty.dev/wkg1/qrkiln'
-export const release='https://github.com/wkg1/qrkiln/releases/tag/rota-v1.0.0'
-export const offline='https://github.com/wkg1/qrkiln/releases/download/rota-v1.0.0/QRKiln-Rota-1.0.0.html'
+export const release='https://github.com/wkg1/qrkiln/releases/tag/rota-v1.1.0'
+export const offline='https://github.com/wkg1/qrkiln/releases/download/rota-v1.1.0/QRKiln-Rota-1.1.0.html'
 export type Sheet={plan:Plan, base:Plan|null}
 export function identifier(){
   return Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join('')

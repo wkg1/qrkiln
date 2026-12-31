@@ -178,6 +178,8 @@ export function fromCSV(text: string, week: string, revision: number): Plan {
       hasHeader = true
       continue
     }
+    // Formatted but unused rows survive an Excel CSV export as seven commas.
+    if (fields.every(value => !value)) continue
     if (staff.length >= maxPeople) throw new Error('Include no more than 20 staff members.')
     const first = fields[0]
     const name = first.startsWith("'") && risky.test(first.slice(1)) ? first.slice(1) : first

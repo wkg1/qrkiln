@@ -16,7 +16,7 @@ for(const out of Object.values(bundle.metafile.outputs)){
 const js=bundle.outputFiles.find(f=>f.path.endsWith('.js')).text.replaceAll('\r\n','\n')
 const css=bundle.outputFiles.find(f=>f.path.endsWith('.css')).text
 const pkg=JSON.parse(text('package-lock.json')).packages
-const notices=['QRKiln Rota 1.0.0',text('LICENSE')]
+const notices=['QRKiln Rota 1.1.0',text('LICENSE')]
 const vendors=new Set(Object.keys(bundle.metafile.inputs).filter(s=>s.startsWith('node_modules/')).map(s=>{
   let folder=s.slice(0,s.lastIndexOf('/'))
   while(folder&&!pkg[folder])folder=folder.slice(0,Math.max(0,folder.lastIndexOf('/')))
@@ -41,5 +41,5 @@ assert.ok(!/<script[^>]+src=/i.test(html)&&!html.includes('file:///')&&!html.inc
 assert.ok(html.includes('https://app.royalty.dev/wkg1/qrkiln'))
 mkdirSync('dist',{recursive:true})
 mkdirSync('release',{recursive:true})
-for(const file of ['dist/rota.html','release/QRKiln-Rota-1.0.0.html'])writeFileSync(file,html)
+for(const file of ['dist/rota.html','release/QRKiln-Rota-1.1.0.html'])writeFileSync(file,html)
 console.log('QRKiln Rota', Buffer.byteLength(html),'bytes',createHash('sha256').update(html).digest('hex'))

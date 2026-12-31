@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#20264c">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{canonical}}">
+<meta property="og:image" content="{{root}}rota-card-share.png">
+<link rel="canonical" href="{{canonical}}">
+<link rel="alternate" hreflang="zh-CN" href="{{chinese}}">
+<link rel="alternate" hreflang="en" href="{{english}}">
+<link rel="icon" href="rota-mark.svg">
+<link rel="stylesheet" href="rota-page.css">
+</head>
+<body>
+<header class="wrap"><a class="brand" href="{{app}}"><img src="rota-mark.svg" width="36" height="36" alt="">QRKiln <span>{{brand}}</span></a>
+<nav><a href="{{studioURL}}">{{studio}}</a><a href="{{other}}">{{otherName}}</a></nav></header>
+<main>
+<div class="wrap lead">
+<div><p class="id">{{tag}}</p><h1>{{headline}} <em>{{end}}</em></h1>
+<p class="desc">{{lead}}</p>
+<div class="buttons"><a class="button" href="{{xlsx}}" download><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M3 17v4h18v-4"/></svg>{{download}}</a><a class="open" href="{{app}}">{{try}} ↗</a></div>
+<p class="note">{{note}}<br><a href="{{mirror}}">{{mirrorText}} ↗</a></p></div>
+<figure><a href="{{image}}"><img src="{{image}}" width="1080" height="1800" alt="{{alt}}"><span>{{caption}} ↗</span></a></figure>
+</div>
+<section class="story"><div class="wrap split"><div><p class="id">{{kicker}}</p><h2>{{example}}</h2><p>{{explain}}</p></div>
+<div><table>
+<thead><tr><th scope="col">{{who}}</th><th scope="col">{{day}}</th><th scope="col">{{first}}</th><th scope="col">{{next}}</th></tr></thead>
+<tbody>
+<tr><th scope="row">{{person}}</th><td>{{thu}}</td><td>10:00–16:00</td><td>12:00–20:00</td></tr>
+<tr><th scope="row">{{person}}</th><td>{{sat}}</td><td>{{off}}</td><td>10:00–16:00</td></tr>
+<tr><th scope="row">{{second}}</th><td>{{sat}}</td><td>16:00–23:00</td><td>18:00–01:00<sup>+1</sup></td></tr>
+</tbody></table>
+<div class="files">{{demo}} <a href="rota-{{locale}}-first.csv" download>{{getFirst}} ↓</a><a href="rota-{{locale}}-second.csv" download>{{getNext}} ↓</a></div>
+</div></div></section>
+<section class="wrap how"><h2>{{use}}</h2>
+<ol><li><h3>{{step1}}</h3><p>{{text1}}</p></li><li><h3>{{step2}}</h3><p>{{text2}}</p></li><li><h3>{{step3}}</h3><p>{{text3}}</p></li></ol>
+<div class="zip"><a class="button" href="{{offline}}">{{downloadAll}} ↓</a><span>{{kit}}</span></div>
+<h3>{{safety}}</h3><p>{{limits}} {{privacy}}</p>
+</section>
+</main>
+<footer><div class="wrap"><h2>{{help}}</h2><p>{{fund}}</p>
+<a href="https://app.royalty.dev/wkg1/qrkiln" rel="noreferrer">{{support}} ↗</a>
+<div class="fine">QRKiln Rota 1.1　·　MIT <a href="https://github.com/wkg1/qrkiln/tree/main/examples/rota">{{source}}</a><a href="https://deed.page/privacy">{{host}}</a></div></div></footer>
+</body></html>

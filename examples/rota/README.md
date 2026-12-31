@@ -1,8 +1,10 @@
 # QRKiln Rota
 
-[Make a weekly staff schedule](https://wkg1.github.io/qrkiln/rota.html?lang=en) · [Download the offline app and examples](https://github.com/wkg1/qrkiln/releases/tag/rota-v1.0.0) · [中文](#中文)
+[Make a weekly staff schedule](https://wkg1.github.io/qrkiln/rota.html?lang=en) · [Download the offline app and examples](https://github.com/wkg1/qrkiln/releases/tag/rota-v1.1.0) · [中文](#中文)
 
 [![Mira's personal card with the two changed shifts highlighted.](https://wkg1.github.io/qrkiln/rota-share.png)](https://wkg1.github.io/qrkiln/rota.html?lang=en)
+
+**Using Excel?** Fill in the first tab of [the weekly schedule template](QRKiln-Rota-Weekly-EN.xlsx) and save a copy. In Rota 1.1, select the week, choose **Open file** and select your XLSX. The importer reads text from the first sheet only. Keep its layout and tab name. Check dates in Rota, including after changing the week in Excel. Import another copy with **Compare by name** to create a revision. [See the walkthrough](https://qrkiln.deed.page/weekly-staff-schedule.html).
 
 The café has already shared next week's hours. Mira is starting later on Thursday and picking up Saturday. Theo will close on Saturday. The other three staff need no updates.
 
@@ -20,7 +22,9 @@ All exports are free. [Voluntary contributions](https://app.royalty.dev/wkg1/qrk
 
 ## 中文
 
-[在线试用](https://wkg1.github.io/qrkiln/rota.html?lang=zh) · [独立发行包](https://github.com/wkg1/qrkiln/releases/tag/rota-v1.0.0) · [个人卡](zh-card.png) · [日历样本](zh-card.ics)
+[在线试用](https://wkg1.github.io/qrkiln/rota.html?lang=zh) · [独立发行包](https://github.com/wkg1/qrkiln/releases/tag/rota-v1.1.0) · [个人卡](zh-card.png) · [日历样本](zh-card.ics)
+
+**使用 Excel**　填好[周排班模板](QRKiln-Rota-Weekly-ZH.xlsx)第一张表并另存。在排班 1.1 中先选周次，再点「打开 / 导入」选择 XLSX。程序只读首张表的文本。保留首表名称和布局，在工具中核对日期，Excel 里的日期只供打印参考。改完可选择「按姓名与本版比对」导入新文件。[查看说明](https://qrkiln.deed.page/weekly-staff-schedule-zh.html)
 
 解压后打开 `rota.html`，选「打开 / 导入」，载入 [zh-cafe.json](zh-cafe.json)。这是 2027 年 1 月 4 日至 10 日的虚构咖啡店排班。阿岚周四改为 12 点上班，周六新增 6 小时，总共 38 小时。小林周六延长至次日 1 点下班。选择「只发改班」，下载的压缩包里有两人的卡片和日历。每次按包内 manager.txt 逐一核对，只发给对应本人。
 

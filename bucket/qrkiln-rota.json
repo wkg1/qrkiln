@@ -1,0 +1,15 @@
+{
+    "version": "1.1.0",
+    "description": "Make a weekly staff schedule offline with an Excel template. Convert CSV to ICS for each employee's shift calendar and save personal PNG cards.",
+    "homepage": "https://wkg1.github.io/qrkiln/rota.html",
+    "license": "MIT",
+    "url": "https://github.com/wkg1/qrkiln/releases/download/rota-v1.1.0/QRKiln-Rota-1.1.0-cafe.zip",
+    "hash": "a393a82c24754b939b9d0d54eb8ba7e7e5d25b73ae523c0c9c45f9b1ca51e011",
+    "shortcuts": [
+        [
+            "rota.html",
+            "QRKiln Rota"
+        ]
+    ],
+    "notes": "Open QRKiln Rota from Start in a modern browser. Save schedules outside the app folder. Share only each person's files. Opening a QR link requires internet access."
+}

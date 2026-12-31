@@ -9,6 +9,14 @@ const week = '2026-12-28'
 const header = 'name,Mon,Tue,Wed,Thu,Fri,Sat,Sun'
 const now = new Date('2026-12-23T03:18:07.985Z')
 
+test('Excel CSV drops only fully blank rows, including formatted trailing rows', () => {
+  const data = header + '\r\n,,,,,,,\r\nMira,07:00-15:00,,,,,,\r\n' + ',,,,,,,\r\n'.repeat(19)
+  assert.deepEqual(fromCSV(data,week,1).staff.map(p=>p.name),['Mira'])
+  assert.throws(()=>fromCSV(data+',07:00-15:00,,,,,,',week,1),/name/i)
+  assert.throws(()=>fromCSV(data+',,,,,,',week,1),/seven/i)
+  assert.throws(()=>fromCSV(header+'\n,,,,,,,',week,1),/1 to 20/i)
+})
+
 function person(changes: Partial<Person> = {}): Person {
   return { id: 'p1', name: 'Ari', days: ['08:15-12:30', '', '', '', '', '', '22:00-06:30'], ...changes }
 }
