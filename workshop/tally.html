@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Count barcodes across PDFs and check quantities against a CSV · QRKiln Proof</title>
+  <meta name="description" content="Find duplicate, missing and extra barcodes across up to 50 PDFs. Try 12 tickets or 100 stock labels. Check Code 128, EAN-13, QR or Data Matrix offline for free.">
+  <link rel="canonical" href="https://wkg1.github.io/qrkiln/workshop/tally.html">
+  <link rel="alternate" hreflang="en" href="https://wkg1.github.io/qrkiln/workshop/tally.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://wkg1.github.io/qrkiln/workshop/tally-zh.html">
+  <meta property="og:title" content="Count barcodes across PDFs and check quantities against a CSV">
+  <meta property="og:description" content="Find duplicate, missing and extra barcodes across up to 50 PDFs. Try 12 tickets or 100 stock labels. Check Code 128, EAN-13, QR or Data Matrix offline for free.">
+  <meta property="og:image" content="https://wkg1.github.io/qrkiln/workshop/stock-labels.png">
+  <meta property="og:image:alt" content="Quantity check for two sheets of warehouse labels">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="workshop.css">
+  <link rel="stylesheet" href="tally.css">
+</head>
+<body class="count-guide">
+<header><div class="wrap">
+  <a class="brand" href="index.html"><img width="36" height="36" alt="" src="icon.svg">QRKiln</a>
+  <nav><a href="#stock">Stock labels</a><a href="#tickets">Samples</a>
+    <a href="tally-zh.html" lang="zh-CN">简体中文</a>
+    <a class="compact" href="../proof.html?lang=en&amp;mode=tally&amp;from=workshop">Open Proof →</a>
+  </nav>
+</div></header>
+<main>
+<section class="c-lead"><div class="wrap c-columns">
+  <div class="c-copy">
+    <div class="eyebrow"><i></i>QRKILN PROOF  /  BATCH COUNTS</div>
+    <h1>12 tickets scan.<br>Two share an ID.</h1>
+    <p>The printed numbers run from 000481 to 000492. Check the barcodes across three PDFs against the order list to find what the captions hide.</p>
+    <div class="buttons">
+      <a class="primary" href="../proof.html?lang=en&amp;mode=tally&amp;from=workshop">Check the tickets <b>→</b></a>
+      <a class="under" href="https://github.com/wkg1/qrkiln/releases/download/v1.8.0/QRKiln-1.8.0-proof.html">Get offline file ↗</a>
+    </div>
+    <p class="c-fine">Free, no sign-in. Use samples online and the offline file for client work.</p>
+  </div>
+  <fieldset class="c-case">
+    <legend>Choose a ticket to compare the printed number with its barcode</legend>
+    <div class="c-strip"><span>SEAFOLD</span><span>CODE 128</span></div>
+    <input type="radio" name="ticket" id="t02"><label for="t02">A · Ticket 02</label>
+    <input type="radio" name="ticket" id="t07" checked><label for="t07">B · Ticket 07</label>
+    <input type="radio" name="ticket" id="t11"><label for="t11">C · Ticket 11</label>
+    <figure class="c-t02"><img width="1290" height="361" src="tally-ticket-02.png" alt="Ticket 02 on sheet A, with lighthouse artwork and a barcode"><figcaption><div><span>Printed number</span><b>0004<em>82</em></b></div><span class="c-op">=</span><div><span>Barcode data</span><b>0004<em>82</em></b></div><p>This ticket is correct. The next PDF uses its number again.</p></figcaption></figure>
+    <figure class="c-t07"><img width="1290" height="361" src="tally-ticket-07.png" alt="Ticket 07 on sheet B, with lighthouse artwork and a barcode"><figcaption><div><span>Printed number</span><b>0004<em>87</em></b></div><span class="c-op">≠</span><div><span>Barcode data</span><b>0004<em>82</em></b></div><p>A duplicate of ticket 02. Both would scan as the same ID at the door.</p></figcaption></figure>
+    <figure class="c-t11"><img width="1290" height="361" src="tally-ticket-11.png" alt="Ticket 11 on sheet C, with lighthouse artwork and a barcode"><figcaption><div><span>Printed number</span><b>0004<em>91</em></b></div><span class="c-op">≠</span><div><span>Barcode data</span><b>0004<em>93</em></b></div><p>This number is absent from the order. A duplicates-only check would miss it.</p></figcaption></figure>
+  </fieldset>
+</div></section>
+<section class="wrap c-job" id="tickets">
+  <div class="c-notes">
+    <div class="eyebrow"><i></i>01 &nbsp; / &nbsp; ONE OF EACH</div>
+    <h2>12 reads, two IDs missing</h2>
+    <p>Select 000482 and choose Next occurrence to jump to the third ticket on sheet B. On sheet C, ticket 11 reads 000493, outside the order. Neither 000487 nor 000491 was found.</p>
+    <p>Keep A and replace B and C with their corrected PDFs. Run a second check. The handoff gives order rows and locations without filenames, artwork or raw codes.</p>
+    <div class="c-more"><a class="under" href="https://github.com/wkg1/qrkiln/releases/download/v1.8.0/QRKiln-1.8.0-tally.zip">Tool + both samples (ZIP) ↓</a>
+      <a class="under" href="tally-review-en.html">View handoff ↗</a></div>
+  </div>
+  <div class="c-files"><a href="tally-order.csv"><span>Order list</span><small>CSV ↗</small></a>
+<a href="tally-sheet-a.pdf"><span>Sheet A  ·  01–04</span><small>PDF ↗</small></a>
+<a href="tally-sheet-b.pdf"><span>Sheet B  ·  05–08</span><small>PDF ↗</small></a>
+<a href="tally-sheet-c.pdf"><span>Sheet C  ·  09–12</span><small>PDF ↗</small></a>
+<a href="tally-fixed-b.pdf"><span>Corrected B</span><small>PDF ↗</small></a>
+<a href="tally-fixed-c.pdf"><span>Corrected C</span><small>PDF ↗</small></a>
+<a href="tally-review-en.html"><span>First check</span><small>HTML ↗</small></a>
+<a href="tally-review.csv"><span>Read locations</span><small>CSV ↗</small></a>
+<a href="tally-matched-en.html"><span>Second check</span><small>HTML ↗</small></a>
+<a href="tally-matched.csv"><span>Corrected reads</span><small>CSV ↗</small></a></div>
+</section>
+<section class="c-stock" id="stock"><div class="wrap c-job">
+  <div class="c-notes">
+    <div class="eyebrow"><i></i>02 &nbsp; / &nbsp; MULTIPLE COPIES PER SKU</div>
+    <h2>100 labels, one hex nut label short</h2>
+    <p>Each PDF has 50 stock labels. Select Code 128 and use the order list. The count for hex nuts is 17 of 18, while wing nuts come in at 21 of 20.</p>
+    <p>The sample has the wrong SKU in row 4, column 5 of B. Proof lists the reads. Use the layout plan to identify which copy to replace. Repeats alone cannot check quantities.</p>
+    <a class="under" href="../proof.html?lang=en&amp;mode=tally&amp;from=workshop&amp;sample=stock">Try the 100-label job →</a>
+  </div>
+  <div>
+    <a href="stock-sheet-b.pdf"><img loading="lazy" src="stock-labels.png" width="1200" height="630" alt="Six types of parts labels and order counts"></a>
+    <div class="c-files"><a href="stock-order.csv"><span>Six-SKU order</span><small>CSV ↗</small></a>
+<a href="stock-sheet-a.pdf"><span>Sheet A  ·  50</span><small>PDF ↗</small></a>
+<a href="stock-sheet-b.pdf"><span>Sheet B  ·  50</span><small>PDF ↗</small></a>
+<a href="stock-fixed-b.pdf"><span>Corrected B</span><small>PDF ↗</small></a>
+<a href="stock-first.en.html"><span>First check</span><small>HTML ↗</small></a>
+<a href="stock-first.csv"><span>Read locations</span><small>CSV ↗</small></a>
+<a href="stock-fixed.en.html"><span>Second check</span><small>HTML ↗</small></a>
+<a href="stock-fixed.csv"><span>Corrected reads</span><small>CSV ↗</small></a></div>
+  </div>
+</div></section>
+<section class="wrap c-limit">
+  <h2>Check your own files</h2>
+  <div class="c-directions">
+    <h3>01　Choose one format</h3>
+    <p>Open the offline file and select Batch counts. Choose Code 128, EAN-13, QR or Data Matrix. A batch holds up to 50 PDFs, 256 MiB, 2,000 pages and 10,000 reads.</p>
+    <h3>02　Preserve leading zeros</h3>
+    <p>Save a UTF-8 CSV or TSV with code,qty as the header. Use one row per ID and enter its total. A single code column means one of each. Without a list, Proof can only check for repeats.</p>
+    <h3>03　Inspect a physical proof</h3>
+    <p>The visible page may include trim waste. Tiny or touching symbols can be missed. Proof does not read captions, open links, count physical stock or grade print quality. The printed numbers above come from the sample design.</p>
+    <div class="c-more"><a class="under" href="compare.html">Compare QR positions →</a><a class="under" href="https://github.com/wkg1/qrkiln/blob/v1.8.0/docs/tally-cli.md">Command-line guide ↗</a></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><div>
+  <h2>Caught an error before print?</h2>
+  <p>All checks and exports are free. A one-time $5 contribution or an amount you choose goes to the project’s contributor pool on Royalty. The platform adds a fee. Check the total before paying.</p></div>
+  <a class="primary" href="https://app.royalty.dev/wkg1/qrkiln">Support QRKiln ↗</a></div>
+  <div class="wrap fine"><span>QRKiln Proof 1.8.0</span><a href="notices.txt">Licenses</a><a href="https://github.com/wkg1/qrkiln">GitHub ↗</a></div></footer>
+</body>
+</html>

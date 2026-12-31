@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>批量核对 PDF 条码数量，跨文件查重、查漏 · QRKiln Proof</title>
+  <meta name="description" content="免费离线检查最多 50 份 PDF。按订量核对 Code 128、EAN-13、QR 或 Data Matrix，定位重复条码，导出不含码值的交接单。附 12 张票和 100 枚仓储标签示例。">
+  <link rel="canonical" href="https://wkg1.github.io/qrkiln/workshop/tally-zh.html">
+  <link rel="alternate" hreflang="en" href="https://wkg1.github.io/qrkiln/workshop/tally.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://wkg1.github.io/qrkiln/workshop/tally-zh.html">
+  <meta property="og:title" content="批量核对 PDF 条码数量，跨文件查重、查漏">
+  <meta property="og:description" content="免费离线检查最多 50 份 PDF。按订量核对 Code 128、EAN-13、QR 或 Data Matrix，定位重复条码，导出不含码值的交接单。附 12 张票和 100 枚仓储标签示例。">
+  <meta property="og:image" content="https://wkg1.github.io/qrkiln/workshop/stock-labels.png">
+  <meta property="og:image:alt" content="两张仓储标签稿的数量核对">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="workshop.css">
+  <link rel="stylesheet" href="tally.css">
+</head>
+<body class="count-guide">
+<header><div class="wrap">
+  <a class="brand" href="zh.html"><img width="36" height="36" alt="" src="icon.svg">QRKiln</a>
+  <nav><a href="#stock">仓储标签</a><a href="#tickets">下载样稿</a>
+    <a href="tally.html" lang="en">English</a>
+    <a class="compact" href="../proof.html?lang=zh&amp;mode=tally&amp;from=workshop">批量对账 →</a>
+  </nav>
+</div></header>
+<main>
+<section class="c-lead"><div class="wrap c-columns">
+  <div class="c-copy">
+    <div class="eyebrow"><i></i>印前核对　/　批量对账</div>
+    <h1>12 张票都能扫。<br>哪两张会撞号？</h1>
+    <p>票号从 000481 排到 000492，看起来一张不少。把三份 PDF 里的条码与订量清单逐项比对，找到重号和漏号。</p>
+    <div class="buttons">
+      <a class="primary" href="../proof.html?lang=zh&amp;mode=tally&amp;from=workshop">试查十二张票 <b>→</b></a>
+      <a class="under" href="https://github.com/wkg1/qrkiln/releases/download/v1.8.0/QRKiln-1.8.0-proof.html">下载离线版 ↗</a>
+    </div>
+    <p class="c-fine">免费，无需登录。在线请用示例，客户文件请在离线版处理。</p>
+  </div>
+  <fieldset class="c-case">
+    <legend>选择票样，比较票面号码与条码读数</legend>
+    <div class="c-strip"><span>SEAFOLD</span><span>CODE 128</span></div>
+    <input type="radio" name="ticket" id="t02"><label for="t02">A 稿 · 第 02 张</label>
+    <input type="radio" name="ticket" id="t07" checked><label for="t07">B 稿 · 第 07 张</label>
+    <input type="radio" name="ticket" id="t11"><label for="t11">C 稿 · 第 11 张</label>
+    <figure class="c-t02"><img width="1290" height="361" src="tally-ticket-02.png" alt="A 稿第 02 张样票，灯塔、夕阳和条形码"><figcaption><div><span>票面印字</span><b>0004<em>82</em></b></div><span class="c-op">=</span><div><span>条码读数</span><b>0004<em>82</em></b></div><p>编号相符。问题出在下一份 PDF 也用了它。</p></figcaption></figure>
+    <figure class="c-t07"><img width="1290" height="361" src="tally-ticket-07.png" alt="B 稿第 07 张样票，灯塔、夕阳和条形码"><figcaption><div><span>票面印字</span><b>0004<em>87</em></b></div><span class="c-op">≠</span><div><span>条码读数</span><b>0004<em>82</em></b></div><p>和第 2 张重复了。入场核销时，两张票会读成同一个编号。</p></figcaption></figure>
+    <figure class="c-t11"><img width="1290" height="361" src="tally-ticket-11.png" alt="C 稿第 11 张样票，灯塔、夕阳和条形码"><figcaption><div><span>票面印字</span><b>0004<em>91</em></b></div><span class="c-op">≠</span><div><span>条码读数</span><b>0004<em>93</em></b></div><p>读到了清单以外的编号。只查重复会错过这张票。</p></figcaption></figure>
+  </fieldset>
+</div></section>
+<section class="wrap c-job" id="tickets">
+  <div class="c-notes">
+    <div class="eyebrow"><i></i>01 &nbsp; / &nbsp; 单号单票</div>
+    <h2>读到 12 枚，仍少了两个号</h2>
+    <p>选中 000482，点「下一处」定位到 B 稿第 3 张。再看 C 稿，第 11 张读出了清单外的 000493。因此，清单里的 000487 和 000491 都没有读到。</p>
+    <p>保留 A，换上修正的 B 和 C，再核对一次。交接单列出清单行号和位置，省略文件名、票面图和码值。</p>
+    <div class="c-more"><a class="under" href="https://github.com/wkg1/qrkiln/releases/download/v1.8.0/QRKiln-1.8.0-tally.zip">打包下载工具和两组样稿 ↓</a>
+      <a class="under" href="tally-review-zh.html">看交接单 ↗</a></div>
+  </div>
+  <div class="c-files"><a href="tally-order.csv"><span>订量清单</span><small>CSV ↗</small></a>
+<a href="tally-sheet-a.pdf"><span>A 稿  ·  01–04</span><small>PDF ↗</small></a>
+<a href="tally-sheet-b.pdf"><span>B 稿  ·  05–08</span><small>PDF ↗</small></a>
+<a href="tally-sheet-c.pdf"><span>C 稿  ·  09–12</span><small>PDF ↗</small></a>
+<a href="tally-fixed-b.pdf"><span>B 稿修正版</span><small>PDF ↗</small></a>
+<a href="tally-fixed-c.pdf"><span>C 稿修正版</span><small>PDF ↗</small></a>
+<a href="tally-review-zh.html"><span>原稿交接单</span><small>HTML ↗</small></a>
+<a href="tally-review.csv"><span>原稿逐项记录</span><small>CSV ↗</small></a>
+<a href="tally-matched-zh.html"><span>修正版交接单</span><small>HTML ↗</small></a>
+<a href="tally-matched.csv"><span>修正版逐项记录</span><small>CSV ↗</small></a></div>
+</section>
+<section class="c-stock" id="stock"><div class="wrap c-job">
+  <div class="c-notes">
+    <div class="eyebrow"><i></i>02 &nbsp; / &nbsp; 同一货号，多枚标签</div>
+    <h2>正好 100 枚标签，<br>一种货号少一枚</h2>
+    <p>两张 PDF 各有 50 枚仓储标签。用 Code 128 和订量表核对，六角螺母应印 18 枚，读到 17 枚。蝶形螺母应印 20 枚，读到 21 枚。</p>
+    <p>示例中，B 稿第 4 行第 5 列用错了货号。程序列出每枚的读数位置，具体该换哪枚需参考排版单。只查重复无法核对多份订量。</p>
+    <a class="under" href="../proof.html?lang=zh&amp;mode=tally&amp;from=workshop&amp;sample=stock">试查一百枚仓储标签 →</a>
+  </div>
+  <div>
+    <a href="stock-sheet-b.pdf"><img loading="lazy" src="stock-labels.png" width="1200" height="630" alt="六种零件标签的对账样张"></a>
+    <div class="c-files"><a href="stock-order.csv"><span>六个货号的订量</span><small>CSV ↗</small></a>
+<a href="stock-sheet-a.pdf"><span>A 稿  ·  50 枚</span><small>PDF ↗</small></a>
+<a href="stock-sheet-b.pdf"><span>B 稿  ·  50 枚</span><small>PDF ↗</small></a>
+<a href="stock-fixed-b.pdf"><span>B 稿修正版</span><small>PDF ↗</small></a>
+<a href="stock-first.zh-CN.html"><span>原稿交接单</span><small>HTML ↗</small></a>
+<a href="stock-first.csv"><span>原稿逐项记录</span><small>CSV ↗</small></a>
+<a href="stock-fixed.zh-CN.html"><span>修正版交接单</span><small>HTML ↗</small></a>
+<a href="stock-fixed.csv"><span>修正版逐项记录</span><small>CSV ↗</small></a></div>
+  </div>
+</div></section>
+<section class="wrap c-limit">
+  <h2>换上自己的稿件</h2>
+  <div class="c-directions">
+    <h3>01　选一种码制</h3>
+    <p>下载离线版，选择「批量对账」。一次核对一种码制，支持 Code 128、EAN-13、QR 和 Data Matrix。最多 50 份 PDF，共 256 MiB、2,000 页、10,000 个读数。</p>
+    <h3>02　按文本保存编号</h3>
+    <p>清单用 UTF-8 CSV 或 TSV，表头为 code,qty。每个码一行，填入合计数量。每种各一枚时只需 code 列。没有清单可跨文件查重，无法判断漏号。</p>
+    <h3>03　看原稿，扫纸样</h3>
+    <p>按可见整页解码，裁切线外的码也可能计入。小码或相连的条纹可能漏读。程序不识别票面文字，不访问网址，也不判断实物库存或印刷等级。上方票面数字取自示例设计稿。</p>
+    <div class="c-more"><a class="under" href="compare-zh.html">核对二维码位置 →</a><a class="under" href="https://github.com/wkg1/qrkiln/blob/v1.8.0/docs/tally-cli.zh-CN.md">批处理命令行 ↗</a></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><div>
+  <h2>省下了一次重印？</h2>
+  <p>工具和导出都免费。可在 Royalty 选择一次性 5 美元或自定金额，支持项目贡献者。平台另收手续费，请先核对总额。</p></div>
+  <a class="primary" href="https://app.royalty.dev/wkg1/qrkiln">自愿支持码窑 ↗</a></div>
+  <div class="wrap fine"><span>QRKiln Proof 1.8.0</span><a href="notices.txt">许可</a><a href="https://github.com/wkg1/qrkiln">GitHub ↗</a></div></footer>
+</body>
+</html>
