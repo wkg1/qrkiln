@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>QRKiln Tally | 数量对账单</title><style>
+@page{size:auto;margin:12mm}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#162e32;font:9pt/1.3 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{padding:0;text-align:center;vertical-align:middle}
+h1,h2,p{margin:0}
+h1{font-size:19pt;font-weight:800;line-height:1.1;letter-spacing:-.6pt;padding-left:2.5mm;border-left:3mm solid #ffca36}
+h2{font-size:10pt;margin:3mm 0 1.3mm}
+h2 span{font-size:8.6pt;font-weight:400}
+p{line-height:4.4mm}
+thead{display:table-header-group}
+header,footer,h2,thead,tr{page-break-inside:avoid;break-inside:avoid}
+h2{page-break-after:avoid;break-after:avoid}
+.mast{border-bottom:.5mm solid #162e32}
+.mast td{text-align:left;padding:0 0 2mm}
+.mast td+td{text-align:right;font-size:10pt;font-weight:700}
+.folio{font:700 10pt Consolas,"Courier New",monospace}
+.fields{margin:1.5mm 0 2mm}
+.fields td{text-align:left;width:33.33%;height:8mm;font-weight:600}
+.rule{display:inline-block;width:62%;margin-left:2mm;border-bottom:.2mm solid #50666a}
+.outcome{padding:1.5mm 2mm;border-left:1.4mm solid #162e32;background:#f1f4f2;font-weight:700}
+.review{border-left-color:#ffca36;background:#fff7dc}
+.method{margin:1.8mm 0;font-weight:600}
+.stats{border-top:.25mm solid #162e32;border-bottom:.25mm solid #162e32;margin:2mm 0}
+.stats td{width:20%;text-align:left;padding:1.4mm;font-weight:600}
+.stats td+td{border-left:.2mm solid #bdcacb}
+.stats b{display:block;font-size:15pt;line-height:1.1;margin-top:.5mm}
+.data{border-top:.4mm solid #162e32}
+.data th{height:7.8mm;border-bottom:.25mm solid #162e32;font-size:8.7pt;background:#f1f4f2}
+.data td{height:9.4mm;border-bottom:.2mm solid #b4c2c1;line-height:4mm}
+.data .state{width:19%}
+.data .where{width:22%;font-size:8.5pt}
+.data .number{width:10%}
+.data .count{width:13%}
+.data .source{width:12%}
+.data .check{width:11%}
+.data .pages{width:17%}
+.flag td:first-child{border-left:1.1mm solid #ffca36;font-weight:700}
+.mono{font:8.6pt/3.95mm Consolas,"Courier New",monospace;white-space:nowrap}
+.box{display:block;margin:2.2mm 0 2.2mm 7mm;width:4.3mm;height:4.3mm;line-height:3.3mm;border:.3mm solid #162e32}
+footer{margin-top:3mm}
+.notes{margin-top:3.2mm;border-bottom:.2mm solid #50666a;padding-bottom:1.5mm}
+.next{page-break-before:always;break-before:page}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media screen{
+  body{background:#e9eeeb;padding:5mm}
+  .sheet{width:210mm;margin:0 auto 5mm;background:white;padding:12mm;box-shadow:0 1mm 5mm #162e3214}
+}
+</style></head>
+<body><article class="sheet">
+<header><table class="mast" role="presentation"><tr><td><h1>QRKiln Tally</h1></td>
+<td>数量对账单 &nbsp; | &nbsp; <span class="folio">01 / 01</span></td></tr></table>
+<table class="fields" role="presentation"><tr><td>任务<span class="rule">&nbsp;</span></td><td>日期<span class="rule">&nbsp;</span></td><td>复核人<span class="rule">&nbsp;</span></td></tr></table>
+<p class="outcome">读到的码与清单数量相符。请另行检查实物样张。</p>
+<p class="method">清单核对 &nbsp; / &nbsp; Code 128 &nbsp; / &nbsp; 标准扫描</p>
+<table class="stats" role="presentation"><tr><td>应有<b>12</b></td><td>读数<b>12</b></td><td>缺少<b>0</b></td><td>超额<b>0</b></td><td>无法比对<b>0</b></td></tr></table><p><b>文件 3 &nbsp; / &nbsp; 扫描页 3 &nbsp; / &nbsp; 未读到码页 0 &nbsp; / &nbsp; 降采样页 0 &nbsp; / &nbsp; 异常组 0</b></p><p>按清单逐码核对总数。清单外的读数均计入超额。 总读数含无法比对的码。这些码不抵扣缺少数，不计超额。</p>
+</header>
+<h2>文件概览<span> &nbsp; | &nbsp; 文件按输入顺序编号。未读到码和降采样两列为页数 / 首个页码。</span></h2><table class="data"><thead><tr><th scope="col" class="number">文件</th><th scope="col" class="state">扫描状态</th><th scope="col" class="count">页数</th><th scope="col" class="count">读数</th><th scope="col" class="pages">未读到码</th><th scope="col" class="pages">降采样</th><th scope="col" class="check">复核</th></tr></thead>
+<tbody><tr><td>1</td><td>已扫描</td><td>1</td><td>4</td><td>0</td><td>0</td><td><span class="box" aria-hidden="true">&nbsp;</span></td></tr>
+<tr><td>2</td><td>已扫描</td><td>1</td><td>4</td><td>0</td><td>0</td><td><span class="box" aria-hidden="true">&nbsp;</span></td></tr>
+<tr><td>3</td><td>已扫描</td><td>1</td><td>4</td><td>0</td><td>0</td><td><span class="box" aria-hidden="true">&nbsp;</span></td></tr></tbody></table>
+
+<footer><p><b>全部分组、读码位置和异常页见 CSV。编号从 1 开始，不含文件名和码值。</b></p><p>按可见整页核对选定码制，可能含裁切线外条码。可能漏读。位置、链接及实物样张另验，勾选仅记录复核。</p>
+<p class="notes">处理记录</p></footer></article></body></html>

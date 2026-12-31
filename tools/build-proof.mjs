@@ -17,6 +17,21 @@ const versions=JSON.parse(text('package-lock.json')).packages
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const pkg=JSON.parse(text('package.json'))
 
+// Interleave small blocks before zlib so that identical fonts in successive
+// PDFs stay inside the DEFLATE history window. Store lengths to undo the layout.
+function samplePack(dir,names){
+  const block=4096
+  const items=names.map(stem=>{
+    const name=stem+'.pdf'
+    return {name,data:read('examples/'+dir+'/'+name)}
+  })
+  const chunks=[]
+  for(let i=0;i<Math.max(...items.map(f=>f.data.length));i+=block){
+    for(const {data} of items)chunks.push(data.subarray(i,i+block))
+  }
+  return {block,files:items.map(f=>[f.name,f.data.length]),zlib:zip(Buffer.concat(chunks))}
+}
+
 export async function buildProof({version=pkg.version,exampleDir='examples/proof',entry='src/proofApp.tsx',output='dist/proof.html'}={}){
   const decoder=await build({...rules,entryPoints:['src/proofDecoder.ts'],loader:{'.wasm':'binary'}})
   assert.equal(decoder.outputFiles.length,1)
@@ -39,7 +54,11 @@ export async function buildProof({version=pkg.version,exampleDir='examples/proof
     exampleTable:text(join(exampleDir,'expected.csv')),
     revisionApproved:base64(read('examples/revision/approved.pdf')),
     revisionReprint:base64(read('examples/revision/reprint.pdf')),
-    revisionCorrected:base64(read('examples/revision/corrected.pdf'))
+    revisionCorrected:base64(read('examples/revision/corrected.pdf')),
+    tallyOrder:read('examples/tally/order.csv').toString('utf8'),
+    tallyPack:samplePack('tally',['sheet-a','sheet-b','sheet-c','fixed-b','fixed-c']),
+    stockOrder:read('examples/stock/order.csv').toString('utf8'),
+    stockPack:samplePack('stock',['sheet-a','sheet-b','fixed-b'])
   }
   const resources=Object.entries(embedded).map(([id,value])=>'export const '+id+'='+JSON.stringify(value)+';').join('\n')
   const result=await build({...rules,entryPoints:[entry,'src/proof.css'],jsx:'automatic',jsxImportSource:'preact',

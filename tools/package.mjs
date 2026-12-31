@@ -39,7 +39,7 @@ const pressExample='QRKiln-'+version+'-press-60.zip'
 writeFileSync('release/'+pressExample,readFileSync('examples/press/press-60.zip'))
 const proof='QRKiln-'+version+'-proof.html'
 writeFileSync('release/'+proof,await buildProof({version}))
-const names=[name,press,pressExample,proof,`qrkiln-cli-${version}.tgz`]
+const names=[name,press,pressExample,proof,`qrkiln-cli-${version}.tgz`,`qrkiln-tally-${version}.tgz`]
 if(existsSync('release/samples/proof.pdf')){
   const kit={}
   for(const part of ['keytag','arch','disc','tile']){
@@ -67,7 +67,7 @@ if(existsSync('examples/12-tables-prusa.3mf')){
   names.push(order)
 }
 execFileSync(process.execPath,['--import','tsx','tools/field-guide.ts'],{stdio:'inherit',windowsHide:true})
-names.push('QRKiln-'+version+'-workshop.zip','QRKiln-'+version+'-laser-jig.zip')
+names.push('QRKiln-'+version+'-workshop.zip','QRKiln-'+version+'-laser-jig.zip','QRKiln-'+version+'-tally.zip')
 function digest(file){
   return createHash('sha256').update(readFileSync('release/'+file)).digest('hex')+'  '+file
 }

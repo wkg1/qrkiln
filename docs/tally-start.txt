@@ -1,0 +1,54 @@
+QRKiln Proof  /  Batch counts
+=============================
+Unzip the entire folder. Open proof.html in a current desktop browser. Choose
+Batch counts, then Code 128 and Order list. No server or sign-in is needed.
+
+12 tickets · one of each
+  Press Check 12 tickets to scan the built-in sample. Choose 000482 and Next
+  occurrence to see a second copy in another PDF. Expect 12 reads, 2 short
+  and 2 extra. Press Recheck corrected set for 12 matches.
+  To repeat manually, use tickets/sheet-a.pdf, sheet-b.pdf, sheet-c.pdf and
+  tickets/order.csv. For the correction, keep A and use fixed-b.pdf and
+  fixed-c.pdf. Never include an original and its replacement in one job.
+
+100 labels · six stock items
+  Choose 100 labels in the sample menu and press Check 100 labels.
+  To repeat manually, choose stock/sheet-a.pdf and stock/sheet-b.pdf together.
+  Add stock/order.csv. Check batch. Row 2 has 17 of 18, row 4 has 21 of 20.
+  Check the label in row 4, column 5 of sheet B against the job specification.
+  For a clean test use only stock/sheet-a.pdf and stock/fixed-b.pdf with
+  the same order. The Repeats only option does not verify quantities.
+
+Keep codes as text. Reports omit raw codes and filenames. Keep the order list,
+file sequence and originals for reference. Report locations start at 1.
+Check the full visible page, including trim waste. The tool can miss codes.
+It does not compare printed captions or open links. Verify a physical proof.
+All data in this kit is fictional. These tickets do not grant admission.
+
+码窑 Proof  /  批量对账
+========================
+完整解压，在新版桌面浏览器里打开 proof.html。选择「批量对账」「核对订量」
+和 Code 128。如需中文，点右上角的「中文」。无需服务器或登录。
+
+十二张票，每个号码应有一张
+  点「核对十二张票」，选中 000482，再点「下一处」查看第二份稿里的重复票。
+  读到 12 枚，缺少 2 枚，多出 2 枚。再查修正版，十二个号码全部相符。
+  手动复现时，在 tickets 文件夹中选择 sheet-a.pdf、sheet-b.pdf 和 sheet-c.pdf，
+  载入同目录的 order.csv。复核时保留 A 稿，用 fixed-b.pdf 和 fixed-c.pdf
+  替换 B 稿和 C 稿。别把修正版和对应的旧稿一起计数。
+
+一百枚仓储标签，六种货号
+  从示例菜单中选择「示例 · 百枚标签」，再点「核对一百枚标签」。
+  手动复现时，选 stock 目录的 sheet-a.pdf 和 sheet-b.pdf，再选同目录的
+  order.csv。点「核对整批」。清单第 2 行读到 17/18，第 4 行读到 21/20。
+  对照排版单复查 B 稿第 4 行第 5 列的标签。复核时使用原清单和 A 稿，
+  把 B 稿换为 fixed-b.pdf。每种货号有多枚标签，请按订量核对。
+
+请按文本保存编号。报告省略文件名和码值，请保留清单、原稿和选稿顺序。
+报告行号、页码和读数序号从 1 开始。程序按可见整页读取，可能计入裁切线
+以外的码，也可能漏读。程序不识别票面印字，不打开链接。请打样并实扫。
+随附资料均为虚构示例，票样没有入场效力。
+
+MIT · https://github.com/wkg1/qrkiln
+Optional project funding / 自愿资助项目贡献者，平台另收手续费
+https://app.royalty.dev/wkg1/qrkiln

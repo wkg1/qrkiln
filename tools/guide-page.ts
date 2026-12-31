@@ -54,7 +54,8 @@ export function guide(lang:Language,version:string){
       <div class="buttons"><a class="primary" href="${studio('tables')}">${t('编辑这批桌牌','Edit the 12 tags')} <b aria-hidden="true">→</b></a>
       <a class="under" href="sample-proof-${lang}.pdf">${t('看客户校样','View sample proof')} ${arrow}</a></div>
       <small>${t('免费开源 · 无需登录 · 示例金额仅作演示','Free and open source · No sign-in · Illustrative prices')}</small>
-      <div class="proof-options"><a class="quick-proof" href="${t('compare-zh.html','compare.html')}">${t('查标签换码与移位','Compare two label PDFs')} →</a>
+      <div class="proof-options"><a class="quick-proof" href="${t('tally-zh.html','tally.html')}">${t('跨 PDF 核对条码数量','Check barcode quantities')} →</a>
+      <a class="quick-proof" href="${t('compare-zh.html','compare.html')}">${t('查标签换码与移位','Compare two label PDFs')} →</a>
       <a class="quick-proof" href="#proof">${t('检查书稿 PDF 里的二维码','Check QR codes in a finished PDF')} →</a></div>
       <a class="laser-short" href="${t('jig-zh.html','jig.html')}">${t('查看九宫格激光夹具示例','Try a nine-slot laser jig')} →</a>
     </div>
@@ -166,6 +167,16 @@ export function guide(lang:Language,version:string){
         <a class="under" href="${proof}&amp;mode=compare">${t('打开工具','Open Proof')} ${arrow}</a></div>
     </div>
     <a class="press-pic" href="${t('compare-zh.html','compare.html')}"><img src="revision-reprint.png" loading="lazy" width="1200" height="1698" alt="${t('六款山地茶包装上各有一个二维码','Six mountain tea labels with a QR code on each')}"></a>
+  </section>
+<section class="wrap paper press-job final-pdf" id="counts">
+    <div>
+      <p class="kicker">08 &nbsp; / &nbsp; QRKILN PROOF</p>
+      <h2>${t('总数没错，货号却印错了','100 labels and the wrong quantities')}</h2>
+      <p>${t('两张稿都能扫出 50 枚标签。和订量表核对才发现六角螺母少了一枚，蝶形螺母多了一枚。试试按货号对账，或在十二张票里找出重号。','Two PDFs have 50 labels each. Check the order and find one fewer hex nut label and one extra wing nut label. Try the stock example or spot a repeated number across three sheets of tickets.')}</p>
+      <div class="buttons"><a class="primary" href="${t('tally-zh.html','tally.html')}#stock">${t('查看仓储标签示例','Check stock labels')} →</a>
+        <a class="under" href="${proof}&amp;mode=tally">${t('试查票号','Try tickets')} ${arrow}</a></div>
+    </div>
+    <a class="press-pic" href="${t('tally-zh.html','tally.html')}#stock"><img src="stock-labels.png" loading="lazy" width="1200" height="630" alt="${t('六角螺母应有 18 枚，读到 17 枚。蝶形螺母应有 20 枚，读到 21 枚。','17 of 18 hex nuts, 21 of 20 wing nuts')}"></a>
   </section>
 </main>
 <footer><div class="wrap"><div><h2>${t('用码窑完成了一单？','Did QRKiln help ship an order?')}</h2>

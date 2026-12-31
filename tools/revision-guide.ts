@@ -100,6 +100,7 @@ export function revisionGuide(lang:Language,version:string){
     <div>
       <p>${t('每份文件上限 64 MiB、500 页、500 个读数。默认中心容差为 1 mm。对照完整内容和相对于页面左上角的坐标，另查页数与页面尺寸。两种报告均不含原文。','Each PDF can have up to 500 pages and 500 reads, up to 64 MiB. Proof compares decoded data and centers from the top left, with a 1 mm default tolerance. It flags page count and size changes. Reports omit code contents.')}</p>
       <p>${t('两边都漏读或本来就错的码可能无法发现。程序不打开网址，也不检验包装的其他图文。请先核准签样、核实目标内容，再试印实扫。','A mistake or missed read common to both files can go unnoticed. Links stay closed and other artwork is unchecked. Verify the original, check each destination and scan a test print.')}</p>
+      <p><a class="under" href="${t('tally-zh.html','tally.html')}">${t('跨文件核对条码数量','Check quantities across PDFs')} →</a></p>
       <a class="under" href="${list}">${t('只有一份稿？用清单查页码','Only one PDF? Check against a list')} →</a>
     </div>
   </section>

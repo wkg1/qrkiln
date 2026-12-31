@@ -26,7 +26,7 @@ bundle=out/('QRKiln-'+version+'-workshop.zip')
 digests=dict(line.split('  ')[::-1] for line in (out/'SHA256SUMS.txt').read_text().splitlines())
 assert hashlib.sha256(bundle.read_bytes()).hexdigest()==digests[bundle.name]
 external=['12-tables-prusa.3mf','12-tables-standard.3mf','table-01.stl','jig/tray/tray.stl','jig/tray/tray.scad']
-documents=['index.html','zh.html','jig.html','jig-zh.html','compare.html','compare-zh.html']
+documents=['index.html','zh.html','jig.html','jig-zh.html','compare.html','compare-zh.html','tally.html','tally-zh.html']
 assets={}
 allowed={'html','png','jpg','css','woff2','csv','svg','pdf','json','txt','stl'}
 csp='<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'; frame-src \'none\'">'
@@ -100,7 +100,7 @@ meta=[
    '<link rel="canonical" href="'+public+'proof.html">',
    '<meta property="og:title" content="QRKiln Proof · Compare QR codes in two PDFs or check a CSV">',
    '<meta property="og:image" content="'+public+'proof-pages.png">',
-   '<meta property="og:description" content="Check an illustrated book by page or compare two versions of a tea label sheet. Find swapped codes and check the corrections.">',
+   '<meta property="og:description" content="Check barcode quantities across PDFs, compare two label sheets or verify QR codes by book page.">',
    '<style>footer{padding-bottom:54px}</style>'
 ]
 online_checker=checker.replace('</head>','\n'.join(meta)+'\n</head>',1)
@@ -125,13 +125,15 @@ assets['sitemap.xml']=('\n'.join(sitemap)+'\n</urlset>\n').encode()
 assets['llms.txt']=('\n'.join([
    '# QRKiln',
    '',
-   '> A free, open-source, offline studio for batch QR tags. Use public examples online and the offline release for real orders.',
+   '> Free offline barcode counts, book and label PDF proofing and a QR tag studio. Use public examples online and the offline release for real orders.',
    '',
    '## Examples',
    '- [12 table tags on one plate]('+public+'): 3MF, STL, customer proof and a PrusaSlicer comparison.',
    '- [Nine-slot laser jig]('+public+'jig.html): CSV pairs, black engraving SVGs and loading checklist.',
    '- [Bulk QR graphics for books]('+public+'press.html): 60 example chapters with a PNG, SVG, URL index and printed proof.',
    '- [Check a final PDF]('+public+'proof.html): Compare QR codes against a page list and export a redacted review.',
+   '- [Count barcodes across PDFs]('+public+'tally.html) with a CSV order. Try 12 tickets or 100 warehouse labels.',
+   '- [中文批量条码对账]('+public+'tally-zh.html)',
    '- [Compare QR codes in two PDFs]('+public+'compare.html): Six tea labels, two changed QR messages and a 6 mm shift. Check a corrected reprint.',
    '- [中文包装再版对码]('+public+'compare-zh.html)',
    '- [中文印前对码]('+public+'proof.html?lang=zh)',
@@ -142,6 +144,7 @@ assets['llms.txt']=('\n'.join([
    '## Software',
    '- [MIT source]('+repo+')',
    '- [Downloadable releases]('+repo+'/releases/latest)',
+   '- [Barcode quantity CLI]('+repo+'/blob/main/docs/tally-cli.md)',
    '- [Offline CLI]('+repo+'/blob/main/docs/cli.md)',
    ''
 ])).encode()

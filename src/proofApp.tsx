@@ -14,6 +14,8 @@ import type {T} from './proofCopy'
 import {proofSheet} from './proofSheet'
 import {ProofHeader,ProofFooter,ProofSupport,ModeSwitch,save,csvBlob,Panel,FileSlot,LicenseLinks,isLocal} from './proofShared'
 import {RevisionApp} from './revisionApp'
+import {TallyApp} from './tallyApp'
+import type {ProofProps,ProofMode} from './proofShared'
 
 type Reading={scan:ScanResult;check:Comparison}
 type Sample='galley'|'fixed'
@@ -194,23 +196,27 @@ function IssueList({reading,chosen,choose,t,back,exportReport,rows,autoFix}:{
 
 function Application(){
   const [zh,setZh]=useState(langParam==='zh'||langParam!=='en'&&navigator.language.toLowerCase().startsWith('zh'))
-  const [revision,setRevision]=useState(new URLSearchParams(location.search).get('mode')==='compare')
-  function switchMode(){
+  const initial=new URLSearchParams(location.search).get('mode')
+  const [mode,setMode]=useState<ProofMode>(initial==='compare'||initial==='tally'?initial:'list')
+  function switchMode(to:ProofMode){
     if(!isLocal){
       const url=new URL(location.href)
       url.searchParams.set('lang',zh?'zh':'en')
-      if(revision)url.searchParams.delete('mode')
-      else url.searchParams.set('mode','compare')
+      if(to!=='tally')url.searchParams.delete('sample')
+      if(to==='list')url.searchParams.delete('mode')
+      else url.searchParams.set('mode',to)
       url.hash=''
-      try{history.replaceState(null,'',url)}catch{/* The switch also works on isolated file origins. */}
+      try{history.replaceState(null,'',url)}catch{/* Switching also works on file origins. */}
     }
-    setRevision(!revision)
+    setMode(to)
     window.scrollTo({top:0})
   }
-  return revision?<RevisionApp zh={zh} setZh={setZh} switchMode={switchMode}/>:<ListProof zh={zh} setZh={setZh} switchMode={switchMode}/>
+  const props={zh,setZh,switchMode}
+  if(mode==='tally')return <TallyApp {...props}/>
+  return mode==='compare'?<RevisionApp {...props}/>:<ListProof {...props}/>
 }
 
-function ListProof({zh,setZh,switchMode}:{zh:boolean;setZh:(v:boolean)=>void;switchMode:()=>void}){
+function ListProof({zh,setZh,switchMode}:ProofProps){
   const t:T=(a,b)=>zh?a:b
   const [sample,setSample]=useState<Sample|null>('galley')
   const [source,setSource]=useState<File|null>(exampleFiles.galley)
@@ -363,7 +369,7 @@ function ListProof({zh,setZh,switchMode}:{zh:boolean;setZh:(v:boolean)=>void;swi
         {reading?<IssueList reading={reading} t={t} chosen={chosen} choose={choose} back={()=>{reset();setPage(1)}} rows={rows}
           exportReport={()=>setPopup('report')} autoFix={sample==='galley'?()=>loadSample('fixed',true):undefined}/>:
           <section class="settings" aria-label={t('核对设置','Check settings')}>
-            <ModeSwitch t={t} revision={false} busy={busy} edited={!sample&&!!(source||table)} onChange={switchMode}/>
+            <ModeSwitch t={t} mode="list" busy={busy} edited={!sample&&!!(source||table)} onChange={switchMode}/>
             <h1>{t('印前对码','Check the final PDF')}</h1>
             <p class="intro">{t('对照清单逐页扫码，找到放错页、缺失和多出的二维码。','Compare a finished PDF with your URL list. Catch misplaced, missing and extra QR codes.')}</p>
             {sample&&!progress&&<button class="primary quick-run" disabled={!actionsEnabled} onClick={()=>void run()}><ScanLine/>{t('核对样书 8 页','Check the 8-page sample')} <ArrowRight/></button>}

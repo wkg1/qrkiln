@@ -12,12 +12,16 @@ export class ProofFailure extends Error {
   }
 }
 
-export function renderPlan(w:number,h:number,quality:RenderQuality,page=0){
+export const MAX_TALLY_PIXELS=9_200_000
+export function renderPlan(w:number,h:number,quality:RenderQuality,page=0,profile:'proof'|'tally'='proof'){
   if(!Number.isFinite(w+h)||w<1||h<1||w>14400||h>14400||Math.max(w/h,h/w)>24)throw new ProofFailure('geometry',page)
   const preview=quality==='preview'||quality==='zoom'
   const maxSide=preview?(quality==='zoom'?2200:1360):6000
-  const target=preview?maxSide/Math.max(w,h):quality==='fine'?3:2
-  const maxPixels=preview?4_400_000:7_500_000
+  // Use 216/288 ppi for counts, which are sensitive to a single missed copy.
+  // The count budget fits A3 at 216 ppi and A4 at 288 ppi.
+  const tally=profile==='tally'
+  const target=preview?maxSide/Math.max(w,h):(quality==='fine'?3:2)+(tally?1:0)
+  const maxPixels=preview?4_400_000:tally?MAX_TALLY_PIXELS:7_500_000
   const scale=Math.min(target,maxSide/Math.max(w,h),Math.sqrt(maxPixels/(w*h)))
   return {scale,limited:!preview&&scale<target-1e-5,dpi:Math.round(72*scale)}
 }

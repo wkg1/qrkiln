@@ -17,6 +17,7 @@ import { stl } from '../src/print'
 import { studioPhoto } from '../src/merchant'
 import { parseList } from '../src/batch'
 import { guide } from './guide-page'
+import { tallyGuide } from './tally-guide'
 import { revisionGuide } from './revision-guide'
 import { laserGuide } from './jig-guide'
 
@@ -101,6 +102,15 @@ from('slice-check.png','docs/slice-check.png')
 from('icon.svg','public/icon.svg')
 from('workshop.css','tools/guide.css')
 from('compare.css','tools/revision-guide.css')
+from('tally.css','tools/tally-guide.css')
+for(const lang of ['en','zh'] as const)file(lang==='en'?'tally.html':'tally-zh.html',tallyGuide(lang,version))
+const tickets=['order.csv','sheet-a.pdf','sheet-b.pdf','sheet-c.pdf','fixed-b.pdf','fixed-c.pdf',
+  'review.csv','review-en.html','review-zh.html','matched.csv','matched-zh.html','matched-en.html',
+  'ticket-02.png','ticket-07.png','ticket-11.png','tickets.png']
+const labels=['order.csv','sheet-a.pdf','sheet-b.pdf','fixed-b.pdf','first.csv','fixed.csv',
+  'first.en.html','first.zh-CN.html','fixed.en.html','fixed.zh-CN.html','stock.png']
+for(const f of tickets)from('tally-'+f,'examples/tally/'+f)
+for(const f of labels)from(f==='stock.png'?'stock-labels.png':'stock-'+f,'examples/stock/'+f)
 for(const lang of ['en','zh'] as const)file(lang==='en'?'compare.html':'compare-zh.html',revisionGuide(lang,version))
 for(const f of ['approved.pdf','reprint.pdf','corrected.pdf','labels.png','reprint.png','comparison.csv','comparison-en.html','comparison-zh.html']){
   from('revision-'+f,'examples/revision/'+f)
@@ -146,6 +156,7 @@ archive['START.txt']=strToU8([
   'Unzip the complete folder. Open workshop/index.html for the guided samples, or studio.html for the editor.',
   'For publishing, open press.html. Sample chapters link to fictional recordings. Check real destinations manually.',
   'For a finished PDF, open proof.html. The sample galley has swapped, missing and repeated QR codes.',
+  'For barcodes, open workshop/tally.html. Check 12 tickets or 100 stock labels across several PDFs.',
   'For reprints, open workshop/compare.html. Compare six QR labels on a sheet and find the three changes.',
   'For fixed slots, open workshop/jig.html. The optional 3D printed tray is for desktop sorting only.',
   'Everything needed to make a tag is included. The GitHub and support links need an internet connection.',
@@ -154,12 +165,20 @@ archive['START.txt']=strToU8([
   '请完整解压，再用浏览器打开 workshop/zh.html 查看中文样品册，或打开 studio.html 开始制作。',
   '图书二维码请打开 press.html。示例章节网址为虚构内容。正式链接须人工核对实际目的页。',
   '印前查错请打开 proof.html。八页样书里故意放了错页、缺码和重复码。请用清单核对，再换修正版。',
+  '批量核对条码请打开 workshop/tally-zh.html。用订量表查 12 张票，或查两份稿中的 100 枚仓储标签。',
   '包装再版请打开 workshop/compare-zh.html。两份茶标都能读出六个码，但有三处差异。',
   '固定夹具示例请打开 workshop/jig-zh.html。随附的分拣盘仅供桌面包装，不可放入激光设备。',
   '制作与导出可以离线使用。访问项目仓库和自愿赞助页面需要联网。示例内容与报价均为虚构。',
   '使用 PrusaSlicer 请选择专用 3MF 并检查分色。纸样按 100% 打印，测量 20 毫米标尺。先试打一件并扫码。',
   '','https://github.com/wkg1/qrkiln',''
 ].join('\r\n'))
+const small:Record<string,Uint8Array>={
+  'proof.html':archive['proof.html'],'START.txt':strToU8(readFileSync('docs/tally-start.txt','utf8').replace(/\r?\n/g,'\r\n')),
+  'LICENSE.txt':readFileSync('LICENSE'),'notices.txt':archive['workshop/notices.txt']
+}
+for(const f of tickets)small['tickets/'+f]=archive['workshop/tally-'+f]
+for(const f of labels)small['stock/'+f]=archive[f==='stock.png'?'workshop/stock-labels.png':'workshop/stock-'+f]
+writeFileSync('release/QRKiln-'+version+'-tally.zip',zipSync(small,{level:6,mtime:new Date(2026,0,1)}))
 const name='QRKiln-'+version+'-workshop.zip'
 writeFileSync('release/'+name,zipSync(archive,{level:6,mtime:new Date(2026,0,1)}))
-console.log(name+' · '+Object.keys(archive).length+' local files, with a fixed-slot laser guide.')
+console.log(name+' · '+Object.keys(archive).length+' local files, with barcode fixtures and laser guide.')

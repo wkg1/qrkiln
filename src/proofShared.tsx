@@ -102,23 +102,26 @@ export function LicenseLinks({t}:{t:T}){
       <button class="text" onClick={()=>save(new Blob([document.getElementById('proof-licenses')?.textContent||''],{type:'text/plain;charset=utf-8'}),'QRKiln-Proof-notices.txt')}>{t('软件许可','Licenses')} <ArrowDownToLine/></button></div>
 }
 
-export function ModeSwitch({t,revision,busy,edited,onChange}:{t:T;revision:boolean;busy:boolean;edited:boolean;onChange:()=>void}){
-  const [prompt,setPrompt]=useState(false)
-  function change(toRevision:boolean){
-    if(toRevision===revision||busy)return
-    if(edited)setPrompt(true)
-    else onChange()
+export type ProofMode='list'|'compare'|'tally'
+export type ProofProps={zh:boolean;setZh:(v:boolean)=>void;switchMode:(mode:ProofMode)=>void}
+export function ModeSwitch({t,mode,busy,edited,onChange}:{t:T;mode:ProofMode;busy:boolean;edited:boolean;onChange:(to:ProofMode)=>void}){
+  const [destination,setDestination]=useState<ProofMode|null>(null)
+  function change(to:ProofMode){
+    if(to===mode||busy)return
+    if(edited)setDestination(to)
+    else onChange(to)
   }
   return <>
     <div class="mode-switch" role="group" aria-label={t('对照方式','Comparison method')}>
-      <button disabled={busy} aria-pressed={!revision} onClick={()=>change(false)}>{t('对照清单','Check a list')}</button>
-      <button disabled={busy} aria-pressed={revision} onClick={()=>change(true)}>{t('对比两份 PDF','Compare PDFs')}</button>
+      <button disabled={busy} aria-pressed={mode==='list'} onClick={()=>change('list')}>{t('对照清单','Check a list')}</button>
+      <button disabled={busy} aria-pressed={mode==='compare'} onClick={()=>change('compare')}>{t('对比两份 PDF','Compare PDFs')}</button>
+      <button disabled={busy} aria-pressed={mode==='tally'} onClick={()=>change('tally')}>{t('批量对账','Batch counts')}</button>
     </div>
-    {prompt&&<Panel t={t} title={t('切换核对方式','Switch comparison method')} close={()=>setPrompt(false)}>
+    {destination&&<Panel t={t} title={t('切换核对方式','Switch comparison method')} close={()=>setDestination(null)}>
       <div class="instructions">
         <p>{t('切换会清空此窗口中的文件和已粘贴的清单。磁盘上的原文件不会改变。','Switching clears the selected files and pasted data from this window. Your original files stay on disk.')}</p>
-        <button class="primary" onClick={onChange}>{t('清空并切换','Clear and switch')}</button>
-        <button class="secondary" onClick={()=>setPrompt(false)}>{t('保留当前内容','Stay here')}</button>
+        <button class="primary" onClick={()=>onChange(destination)}>{t('清空并切换','Clear and switch')}</button>
+        <button class="secondary" onClick={()=>setDestination(null)}>{t('保留当前内容','Stay here')}</button>
       </div>
     </Panel>}
   </>
