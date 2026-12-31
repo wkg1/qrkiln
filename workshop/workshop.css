@@ -147,3 +147,8 @@ footer .fine{border-top:1px solid #535749;margin-top:3.2rem;padding-top:1.5rem;j
 .final-pdf .press-pic img{box-shadow:0 8px 22px #102c3017}
 .final-pdf .note{font-size:.91rem}
 @media(max-width:760px){.final-pdf .press-pic{order:0}.quick-proof{display:block}}
+.proof-options{display:flex;column-gap:1.36rem;flex-wrap:wrap;align-items:center}
+.packaging{background:#f4edd9}
+.packaging .press-pic{display:block;width:100%}
+.packaging .press-pic img{max-width:22rem;margin:auto;box-shadow:0 10px 24px #54382019;border-radius:.2rem}
+@media(max-width:760px){.packaging .press-pic img{max-width:min(19rem,90%)}}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Compare QR codes in two PDFs by content and position · QRKiln Proof</title>
+  <meta name="description" content="Check a reprint against an approved label sheet. Find swapped, shifted, missing and new QR codes with a free offline tool and export a printable review.">
+  <link rel="canonical" href="https://wkg1.github.io/qrkiln/workshop/compare.html">
+  <link rel="alternate" hreflang="en" href="https://wkg1.github.io/qrkiln/workshop/compare.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://wkg1.github.io/qrkiln/workshop/compare-zh.html">
+  <meta property="og:title" content="Compare QR codes in two PDFs by content and position">
+  <meta property="og:description" content="Check a reprint against an approved label sheet. Find swapped, shifted, missing and new QR codes with a free offline tool and export a printable review.">
+  <meta property="og:image" content="https://wkg1.github.io/qrkiln/workshop/revision-reprint.png">
+  <meta property="og:image:alt" content="Six mountain tea labels on one A4 sheet">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="workshop.css">
+  <link rel="stylesheet" href="compare.css">
+</head>
+<body class="label-guide">
+<header><div class="wrap">
+  <a class="brand" href="index.html"><img width="36" height="36" alt="" src="icon.svg">QRKiln</a>
+  <nav><a href="#samples">Sample files</a><a href="compare-zh.html" lang="zh-CN">简体中文</a>
+    <a class="compact" href="../proof.html?lang=en&amp;mode=compare&amp;from=workshop">Open Proof →</a>
+  </nav>
+</div></header>
+<main>
+  <section class="wrap r-lead">
+    <div>
+      <div class="eyebrow"><i></i>QRKILN PROOF  /  LABEL REPRINTS</div>
+      <h1>All six codes scan.<br>Which labels are wrong?</h1>
+      <p>Two QR codes have traded places on this sheet of tea labels. A third has shifted. Compare the reprint with the approved PDF to find all three changes.</p>
+      <div class="buttons"><a class="primary" href="../proof.html?lang=en&amp;mode=compare&amp;from=workshop">Compare sample PDFs <b>→</b></a>
+        <a class="under" href="https://github.com/wkg1/qrkiln/releases/download/v1.7.0/QRKiln-1.7.0-proof.html">Get offline edition ↗</a></div>
+      <p class="r-small">Free with no sign-in. Use this fictional example online. For client work, open the downloaded file offline.</p>
+    </div>
+    <figure class="r-figure">
+      <fieldset>
+        <legend>Select a view of the label sheet</legend>
+        <input type="radio" name="edition" id="approved"><label for="approved">Approved</label>
+        <input type="radio" name="edition" id="reprint" checked><label for="reprint">Reprint</label>
+        <input type="radio" name="edition" id="spots"><label for="spots">Reveal changes</label>
+        <div class="r-board">
+          <img class="sheet-a" src="revision-labels.png" width="1200" height="1698" alt="Approved sheet with a QR code at the lower right of each label">
+          <img class="sheet-b" src="revision-reprint.png" width="1200" height="1698" alt="Reprint with the data swapped on labels 02 and 05, and the code on 06 shifted left">
+          <div class="r-markers" aria-hidden="true"><i style="left:86.66666666666667%;top:27.272727272727273%"><b>02</b></i><i style="left:40.95238095238095%;top:89.8989898989899%"><b>05</b></i><i style="left:83.80952380952381%;top:89.8989898989899%"><b>06</b></i></div>
+        </div>
+      </fieldset>
+      <figcaption><span>YAROFELL &nbsp; / &nbsp; A4</span><a href="#results">See the reads ↓</a></figcaption>
+    </figure>
+  </section>
+  <section id="results" class="wrap r-data">
+    <div>
+      <div class="kicker">01 &nbsp; / &nbsp; THE READS</div>
+      <h2>Two changed codes and a 6 mm shift</h2>
+      <p>Both PDFs have the same six URLs on page one. Matching counts alone would miss a black tea label pointing to yellow tea. The table shows the end of each example URL.</p>
+    </div>
+    <div><table>
+      <thead><tr><th>Label</th><th>Approved</th><th>Reprint</th><th>Finding</th></tr></thead>
+      <tbody><tr><th scope="row"><b>02</b><span>Ember Tor</span></th><td><code>…/tea/02</code></td><td><code>…/tea/05</code></td><td><span class="r-change">Changed</span></td></tr><tr><th scope="row"><b>05</b><span>Goldwing</span></th><td><code>…/tea/05</code></td><td><code>…/tea/02</code></td><td><span class="r-change">Changed</span></td></tr><tr><th scope="row"><b>06</b><span>Blue Tarn</span></th><td><code>…/tea/06</code></td><td><code>…/tea/06</code></td><td><span class="r-change">6 mm left</span></td></tr></tbody>
+    </table>
+    <p class="r-small">Label 06 moves from 182 to 176 mm from the left. These are design values. Actual reads are estimated from pixels. Labels 01, 03 and 04 match.</p></div>
+  </section>
+  <section class="wrap r-pack" id="samples">
+    <div>
+      <div class="kicker">02 &nbsp; / &nbsp; SAMPLE FILES</div>
+      <h2>Check the correction</h2>
+      <p>Open the comparison and select Check six labels. Select a row, then Detail. A and B numbers follow scan order within each document. Check the corrected sample to confirm all six reads match.</p>
+      <div class="buttons"><a class="primary" href="../proof.html?lang=en&amp;mode=compare&amp;from=workshop">Compare sample PDFs →</a></div>
+    </div>
+    <div class="r-files">
+      <a href="revision-approved.pdf"><span>Approved sheet</span><small>PDF ↗</small></a>
+      <a href="revision-reprint.pdf"><span>Reprint with changes</span><small>PDF ↗</small></a>
+      <a href="revision-corrected.pdf"><span>Corrected sheet</span><small>PDF ↗</small></a>
+      <a href="revision-comparison-en.html"><span>Printable handoff</span><small>HTML ↗</small></a>
+      <a href="revision-comparison.csv"><span>Detailed findings</span><small>CSV ↗</small></a>
+    </div>
+  </section>
+  <section class="wrap r-notes">
+    <h2>Before the print run</h2>
+    <div>
+      <p>Each PDF can have up to 500 pages and 500 reads, up to 64 MiB. Proof compares decoded data and centers from the top left, with a 1 mm default tolerance. It flags page count and size changes. Reports omit code contents.</p>
+      <p>A mistake or missed read common to both files can go unnoticed. Links stay closed and other artwork is unchecked. Verify the original, check each destination and scan a test print.</p>
+      <a class="under" href="../proof.html?lang=en&amp;from=workshop">Only one PDF? Check against a list →</a>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><div>
+  <h2>Saved a reprint?</h2>
+  <p>Every check and report is free. To support the contributors, you can choose $5 one time or another amount on Royalty. The platform adds a fee. Check the total before paying.</p></div>
+  <a class="primary" href="https://app.royalty.dev/wkg1/qrkiln">Support QRKiln ↗</a></div>
+  <div class="wrap fine"><span>QRKiln Proof 1.7.0</span><a href="notices.txt">Licenses</a><a href="https://github.com/wkg1/qrkiln">GitHub ↗</a></div></footer>
+</body>
+</html>

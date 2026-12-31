@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>对比两份 PDF 的二维码和位置，查出标签换码与移位 · QRKiln Proof</title>
+  <meta name="description" content="用签样核对修订稿，发现同一页的标签换码、移位、漏码和新增码。含六款茶标 PDF、可打印复核表和可离线使用的免费工具。">
+  <link rel="canonical" href="https://wkg1.github.io/qrkiln/workshop/compare-zh.html">
+  <link rel="alternate" hreflang="en" href="https://wkg1.github.io/qrkiln/workshop/compare.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://wkg1.github.io/qrkiln/workshop/compare-zh.html">
+  <meta property="og:title" content="对比两份 PDF 的二维码和位置，查出标签换码与移位">
+  <meta property="og:description" content="用签样核对修订稿，发现同一页的标签换码、移位、漏码和新增码。含六款茶标 PDF、可打印复核表和可离线使用的免费工具。">
+  <meta property="og:image" content="https://wkg1.github.io/qrkiln/workshop/revision-reprint.png">
+  <meta property="og:image:alt" content="山地茶六款包装标签拼在一页 A4 上">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="workshop.css">
+  <link rel="stylesheet" href="compare.css">
+</head>
+<body class="label-guide">
+<header><div class="wrap">
+  <a class="brand" href="zh.html"><img width="36" height="36" alt="" src="icon.svg">QRKiln</a>
+  <nav><a href="#samples">下载样稿</a><a href="compare.html" lang="en">English</a>
+    <a class="compact" href="../proof.html?lang=zh&amp;mode=compare&amp;from=workshop">打开工具 →</a>
+  </nav>
+</div></header>
+<main>
+  <section class="wrap r-lead">
+    <div>
+      <div class="eyebrow"><i></i>印前检查　/　包装再版</div>
+      <h1>六个码都能扫，<br>哪几处印错了？</h1>
+      <p>六款茶标排在同一页。两个码互换了，还有一个偏离了原位。把重印稿和签样放在一起，核对每个码的内容和位置。</p>
+      <div class="buttons"><a class="primary" href="../proof.html?lang=zh&amp;mode=compare&amp;from=workshop">试查两份 PDF <b>→</b></a>
+        <a class="under" href="https://github.com/wkg1/qrkiln/releases/download/v1.7.0/QRKiln-1.7.0-proof.html">下载离线版 ↗</a></div>
+      <p class="r-small">无需登录，免费使用。在线体验请用虚构茶标，客户文件请在离线版打开。</p>
+    </div>
+    <figure class="r-figure">
+      <fieldset>
+        <legend>选择要看的样稿</legend>
+        <input type="radio" name="edition" id="approved"><label for="approved">签样</label>
+        <input type="radio" name="edition" id="reprint" checked><label for="reprint">重印稿</label>
+        <input type="radio" name="edition" id="spots"><label for="spots">标出差异</label>
+        <div class="r-board">
+          <img class="sheet-a" src="revision-labels.png" width="1200" height="1698" alt="签样，六个二维码都对齐在每款茶标的右下方">
+          <img class="sheet-b" src="revision-reprint.png" width="1200" height="1698" alt="重印稿，02 和 05 内容互换，06 的码向左移动">
+          <div class="r-markers" aria-hidden="true"><i style="left:86.66666666666667%;top:27.272727272727273%"><b>02</b></i><i style="left:40.95238095238095%;top:89.8989898989899%"><b>05</b></i><i style="left:83.80952380952381%;top:89.8989898989899%"><b>06</b></i></div>
+        </div>
+      </fieldset>
+      <figcaption><span>YAROFELL &nbsp; / &nbsp; A4</span><a href="#results">看读码结果 ↓</a></figcaption>
+    </figure>
+  </section>
+  <section id="results" class="wrap r-data">
+    <div>
+      <div class="kicker">01 &nbsp; / &nbsp; 对码结果</div>
+      <h2>两处换码，一处移位</h2>
+      <p>两版的六个网址都在第 1 页。只核对网址和次数，就会漏掉 02 红茶与 05 黄茶之间的换码。表中列出示例网址的末尾。</p>
+    </div>
+    <div><table>
+      <thead><tr><th>茶标</th><th>签样</th><th>重印稿</th><th>结果</th></tr></thead>
+      <tbody><tr><th scope="row"><b>02</b><span>Ember Tor</span></th><td><code>…/tea/02</code></td><td><code>…/tea/05</code></td><td><span class="r-change">内容变了</span></td></tr><tr><th scope="row"><b>05</b><span>Goldwing</span></th><td><code>…/tea/05</code></td><td><code>…/tea/02</code></td><td><span class="r-change">内容变了</span></td></tr><tr><th scope="row"><b>06</b><span>Blue Tarn</span></th><td><code>…/tea/06</code></td><td><code>…/tea/06</code></td><td><span class="r-change">左移 6 mm</span></td></tr></tbody>
+    </table>
+    <p class="r-small">06 茶标的码中心原本距左边 182 mm，重印稿里变成了 176 mm。表内为设计值，检测时按像素估算。01、03、04 相符。</p></div>
+  </section>
+  <section class="wrap r-pack" id="samples">
+    <div>
+      <div class="kicker">02 &nbsp; / &nbsp; 样稿和报告</div>
+      <h2>把修正版也查一遍</h2>
+      <p>打开两稿比对，选择「比对六款茶标」。点击某一项，再选「看细节」。报告中的 A 和 B 编号按各自的扫描顺序排列。最后点「再核对修正版示例」，六个读数应全部相符。</p>
+      <div class="buttons"><a class="primary" href="../proof.html?lang=zh&amp;mode=compare&amp;from=workshop">试查两份 PDF →</a></div>
+    </div>
+    <div class="r-files">
+      <a href="revision-approved.pdf"><span>签样</span><small>PDF ↗</small></a>
+      <a href="revision-reprint.pdf"><span>带错重印稿</span><small>PDF ↗</small></a>
+      <a href="revision-corrected.pdf"><span>修正版</span><small>PDF ↗</small></a>
+      <a href="revision-comparison-zh.html"><span>可打印交接单</span><small>HTML ↗</small></a>
+      <a href="revision-comparison.csv"><span>逐项报告</span><small>CSV ↗</small></a>
+    </div>
+  </section>
+  <section class="wrap r-notes">
+    <h2>正式交印前</h2>
+    <div>
+      <p>每份文件上限 64 MiB、500 页、500 个读数。默认中心容差为 1 mm。对照完整内容和相对于页面左上角的坐标，另查页数与页面尺寸。两种报告均不含原文。</p>
+      <p>两边都漏读或本来就错的码可能无法发现。程序不打开网址，也不检验包装的其他图文。请先核准签样、核实目标内容，再试印实扫。</p>
+      <a class="under" href="../proof.html?lang=zh&amp;from=workshop">只有一份稿？用清单查页码 →</a>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><div>
+  <h2>少重印了一批标签？</h2>
+  <p>检查和报告都免费。可在 Royalty 选择一次性 5 美元或自定金额，支持项目贡献者。平台另收手续费，请先核对总额。</p></div>
+  <a class="primary" href="https://app.royalty.dev/wkg1/qrkiln">自愿支持码窑 ↗</a></div>
+  <div class="wrap fine"><span>QRKiln Proof 1.7.0</span><a href="notices.txt">许可</a><a href="https://github.com/wkg1/qrkiln">GitHub ↗</a></div></footer>
+</body>
+</html>
