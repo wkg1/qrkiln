@@ -1,10 +1,10 @@
 {
-    "version": "1.7.0",
-    "description": "Check QR codes in print proofs, compare label reprints and make offline artwork for print, laser engraving and 3D printing.",
+    "version": "1.8.0",
+    "description": "Count barcodes in PDFs, check QR layouts and make offline artwork for print, laser engraving and 3D printing.",
     "homepage": "https://github.com/wkg1/qrkiln",
     "license": "MIT",
-    "url": "https://github.com/wkg1/qrkiln/releases/download/v1.7.0/QRKiln-1.7.0-workshop.zip",
-    "hash": "5c909dcda3eef2ab417a3ed4788c82404b1244179cd3c78aea693796fda6ff15",
+    "url": "https://github.com/wkg1/qrkiln/releases/download/v1.8.0/QRKiln-1.8.0-workshop.zip",
+    "hash": "8641468125e7bd29f6088ef83819352237118137b28e9715957347701aefc605",
     "shortcuts": [
         [
             "proof.html",
