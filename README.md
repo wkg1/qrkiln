@@ -7,6 +7,8 @@
 
 # QRKiln
 
+**[Make a weekly staff rota](https://wkg1.github.io/qrkiln/rota.html?lang=en)** · Turn a CSV into one QR shift card per person. Highlight changes and save shifts to a phone calendar. [See the café example](examples/rota) or [get Rota offline](https://github.com/wkg1/qrkiln/releases/tag/rota-v1.0.0).
+
 [Edit 12 table tags](https://qrkiln.deed.page/studio.html?template=tables&lang=en&from=workshop) · [Download the offline studio](https://github.com/wkg1/qrkiln/releases/latest) · [Windows & Scoop](docs/windows.md) · [See a finished order](examples) · [Command line](docs/cli.md) · [简体中文](README.zh-CN.md) · [Fund the project](https://app.royalty.dev/wkg1/qrkiln)
 
 **[Check a print job](https://qrkiln.deed.page/tally.html)** against the barcode quantities in your order. Compare two editions of a PDF or catch QR codes on the wrong book pages. The [free offline tools](https://github.com/wkg1/qrkiln/releases/latest) work with your files locally.

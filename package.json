@@ -10,6 +10,7 @@
     "check": "tsc --noEmit",
     "test": "node --import tsx --test --test-concurrency=3 tests/*.test.ts",
     "build": "npm run check && vite build",
+    "rota": "node tools/build-rota.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "samples": "node --import tsx tools/sample.ts",
     "pack:cli": "node tools/pack-cli.mjs",

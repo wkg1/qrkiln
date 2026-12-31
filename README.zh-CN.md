@@ -7,6 +7,8 @@
 
 # QRKiln 码窑
 
+**[给店员排一周班](https://wkg1.github.io/qrkiln/rota.html?lang=zh)**　用表格生成个人班次卡，改动带标记，扫码可存入手机日历。[咖啡店样例](examples/rota/README.md#中文) · [单独下载排班工具](https://github.com/wkg1/qrkiln/releases/tag/rota-v1.0.0)
+
 [在线编辑 12 件桌牌](https://qrkiln.deed.page/studio.html?template=tables&lang=zh&from=workshop) · [下载离线工作台及样品](https://github.com/wkg1/qrkiln/releases/latest) · [Windows 安装](docs/windows.md#中文安装说明) · [看整套示例订单](examples) · [命令行](docs/cli.md) · [English](README.md) · [赞助项目](https://app.royalty.dev/wkg1/qrkiln)
 
 [**印前核对**](https://qrkiln.deed.page/tally-zh.html)可以按货号核对多份 PDF 里的条码数量，对比签样和再版稿，也可以找出书稿中排错页的二维码。工具和导出免费，可离线使用。

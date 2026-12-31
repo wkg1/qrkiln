@@ -1,5 +1,6 @@
 # Preserve machine outputs, including spreadsheet-compatible CRLF records.
 *.csv -text whitespace=cr-at-eol
+*.ics -text whitespace=cr-at-eol
 *.3mf binary
 *.stl binary
 *.png binary
