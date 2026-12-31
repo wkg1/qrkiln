@@ -15,11 +15,18 @@
 
 **先挑一份样单**
 
+- [对比两份标签 PDF](https://qrkiln.deed.page/compare-zh.html)。两个稿件都能读出六个码，找出互换的两张茶标和左移 6 mm 的码。
 - [12 个桌号放上 220 毫米平台](https://qrkiln.deed.page/zh.html)。切换牌宽看排版，再比较切片后的顶层扫码效果。
 - [用九宫格夹具做 20 件库存牌](https://qrkiln.deed.page/jig-zh.html)。查看每次装料的空槽，下载雕刻图，或直接修改夹具参数。
 - [试算 12 件的报价](https://qrkiln.deed.page/studio.html?template=estimate&lang=zh&from=workshop)。调整模拟材料和机时费率，再导出给客户核对的校样单。
 
 离线使用时下载[发布页](https://github.com/wkg1/qrkiln/releases/latest)的 **workshop.zip**。完整解压后打开 `workshop/zh.html`，可以对比两种尺寸的排版，并用示例内容改做餐厅桌牌、20 件激光库存标签或访客 Wi-Fi 拱牌。压缩包已含完整离线工作台。
+
+## 比对签样和重印稿
+
+[直接试查六款茶标](https://qrkiln.deed.page/proof.html?lang=zh&mode=compare) · [签样](examples/revision/approved.pdf) · [重印稿](examples/revision/reprint.pdf) · [实际导出报告](examples/revision/comparison.csv) · [图文说明](examples/revision#两份-pdf-核对二维码)
+
+两份 PDF 的网址、数量和页码都一致，但两张茶标互换了内容，还有一枚码移位。打开「对比两份 PDF」，逐项查看码中心位置和配对结果，再复查修正版。两种复核报告都不写入二维码原文。客户文件请使用离线版。
 
 ## 找出排错页的二维码
 
@@ -29,7 +36,7 @@
 
 **QRKiln Proof** 用于排版后终稿核对。逐页读取 PDF，检查错页、漏码和重复，选中记录可以跳到对应页面。报告可导出为 CSV 或打印交接单。默认都不带网址、标题或文件名。
 
-客户文件请用[发行版](https://github.com/wkg1/qrkiln/releases/latest)里以 **-proof.html** 结尾的离线工具。页码按 PDF 页序计入封面。清单没有页码时只查内容和次数。同页内位置、实际网页内容和纸上可读性请另行确认。
+客户文件请用[发行版](https://github.com/wkg1/qrkiln/releases/latest)里以 **-proof.html** 结尾的离线工具。页码按 PDF 页序计入封面。清单没有页码时只查内容和次数。有签样时可切到「对比两份 PDF」检查同页位置。实际网页内容和纸上可读性请另行确认。
 
 ## 为一本书制作整套二维码
 

@@ -61,6 +61,7 @@ test('portable checker has local workers, a hash-bound script, two real galleys 
   for(const clause of ["default-src 'none'","connect-src 'none'","script-src 'sha256-"+digest+"' 'wasm-unsafe-eval'","worker-src blob:","form-action 'none'","base-uri 'none'"])assert.ok(contents.includes(clause))
   assert.doesNotMatch(contents,/<(?:script|iframe)\b[^>]*\ssrc=|<link[^>]*\brel="(?:stylesheet|preload)"/i)
   for(const f of ['galley.pdf','fixed.pdf'])assert.ok(scripts[0].includes(readFileSync('examples/proof/'+f,'base64')))
+  for(const f of ['approved','reprint','corrected'])assert.ok(scripts[0].includes(readFileSync('examples/revision/'+f+'.pdf','base64')))
   for(const notice of ['Apache License','SIL OPEN FONT LICENSE','zxing-wasm ','pdfjs-dist ','LICENSE_JBIG2','LICENSE_OPENJPEG','Adobe Systems'])assert.ok(contents.includes(notice),notice)
   assert.ok(contents.includes('https://app.royalty.dev/wkg1/qrkiln'))
   assert.ok(Buffer.byteLength(contents)<4_000_000)

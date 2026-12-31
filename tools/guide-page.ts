@@ -54,7 +54,8 @@ export function guide(lang:Language,version:string){
       <div class="buttons"><a class="primary" href="${studio('tables')}">${t('编辑这批桌牌','Edit the 12 tags')} <b aria-hidden="true">→</b></a>
       <a class="under" href="sample-proof-${lang}.pdf">${t('看客户校样','View sample proof')} ${arrow}</a></div>
       <small>${t('免费开源 · 无需登录 · 示例金额仅作演示','Free and open source · No sign-in · Illustrative prices')}</small>
-      <a class="quick-proof" href="#proof">${t('检查书稿 PDF 里的二维码','Check QR codes in a finished PDF')} →</a>
+      <div class="proof-options"><a class="quick-proof" href="${t('compare-zh.html','compare.html')}">${t('查标签换码与移位','Compare two label PDFs')} →</a>
+      <a class="quick-proof" href="#proof">${t('检查书稿 PDF 里的二维码','Check QR codes in a finished PDF')} →</a></div>
       <a class="laser-short" href="${t('jig-zh.html','jig.html')}">${t('查看九宫格激光夹具示例','Try a nine-slot laser jig')} →</a>
     </div>
     <figure><img src="table-01.jpg" alt="${alt}" width="960" height="960">
@@ -152,9 +153,19 @@ export function guide(lang:Language,version:string){
       <div class="buttons"><a class="primary" href="${proof}">${t('试查 8 页终稿','Check all eight pages')} →</a>
         <a class="under" href="proof-review-${lang}.html">${t('看交接单','Review sheet')} ${arrow}</a></div>
       <div class="links">${link('proof-galley.pdf',t('原稿','Galley'))}${link('proof-expected.csv',t('清单','CSV'))}${link('proof-fixed.pdf',t('修正版','Corrected'))}</div>
-      <p class="note">${t('页码按 PDF 图像顺序计算，封面也算一页。不检查同页摆放和网址内容。请按实际尺寸试印和扫码。','Count from the first PDF page, including covers. Verify each destination, check positions within a page and scan a print at actual size.')}</p>
+      <p class="note">${t('页码按 PDF 图像顺序计算，封面也算一页。用清单时只核对到页。若要查同页位置，切到「对比两份 PDF」。请核验网址并试印实扫。','Count from the first PDF page, including covers. The list checks page numbers. For positions on the same page use Compare PDFs. Verify each destination and scan a print at actual size.')}</p>
     </div>
     <a class="press-pic" href="${proof}"><img src="proof-pages.png" loading="lazy" width="1280" height="910" alt="${t('八页海岸笔记印前样张，有一页右下角的码框是空的','Eight illustrated coastal journal pages with a missing QR in the lower row')}"></a>
+  </section>
+  <section class="wrap paper press-job packaging" id="packaging">
+    <div>
+      <p class="kicker">07 &nbsp; / &nbsp; QRKILN PROOF</p>
+      <h2>${t('同一页上，两个商品的码换了位置','Two products trade QR codes on the same page')}</h2>
+      <p>${t('在这六张茶标里，红茶和黄茶互换了网址，还有一枚码向左移了 6 mm。两份 PDF 的网址和数量完全一样。对照签样和重印稿，查看三个变动位置。','In a set of six tea labels, two codes have switched places and another sits 6 mm to the left. Both PDFs have the same six URLs. Compare the approved sheet and the reprint to spot all three changes.')}</p>
+      <div class="buttons"><a class="primary" href="${t('compare-zh.html','compare.html')}">${t('对照两张样稿','Compare the sheets')} →</a>
+        <a class="under" href="${proof}&amp;mode=compare">${t('打开工具','Open Proof')} ${arrow}</a></div>
+    </div>
+    <a class="press-pic" href="${t('compare-zh.html','compare.html')}"><img src="revision-reprint.png" loading="lazy" width="1200" height="1698" alt="${t('六款山地茶包装上各有一个二维码','Six mountain tea labels with a QR code on each')}"></a>
   </section>
 </main>
 <footer><div class="wrap"><div><h2>${t('用码窑完成了一单？','Did QRKiln help ship an order?')}</h2>

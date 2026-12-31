@@ -1,6 +1,6 @@
 {
   "name": "qrkiln",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Offline QR artwork for makers and books. Batch tags, laser jigs, print proofs and final PDF checks.",
   "private": true,
   "type": "module",
@@ -15,6 +15,8 @@
     "pack:cli": "node tools/pack-cli.mjs",
     "bundle": "npm run build && npm run pack:cli && node tools/package.mjs",
     "cover": "node --import tsx tools/cover.ts",
+    "test:proof": "node tools/test-proof-browser.mjs",
+    "revision:demo": "node --import tsx tools/revision-demo.ts",
     "proof:demo": "node --import tsx tools/proof-demo.ts",
     "press:samples": "node --import tsx tools/press-demo.ts && node --import tsx tools/press-cover.ts",
     "jig": "node --import tsx tools/jig-kit.ts",

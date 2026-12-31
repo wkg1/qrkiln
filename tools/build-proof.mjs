@@ -36,7 +36,10 @@ export async function buildProof({version=pkg.version,exampleDir='examples/proof
     workerReader:zip(Buffer.from(reader)),pdfSupport,releaseVersion:version,
     exampleBad:base64(read(join(exampleDir,'galley.pdf'))),
     exampleGood:base64(read(join(exampleDir,'fixed.pdf'))),
-    exampleTable:text(join(exampleDir,'expected.csv'))
+    exampleTable:text(join(exampleDir,'expected.csv')),
+    revisionApproved:base64(read('examples/revision/approved.pdf')),
+    revisionReprint:base64(read('examples/revision/reprint.pdf')),
+    revisionCorrected:base64(read('examples/revision/corrected.pdf'))
   }
   const resources=Object.entries(embedded).map(([id,value])=>'export const '+id+'='+JSON.stringify(value)+';').join('\n')
   const result=await build({...rules,entryPoints:[entry,'src/proof.css'],jsx:'automatic',jsxImportSource:'preact',

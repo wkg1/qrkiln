@@ -42,10 +42,13 @@ test('the local field guide has working relative resources and no printer code o
   {skip:!existsSync(guideName)},()=>{
   const files=unzipSync(readFileSync(guideName))
   const text=(name:string)=>new TextDecoder().decode(files[name])
-  assert.equal(Object.keys(files).length,64)
+  assert.equal(Object.keys(files).length,75)
   assert.equal(text('proof.html'),readFileSync('release/QRKiln-'+version+'-proof.html','utf8'))
   for(const part of ['galley.pdf','fixed.pdf','expected.csv','pages.png','review-en.html','review-zh.html','review.csv']){
     assert.equal(Buffer.compare(files['workshop/proof-'+part],readFileSync('examples/proof/'+part)),0)
+  }
+  for(const part of ['approved.pdf','reprint.pdf','corrected.pdf','labels.png','reprint.png','comparison.csv','comparison-en.html','comparison-zh.html']){
+    assert.equal(Buffer.compare(files['workshop/revision-'+part],readFileSync('examples/revision/'+part)),0)
   }
   assert.equal(text('press.html'),readFileSync('release/QRKiln-'+version+'-press.html','utf8'))
   for(const [target,source] of [['press-book.jpg','book.jpg'],['press-proof.pdf','proof.pdf'],['press-proof-zh.pdf','proof-zh.pdf'],['chapters.csv','chapters.csv'],['chapters-zh.csv','chapters-zh.csv']]){
@@ -57,13 +60,22 @@ test('the local field guide has working relative resources and no printer code o
     if(name!=='START.txt')assert.equal(Buffer.compare(files[name],readFileSync('dist/'+name)),0)
   }
   assert.equal(text('studio.html'),readFileSync(htmlName,'utf8'))
-  for(const name of ['workshop/index.html','workshop/zh.html','workshop/jig.html','workshop/jig-zh.html']){
+  for(const name of ['workshop/index.html','workshop/zh.html','workshop/jig.html','workshop/jig-zh.html','workshop/compare.html','workshop/compare-zh.html']){
     const html=text(name)
     assert.doesNotMatch(html,/<(?:script|iframe|object)\b|(?:src|action)="https?:/i)
     for(const item of html.matchAll(/\b(?:src|href)="([^"]+)"/g)){
       const url=new URL(item[1].replaceAll('&amp;','&'),'https://example.org/'+name)
       if(url.origin==='https://example.org') assert.ok(files[url.pathname.slice(1)],item[1])
       else assert.ok(['https://wkg1.github.io','https://github.com','https://app.royalty.dev'].includes(url.origin)||url.href==='https://forum.lightburnsoftware.com/t/justified-svg-on-lightburn/168825')
+    }
+    if(name.includes('/compare')){
+      const lang=name.endsWith('zh.html')?'zh':'en'
+      assert.ok(html.includes('../proof.html?lang='+lang+'&amp;mode=compare&amp;from=workshop'))
+      assert.ok(html.includes('href="revision-comparison-'+lang+'.html"'))
+      assert.ok(html.includes('id="reprint" checked')&&html.includes('id="spots"'))
+      assert.ok(html.includes('href="revision-corrected.pdf"'))
+      assert.ok(html.includes('href="https://app.royalty.dev/wkg1/qrkiln"'))
+      continue
     }
     if(name.includes('/jig')){
       assert.ok(html.includes('template=jig'))

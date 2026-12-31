@@ -4,6 +4,7 @@ import {unzlibSync} from 'fflate'
 import {workerPdf,workerReader,pdfSupport} from 'proof:assets'
 import {MAX_CODES,MAX_PAGES,MAX_PDF,ProofFailure,renderPlan} from './proofCore'
 import type {Detection,Hit,RenderQuality} from './proofCore'
+import type {SheetSize} from './revisionTypes'
 
 export function bytes64(text:string):Uint8Array<ArrayBuffer>{
   const src=atob(text),out=new Uint8Array(src.length)
@@ -54,7 +55,7 @@ function within<T>(promise:Promise<T>,signal:AbortSignal,page:number,stop?:()=>v
   })
 }
 
-export interface ScanResult {hits:Hit[];limited:number[];pages:number;quality:'normal'|'fine'}
+export interface ScanResult {hits:Hit[];limited:number[];sizes:SheetSize[];pages:number;quality:'normal'|'fine'}
 export interface ScanProgress {page:number;pages:number;found:number}
 export interface OpenPdf {
   pages:number
@@ -123,7 +124,9 @@ export async function openPdf(file:Blob,signal:AbortSignal):Promise<OpenPdf>{
       job=page.render({viewport,canvas,canvasContext:ctx,background:'#ffffff',intent:'print'})
       await within(job.promise,stop,n,()=>job?.cancel())
       failIfStopped(stop)
-      return {canvas,ctx,limited:plan.limited}
+      // getViewport at scale 1 includes PDF UserUnit and page rotation.
+      const size={width:basis.width*25.4/72,height:basis.height*25.4/72}
+      return {canvas,ctx,limited:plan.limited,size}
     }catch(e){
       canvas.width=canvas.height=1
       if(e instanceof ProofFailure)throw e
@@ -134,7 +137,7 @@ export async function openPdf(file:Blob,signal:AbortSignal):Promise<OpenPdf>{
 
   async function scan(quality:'normal'|'fine',stop:AbortSignal,onProgress:(s:ScanProgress)=>void){
     failIfStopped(stop)
-    const hits:Hit[]=[],limited:number[]=[]
+    const hits:Hit[]=[],limited:number[]=[],sizes:SheetSize[]=[]
     let reader:Worker|undefined
     let active=0
     let broken=false
@@ -145,7 +148,8 @@ export async function openPdf(file:Blob,signal:AbortSignal):Promise<OpenPdf>{
         active=page
         failIfStopped(stop)
         onProgress({page,pages,found:hits.length})
-        const {canvas,ctx,limited:reduced}=await render(page,quality,stop)
+        const {canvas,ctx,limited:reduced,size}=await render(page,quality,stop)
+        sizes.push(size)
         let data:ImageData
         try{data=ctx.getImageData(0,0,canvas.width,canvas.height)}
         finally{canvas.width=canvas.height=1}
@@ -164,7 +168,7 @@ export async function openPdf(file:Blob,signal:AbortSignal):Promise<OpenPdf>{
         for(const mark of result)hits.push({...mark,page})
       }
       failIfStopped(stop)
-      return {hits,limited,pages,quality}
+      return {hits,limited,pages,quality,sizes}
     }catch(e){
       if(e instanceof ProofFailure)throw e
       throw new ProofFailure('decoder',active)

@@ -12,7 +12,7 @@ Use a local UTF-8 table with one record per piece, up to 100 pieces per run. Kee
 
 ## For book and print jobs
 
-When the requested output is a set of indexed URL graphics for a book or other publication, use the [Press command](https://github.com/wkg1/qrkiln/blob/main/docs/press-cli.md) in version 1.6.0 or later. Inputs are full public HTTP or HTTPS links with an optional caption. The handoff ZIP contains the **full URLs and labels** in index.csv, plus a separate image scan report. Keep that archive local unless sharing is authorized. Use the original links verbatim and report row numbers without disclosing the links.
+When the requested output is a set of indexed URL graphics for a book or other publication, use the [Press command](https://github.com/wkg1/qrkiln/blob/main/docs/press-cli.md) in version 1.5.0 or later. Inputs are full public HTTP or HTTPS links with an optional caption. The handoff ZIP contains the **full URLs and labels** in index.csv, plus a separate image scan report. Keep that archive local unless sharing is authorized. Use the original links verbatim and report row numbers without disclosing the links.
 
 ```sh
 node --import tsx tools/cli.ts press examples/press/chapters.csv --check

@@ -1,0 +1,8 @@
+﻿record,status,approved_page,approved_scan,approved_x_mm,approved_y_mm,revision_page,revision_scan,revision_x_mm,revision_y_mm,same_page_distance_mm,approved_width_mm,approved_height_mm,revision_width_mm,revision_height_mm,quality,target_ppi,center_tolerance_mm,page_size_tolerance_mm,approved_pages,revision_pages,approved_reads,revision_reads,review_items,scope,link_check
+JOB,REVIEW,,,,,,,,,,,,,,NORMAL,144,1,0.5,1,1,6,6,3,DECODED_QR_CENTERS,NOT_VISITED
+QR,CHANGED,1,2,181.964735348,80.951899874,1,2,181.964735348,80.951899874,0,,,,,,,,,,,,,,,
+QR,CHANGED,1,5,86.045339971,267.017813528,1,5,86.045339971,267.017813528,0,,,,,,,,,,,,,,,
+QR,MOVED,1,6,181.964735348,267.017813528,1,6,175.969773137,267.017813528,5.994962211,,,,,,,,,,,,,,,
+QR,SAME,1,1,86.045339971,80.951899874,1,1,86.045339971,80.951899874,0,,,,,,,,,,,,,,,
+QR,SAME,1,3,86.045339971,173.896673804,1,3,86.045339971,173.896673804,0,,,,,,,,,,,,,,,
+QR,SAME,1,4,181.964735348,173.896673804,1,4,181.964735348,173.896673804,0,,,,,,,,,,,,,,,

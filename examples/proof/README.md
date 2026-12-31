@@ -43,7 +43,7 @@ A plain list of URLs, an unnumbered `url,label` table or the original [Press](..
 
 - PDF limits are 64 MiB and 500 pages. Remove password protection only if authorized. The tool stops on rendering errors or after more than 500 decoded symbols.
 - The list can contain 1–100 records, up to 256 KiB total, with HTTP or HTTPS URLs up to 512 UTF-8 bytes. The reader compares standard QR values. It does not combine multipart codes.
-- Codes are matched on the requested page first. When a link occurs several times, a cross-page pairing identifies an unmatched occurrence, not its original identity. Two different layouts on the same page can yield the same result.
+- Codes are matched on the requested page first. When a link occurs several times, a cross-page pairing identifies an unmatched occurrence, not its original identity. For positions on the same page, use [Compare PDFs](../revision) with an approved layout.
 - The reports omit file names, chapter labels and URLs by default. **Include eligible URLs** adds links to the CSV only. Check this file before sharing. Unusable content stays hidden.
 - `NOT_VISITED` means no destination was requested. Check the content at each address and test a printed copy under realistic conditions. A digital match does not certify print quality. Fonts, transparency, optional layers, unsupported elements and tiny or distorted graphics can affect rendering or decoding. Inspect the source PDF alongside the preview.
 
@@ -59,7 +59,7 @@ A plain list of URLs, an unnumbered `url,label` table or the original [Press](..
 
 PDF 上限 64 MiB、500 页和 500 个读码结果。清单 1–100 行数据，最多 256 KiB。网址最长 512 个 UTF-8 字节，须是完整的 HTTP 或 HTTPS 网址。程序按原文比较，不改写大小写、斜杠或转义。无页码的清单和 Press 导出的 `index.csv` 只核对内容与次数，无法发现页码互换。
 
-普通和精细模式的目标分辨率为 144 和 216 ppi。过大页面会限制渲染尺寸并提示复查。过小、变形或图层复杂的图形可能漏读，请对照原始文件。报告默认不含网址、标题和文件名。网址内容、同页位置和实际印刷效果均须人工确认。
+普通和精细模式的目标分辨率为 144 和 216 ppi。过大页面会限制渲染尺寸并提示复查。过小、变形或图层复杂的图形可能漏读，请对照原始文件。报告默认不含网址、标题和文件名。有签样时可用[双稿比对](../revision#两份-pdf-核对二维码)检查同页位置。请人工确认网址内容和实际印刷效果。
 
 ## Reproduce the checks
 
