@@ -15,12 +15,12 @@
   ],
   "six_word_summary": "Check QR codes by PDF page",
   "who": "QRKiln is an open-source print toolkit built with Codex and published under the MIT license.",
-  "what": "Compare QR codes in a finished PDF with a CSV by page, content and count. Make artwork for books or turn the same list into 3D printed and laser-engraved tags.",
+  "what": "Compare two PDFs by QR content, page and position or check one PDF against a CSV. Make artwork for books or turn the same list into 3D printed and laser-engraved tags.",
   "where": "Open the standalone HTML tools in a current desktop browser. The Node.js CLI and included agent skill support repeat production jobs.",
   "when": "Use Proof after layout and before a print run. Use Press to produce numbered images, or Studio to check a tag design against sliced paths.",
-  "why": "A valid QR image can end up in the wrong chapter. A list with page numbers reveals swaps and helps an editor find the affected pages.",
+  "why": "A valid QR code can be on the wrong label or page. Check two versions of a label sheet to catch swaps even when every code still scans.",
   "with": "Proof uses PDF.js and ZXing. The print and tag tools support CSV input and export PDF, SVG and PNG. Tag jobs also support STL and 3MF.",
-  "watch": "Local tools require no service account or API key. They do not visit QR destinations. Share only redacted reviews if URLs are private. Verify placement within a page, link contents and the printed copy separately.",
+  "watch": "Local tools require no service account or API key. They do not visit QR destinations. Share only redacted reviews if URLs are private. Check the reference PDF, link contents and the printed copy separately.",
   "github_url": "https://github.com/wkg1/qrkiln",
   "docs_url": "https://github.com/wkg1/qrkiln/tree/main/examples/proof"
 }

@@ -15,6 +15,7 @@ Download the **offline.html** file from [Releases](https://github.com/wkg1/qrkil
 
 **Start with a sample job**
 
+- [Compare two label PDFs](https://qrkiln.deed.page/compare.html). Both sheets have six working QR codes. Find the two swapped labels and the 6 mm shift.
 - [Find the misplaced codes in an illustrated PDF](https://qrkiln.deed.page/proof.html?lang=en). Check both the faulty and corrected versions on your device.
 - [Fit 12 table tags on one 220 mm plate](https://qrkiln.deed.page/). Switch widths and compare the top layer after slicing.
 - [Fit 20 inventory labels in a nine-slot jig](https://qrkiln.deed.page/jig.html). See which slots stay empty, download the SVGs or edit the layout.
@@ -30,6 +31,12 @@ For the complete set of examples, get the **workshop.zip** from [Releases](https
 
 **QRKiln Press** is a separate offline tool. Download the file ending in **-press.html** for client work. Paste a column of URLs or import a CSV to create numbered SVGs, PNGs, a URL index and an actual-size PDF. Each image is decoded after rendering. A blank checklist lets the proofreader record printed scans and destination checks. Press never opens the links. It includes them in `index.csv`.
 
+### Compare QR codes in two PDFs
+
+[**Try the six tea labels**](https://qrkiln.deed.page/proof.html?lang=en&mode=compare) · [Approved PDF](examples/revision/approved.pdf) · [Reprint](examples/revision/reprint.pdf) · [Comparison CSV](examples/revision/comparison.csv) · [Method and limits](examples/revision)
+
+The same six URLs appear on the same page in both files. Two products have traded codes and a third has moved. QRKiln Proof compares the decoded text and the center of each code, highlights changes on both sheets and exports a report without the code contents. Use the corrected sample to check the fix. For private files, use **Compare PDFs** in the offline **-proof.html** download.
+
 ### Check QR codes after page layout
 
 [![Eight original sample pages with QR codes and a missing image](examples/proof/pages.png)](https://qrkiln.deed.page/proof.html?lang=en)
@@ -38,7 +45,7 @@ For the complete set of examples, get the **workshop.zip** from [Releases](https
 
 The pictures can all be correct before layout and still end up on the wrong pages. In **QRKiln Proof**, compare a final PDF to a list of page numbers and URLs. Select a finding to see the page, then export a printable handoff sheet or a CSV. Both omit URLs and filenames by default. Recheck after corrections.
 
-For a private job, download the file ending in **-proof.html** from [Releases](https://github.com/wkg1/qrkiln/releases/latest). Use PDF page numbers, counting covers. With a plain list of URLs you can compare contents and quantities only. Review placement on the same page and open each destination separately. Test a printed copy.
+For a private job, download the file ending in **-proof.html** from [Releases](https://github.com/wkg1/qrkiln/releases/latest). Use PDF page numbers, counting covers. With a plain list of URLs you can compare contents and quantities only. Use Compare PDFs for positions within a page. Open each destination separately. Test a printed copy.
 
 ### A sample order for 12 tables
 
@@ -122,7 +129,9 @@ npm run bundle
 npm test
 ```
 
-To regenerate the [twelve-table files](examples) with your local fonts, use `npm run workshop`. The web build is in `dist/`, and the portable files are in `release/`. For the optional independent checks, install the packages in [tools/requirements-qa.txt](tools/requirements-qa.txt) in an isolated Python environment and run `python tools/verify_samples.py`. Run `python tools/verify_workshop.py release/QRKiln-1.6.0-workshop.zip` for independent checks of the guide assets. Use `npm run jig` to regenerate the fixture artwork and `python tools/verify_jig.py examples/jig` to read the final engravings at three resolutions. Substitute the current archive name if needed. The sample generator needs a CJK system font for the Chinese caption.
+Use `npm run test:proof` to open the browser test kit for comparing PDFs. See [the label example](examples/revision) for independent decoding checks.
+
+To regenerate the [twelve-table files](examples) with your local fonts, use `npm run workshop`. The web build is in `dist/`, and the portable files are in `release/`. For the optional independent checks, install the packages in [tools/requirements-qa.txt](tools/requirements-qa.txt) in an isolated Python environment and run `python tools/verify_samples.py`. Run `python tools/verify_workshop.py release/QRKiln-1.7.0-workshop.zip` for independent checks of the guide assets. Use `npm run jig` to regenerate the fixture artwork and `python tools/verify_jig.py examples/jig` to read the final engravings at three resolutions. Substitute the current archive name if needed. The sample generator needs a CJK system font for the Chinese caption.
 
 To regenerate the two fictional book PDFs, run `npm run proof:demo`. Run `python tools/verify_proof.py` to compare their pages and the review report independently. The browser checker bundles its own PDF.js worker, image codecs, character maps and ZXing reader. Its notices are inside the standalone file under Guide → Licenses.
 

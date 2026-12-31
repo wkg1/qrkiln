@@ -1,3 +1,4 @@
+@import './revision.css';
 @font-face{font-family:Manrope;src:url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2');font-weight:200 800;font-display:swap}
 @font-face{font-family:Plex;src:url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
 :root{background:#f8f7f2;color:#172829;font:500 16px/1.5 Manrope,'Microsoft YaHei',sans-serif}
@@ -215,6 +216,10 @@ textarea{min-height:13rem;resize:vertical;white-space:pre;overflow-wrap:normal;b
  nav{gap:.31rem;font-size:.756rem}
  .download svg,.offline svg{display:none}
  .filter .micro{max-width:5rem;text-align:right}
+ .revision-results .filter .micro{max-width:none}
+ .header .download{padding-inline:.4rem;white-space:nowrap}
+ .header{padding-inline:.69rem;gap:.52rem}
+ .header .brand{gap:.32rem}
  .filter .switch button,.sample-line .text,.switch button{font-size:.74rem}
  .compact-line .option{font-size:.79rem}
  .compact-line{gap:.4rem}

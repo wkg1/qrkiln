@@ -1,11 +1,10 @@
 import {render} from 'preact'
-import type {ComponentChildren} from 'preact'
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'preact/hooks'
-import {ArrowDownToLine,ArrowLeft,ArrowRight,ArrowUpRight,ArrowUpDown,Check,ChevronLeft,ChevronRight,
-  CircleAlert,CircleCheck,CircleHelp,Download,FileDown,FileSpreadsheet,
-  FileText,Heart,LoaderCircle,LockKeyhole,Maximize2,Minimize2,Printer,Repeat2,RotateCcw,ScanLine,
-  SquarePen,Upload,X} from 'lucide-preact'
-import {exampleBad,exampleGood,exampleTable,releaseVersion} from 'proof:assets'
+import {ArrowLeft,ArrowRight,ArrowUpDown,Check,ChevronLeft,ChevronRight,
+  CircleAlert,CircleCheck,Download,FileDown,FileSpreadsheet,
+  FileText,LoaderCircle,Maximize2,Minimize2,Printer,RotateCcw,ScanLine,
+  SquarePen,X} from 'lucide-preact'
+import {exampleBad,exampleGood,exampleTable} from 'proof:assets'
 import {bytes64,openPdf} from './proofScan'
 import type {OpenPdf,ScanProgress,ScanResult} from './proofScan'
 import {compareCodes,parseExpected,reportCsv,readExpectedFile} from './proofCompare'
@@ -13,72 +12,18 @@ import type {Comparison,ComparisonEntry} from './proofCompare'
 import {describe,explain,reason} from './proofCopy'
 import type {T} from './proofCopy'
 import {proofSheet} from './proofSheet'
+import {ProofHeader,ProofFooter,ProofSupport,ModeSwitch,save,csvBlob,Panel,FileSlot,LicenseLinks,isLocal} from './proofShared'
+import {RevisionApp} from './revisionApp'
 
 type Reading={scan:ScanResult;check:Comparison}
 type Sample='galley'|'fixed'
 type Popup='list'|'guide'|'report'
-const home='https://github.com/wkg1/qrkiln'
-const sponsor='https://app.royalty.dev/wkg1/qrkiln'
-const offlineUrl=home+'/releases/download/v'+releaseVersion+'/QRKiln-'+releaseVersion+'-proof.html'
-const isLocal=location.protocol==='file:'
-const inKit=new URLSearchParams(location.search).get('from')==='workshop'
-const external={target:'_blank',rel:'noopener noreferrer'}
 const langParam=new URLSearchParams(location.search).get('lang')
 const exampleFiles={
   galley:new File([bytes64(exampleBad)],'Soundings · galley.pdf',{type:'application/pdf'}),
   fixed:new File([bytes64(exampleGood)],'Soundings · fixed.pdf',{type:'application/pdf'})
 }
 const fmt=(n:number)=>String(n).padStart(2,'0')
-function save(blob:Blob,name:string){
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(blob)
-  a.download=name
-  document.body.append(a)
-  a.click()
-  a.remove()
-  setTimeout(()=>URL.revokeObjectURL(a.href),30_000)
-}
-const csvBlob=(v:string)=>new Blob([v],{type:'text/csv;charset=utf-8'})
-
-function Logo(){
-  return <svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true">
-    <rect x="1" y="1" width="34" height="34" rx="7" fill="#ffcb3a"/>
-    <path d="M7 7H28V11H11V28H7ZM15 15H21V21H15ZM25 15H29V29H15V25H25Z" fill="currentColor"/>
-  </svg>
-}
-
-function Panel({t,title,close,children}:{t:T;title:string;close:()=>void;children:ComponentChildren}){
-  const dialog=useRef<HTMLDialogElement>(null)
-  useEffect(()=>{
-    const el=dialog.current!,prev=document.activeElement as HTMLElement|null
-    el.showModal()
-    return ()=>{el.close();prev?.focus({preventScroll:true})}
-  },[])
-  return <dialog ref={dialog} aria-labelledby="panel-title" onCancel={e=>{e.preventDefault();close()}}
-    onClick={e=>{if(e.target===dialog.current)close()}}>
-    <div class="dialog-body">
-      <div class="dialog-top"><h2 id="panel-title">{title}</h2><button class="icon" onClick={close} aria-label={t('关闭','Close')}><X/></button></div>
-      {children}
-    </div>
-  </dialog>
-}
-
-function FileSlot({t,kind,name,detail,onFile,disabled=false}:{t:T;kind:'pdf'|'csv';name?:string;detail:string;onFile:(file:File)=>void;disabled?:boolean}){
-  const button=useRef<HTMLInputElement>(null)
-  const [over,setOver]=useState(false)
-  const pdf=kind==='pdf',action=pdf?t('选择 PDF 终稿','Choose PDF'):t('选择 CSV 清单','Choose CSV')
-  return <div class={'file-slot '+(over&&!disabled?'over':'')} onDragOver={e=>{e.preventDefault();setOver(true)}}
-    onDragLeave={()=>setOver(false)} onDrop={e=>{e.preventDefault();e.stopPropagation();setOver(false);const f=e.dataTransfer?.files[0];if(f&&!disabled)onFile(f)}}>
-    <input ref={button} type="file" hidden disabled={disabled} accept={pdf?'.pdf,application/pdf':'.csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values'}
-      onChange={e=>{const el=e.currentTarget,file=el.files?.[0];el.value='';if(file)onFile(file)}}/>
-    <button class="file-btn" disabled={disabled} aria-label={action} onClick={()=>button.current?.click()}>
-      <span class={'file-icon '+kind}>{pdf?<FileText/>:<FileSpreadsheet/>}</span>
-      <span class="file-info"><strong dir="auto" title={name}>{name||action}</strong><small>{detail}</small></span>
-      <span class="swap" title={action}>{name?<Repeat2/>:<Upload/>}</span>
-    </button>
-  </div>
-}
-
 function pageFor(entry:ComparisonEntry,count:number){
   return entry.actualPage??(entry.expectedPage&&entry.expectedPage<=count?entry.expectedPage:null)
 }
@@ -179,8 +124,7 @@ function Guide({t}:{t:T}){
     <p>{t('小码、变形、复杂图层或浏览器字体替换都可能影响结果。漏读不等于漏放，精细模式也有像素上限。请对照原稿、核实网址内容，并按实际尺寸试印和扫码。','Small codes, distortion, layers and substituted fonts can affect results. A missed read may still be on the page. Even the detailed mode has a pixel limit. Review the source, verify destinations and scan a print at its final size.')}</p>
     <h3>{t('自由使用','Use it freely')}</h3>
     <p>{t('示例网址仅作演示。客户终稿请在离线版打开。应用不访问码中的网址。请在分享任何含链接的文件前检查内容。','The example links are fictional. Handle client files offline. The app does not visit QR destinations. Review any files containing URLs before sharing.')}</p>
-    <div class="actions"><a class="text" href={home} {...external}>{t('开源项目','Source')} <ArrowUpRight/></a>
-      <button class="text" onClick={()=>save(new Blob([document.getElementById('proof-licenses')?.textContent||''],{type:'text/plain;charset=utf-8'}),'QRKiln-Proof-notices.txt')}>{t('软件许可','Licenses')} <ArrowDownToLine/></button></div>
+    <LicenseLinks t={t}/>
   </div>
 }
 
@@ -250,6 +194,23 @@ function IssueList({reading,chosen,choose,t,back,exportReport,rows,autoFix}:{
 
 function Application(){
   const [zh,setZh]=useState(langParam==='zh'||langParam!=='en'&&navigator.language.toLowerCase().startsWith('zh'))
+  const [revision,setRevision]=useState(new URLSearchParams(location.search).get('mode')==='compare')
+  function switchMode(){
+    if(!isLocal){
+      const url=new URL(location.href)
+      url.searchParams.set('lang',zh?'zh':'en')
+      if(revision)url.searchParams.delete('mode')
+      else url.searchParams.set('mode','compare')
+      url.hash=''
+      try{history.replaceState(null,'',url)}catch{/* The switch also works on isolated file origins. */}
+    }
+    setRevision(!revision)
+    window.scrollTo({top:0})
+  }
+  return revision?<RevisionApp zh={zh} setZh={setZh} switchMode={switchMode}/>:<ListProof zh={zh} setZh={setZh} switchMode={switchMode}/>
+}
+
+function ListProof({zh,setZh,switchMode}:{zh:boolean;setZh:(v:boolean)=>void;switchMode:()=>void}){
   const t:T=(a,b)=>zh?a:b
   const [sample,setSample]=useState<Sample|null>('galley')
   const [source,setSource]=useState<File|null>(exampleFiles.galley)
@@ -396,20 +357,13 @@ function Application(){
   const fileDetail=source?(pending?t('正在解析…','Reading…'):pages?labelPages+' · '+(source.size<1048576?Math.ceil(source.size/1024)+' KiB':(source.size/1048576).toFixed(1)+' MiB'):t('无法读取，换一份文件','Cannot read. Choose a different file.')):t('最多 500 页 · 64 MiB','Up to 500 pages · 64 MiB')
   const listDetail=loadingTable?t('正在读取…','Reading…'):!filename?t('1–100 条网址 · UTF-8','1–100 URLs · UTF-8'):!rows.length?t('请检查清单','Review list'):t(rows.length+' 条 · '+(hasPages?'含页码':'无页码'),rows.length+(rows.length===1?' URL':' URLs')+' · '+(hasPages?'By page':'Counts only'))
   return <>
-    <header class="header">
-      <div class="brand"><Logo/>QRKiln <b>Proof</b></div>
-      <nav>
-        <button class="help" onClick={()=>setPopup('guide')} aria-label={t('使用指南','Guide')}><CircleHelp/><span>{t('使用指南','Guide')}</span></button>
-        <button class="lang" onClick={()=>setZh(!zh)}>{t('EN','中文')}</button>
-        {!isLocal?<a class="download" href={offlineUrl} {...external}><ArrowDownToLine/>{t('离线版','Get offline')}</a>:<span class="offline"><LockKeyhole/>{t('离线版','Offline')}</span>}
-      </nav>
-    </header>
+    <ProofHeader t={t} zh={zh} setZh={setZh} openGuide={()=>setPopup('guide')}/>
     <div class={'desk'+(reading?' review-mode':'')}>
       <div class="controls">
         {reading?<IssueList reading={reading} t={t} chosen={chosen} choose={choose} back={()=>{reset();setPage(1)}} rows={rows}
           exportReport={()=>setPopup('report')} autoFix={sample==='galley'?()=>loadSample('fixed',true):undefined}/>:
           <section class="settings" aria-label={t('核对设置','Check settings')}>
-            <p class="eyebrow"><span/>PDF &nbsp; / &nbsp; CSV</p>
+            <ModeSwitch t={t} revision={false} busy={busy} edited={!sample&&!!(source||table)} onChange={switchMode}/>
             <h1>{t('印前对码','Check the final PDF')}</h1>
             <p class="intro">{t('对照清单逐页扫码，找到放错页、缺失和多出的二维码。','Compare a finished PDF with your URL list. Catch misplaced, missing and extra QR codes.')}</p>
             {sample&&!progress&&<button class="primary quick-run" disabled={!actionsEnabled} onClick={()=>void run()}><ScanLine/>{t('核对样书 8 页','Check the 8-page sample')} <ArrowRight/></button>}
@@ -451,14 +405,7 @@ function Application(){
       <Viewer t={t} pdf={pages} page={page} setPage={setPage} data={reading} chosen={chosen} choose={choose} busy={pending}
         notice={pending?t('正在打开终稿…','Opening the PDF…'):!pages?t('请在文件栏选择 PDF','Choose a PDF to start'):useNotice}/>
     </div>
-    <footer>
-      <span class="micro">QRKILN PROOF &nbsp; {releaseVersion}</span>
-      <div class="actions">
-        <a href={isLocal&&!inKit?home+'/tree/main/examples/press':'./press.html?lang='+(zh?'zh':'en')+'&from=workshop'} {...external}>{t('制作图书码','Make book codes')} <ArrowUpRight/></a>
-        <a href={sponsor} {...external}><Heart/>{t('支持项目','Support')}</a>
-        {!isLocal&&<a href="https://deed.page/privacy" {...external}>{t('托管说明','Hosting')}</a>}
-      </div>
-    </footer>
+    <ProofFooter t={t} zh={zh}/>
 
     {popup==='guide'&&<Panel title={t('使用指南','Review guide')} t={t} close={close}><Guide t={t}/></Panel>}
     {popup==='list'&&<Panel title={t('网址与页码','URLs and pages')} t={t} close={close}>
@@ -487,11 +434,7 @@ function Application(){
         <label class="option"><input type="checkbox" checked={include} onChange={e=>{setInclude(e.currentTarget.checked);setDropped(false)}}/>{t('在 CSV 中包含可导出的网址','Include eligible URLs in the CSV')}</label>
         {include&&<p class="flag">{t('可能含私人网址。无法安全写入表格的内容会留空。','May contain private links. Unsafe values are left blank.')}</p>}
         {dropped&&<p role="status" class="pass">{t('已请求下载。请在浏览器下载列表查看。','Download requested. Check your browser downloads.')}</p>}
-        <div class="support">
-          <h3><Heart/>{t('支持码窑项目','Support the project')}</h3>
-          <p>{t('全部检查和报告免费。若它帮你避免了错印，可在 Royalty 选择一次性 5 美元或自定金额支持贡献者。平台另收手续费，付款前请核对总额。','All checks and reports are free. If Proof saved you a reprint, you can choose $5 one time or another amount for the contributor pool. Royalty adds a fee. Check your total before paying.')}</p>
-          <a class="text" href={sponsor} {...external}>{t('自愿支持 QRKiln','Support QRKiln on Royalty')} <ArrowUpRight/></a>
-        </div>
+        <ProofSupport t={t}/>
       </div>
     </Panel>}
   </>

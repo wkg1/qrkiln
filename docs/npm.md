@@ -4,12 +4,12 @@ Install the command-line tool from a [QRKiln release](https://github.com/wkg1/qr
 
 ## Install once
 
-Use **Node.js 24 with npm**. Put the release's `qrkiln-cli-1.6.0.tgz` and `SHA256SUMS.txt` in a new folder outside any existing Node project. Use the exact archive name from your release. Compare its SHA-256 digest with the matching line in the checksum file. On Windows use `Get-FileHash ./qrkiln-cli-1.6.0.tgz -Algorithm SHA256`. On macOS or Linux use `shasum -a 256 ./qrkiln-cli-1.6.0.tgz`.
+Use **Node.js 24 with npm**. Put the release's `qrkiln-cli-1.7.0.tgz` and `SHA256SUMS.txt` in a new folder outside any existing Node project. Use the exact archive name from your release. Compare its SHA-256 digest with the matching line in the checksum file. On Windows use `Get-FileHash ./qrkiln-cli-1.7.0.tgz -Algorithm SHA256`. On macOS or Linux use `shasum -a 256 ./qrkiln-cli-1.7.0.tgz`.
 
 Run these commands in that folder. They install the downloaded file locally and display the command reference.
 
 ```sh
-npm install --ignore-scripts --include=optional --no-audit --no-fund --no-update-notifier ./qrkiln-cli-1.6.0.tgz
+npm install --ignore-scripts --include=optional --no-audit --no-fund --no-update-notifier ./qrkiln-cli-1.7.0.tgz
 npx --offline --no -- qrkiln --help
 ```
 

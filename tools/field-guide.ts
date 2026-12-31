@@ -17,6 +17,7 @@ import { stl } from '../src/print'
 import { studioPhoto } from '../src/merchant'
 import { parseList } from '../src/batch'
 import { guide } from './guide-page'
+import { revisionGuide } from './revision-guide'
 import { laserGuide } from './jig-guide'
 
 const version = JSON.parse(readFileSync('package.json','utf8')).version
@@ -99,6 +100,11 @@ from('tables.csv','public/tables.csv')
 from('slice-check.png','docs/slice-check.png')
 from('icon.svg','public/icon.svg')
 from('workshop.css','tools/guide.css')
+from('compare.css','tools/revision-guide.css')
+for(const lang of ['en','zh'] as const)file(lang==='en'?'compare.html':'compare-zh.html',revisionGuide(lang,version))
+for(const f of ['approved.pdf','reprint.pdf','corrected.pdf','labels.png','reprint.png','comparison.csv','comparison-en.html','comparison-zh.html']){
+  from('revision-'+f,'examples/revision/'+f)
+}
 from('manrope.woff2','node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2')
 from('mono.woff2','node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2')
 from('notices.txt','dist/notices.txt')
@@ -140,6 +146,7 @@ archive['START.txt']=strToU8([
   'Unzip the complete folder. Open workshop/index.html for the guided samples, or studio.html for the editor.',
   'For publishing, open press.html. Sample chapters link to fictional recordings. Check real destinations manually.',
   'For a finished PDF, open proof.html. The sample galley has swapped, missing and repeated QR codes.',
+  'For reprints, open workshop/compare.html. Compare six QR labels on a sheet and find the three changes.',
   'For fixed slots, open workshop/jig.html. The optional 3D printed tray is for desktop sorting only.',
   'Everything needed to make a tag is included. The GitHub and support links need an internet connection.',
   'The sample data and quotes are fictional. Use the PrusaSlicer variant with PrusaSlicer and inspect each part.',
@@ -147,6 +154,7 @@ archive['START.txt']=strToU8([
   '请完整解压，再用浏览器打开 workshop/zh.html 查看中文样品册，或打开 studio.html 开始制作。',
   '图书二维码请打开 press.html。示例章节网址为虚构内容。正式链接须人工核对实际目的页。',
   '印前查错请打开 proof.html。八页样书里故意放了错页、缺码和重复码。请用清单核对，再换修正版。',
+  '包装再版请打开 workshop/compare-zh.html。两份茶标都能读出六个码，但有三处差异。',
   '固定夹具示例请打开 workshop/jig-zh.html。随附的分拣盘仅供桌面包装，不可放入激光设备。',
   '制作与导出可以离线使用。访问项目仓库和自愿赞助页面需要联网。示例内容与报价均为虚构。',
   '使用 PrusaSlicer 请选择专用 3MF 并检查分色。纸样按 100% 打印，测量 20 毫米标尺。先试打一件并扫码。',
