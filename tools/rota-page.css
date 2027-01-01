@@ -29,6 +29,13 @@ td:nth-child(n+3){font:500 clamp(12px,1.18vw,17px)/1.6 var(--mono);white-space:n
 td:last-child{color:var(--lime)}thead{font-size:14px;color:#dadbeb}sup{font-size:.7em}
 .files{gap:18px;flex-wrap:wrap;margin-top:21px}
 .how,footer{padding:76px 0}
+.ledger{border-top:1px solid var(--line);padding:clamp(42px,6vw,76px) 0}
+.ledger td,.ledger th{border-color:var(--line);color:var(--ink)}
+.ledger td:nth-child(n+3){font-size:clamp(12px,1.18vw,17px)}
+.ledger strong{color:var(--ink);background:var(--lime);padding:2px 4px}
+.ledger details{margin-top:22px;font-size:15px}
+.ledger summary{cursor:pointer;font-weight:750;text-decoration:underline;text-underline-offset:.23em}
+.ledger code{overflow-wrap:anywhere}
 ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:36px;counter-reset:step;margin:42px 0 26px}li{counter-increment:step;border-top:1px solid var(--line)}
 li:before{content:"0" counter(step);display:block;font:500 18px var(--mono);margin:22px 0 24px;width:max-content;box-shadow:inset 0 -.45em var(--lime)}
 .zip{padding:22px 0;border-block:1px solid var(--line);margin-bottom:48px}.zip span,.how>p{font-size:15px;max-width:900px;color:var(--text)}
